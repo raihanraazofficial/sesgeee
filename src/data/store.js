@@ -66,8 +66,15 @@ async function ensureSeeded(type) {
 }
 
 export const read = async (type, { includeDrafts = false } = {}) => {
-  if (type === 'news') return reading(listNews(includeDrafts));
-  if (hasLightList(type)) return reading(listLight(type));
+  // The short lists are asked for once. When the database is busy or over its daily limit that can fail,
+  // so the Firebase code, which keeps trying, then reads the whole list.
+  if (type === 'news') {
+    try { return await reading(listNews(includeDrafts)); } catch {
+      const items = await (includeDrafts ? list(type, true) : reading(getDocs(query(collection(db, 'news'), where('status', '==', 'published')))).then((s) => s.docs.map(fromDoc)));
+      return items.sort((x, y) => new Date(y.published_date || 0) - new Date(x.published_date || 0));
+    }
+  }
+  if (hasLightList(type)) { try { return await reading(listLight(type)); } catch { return list(type); } }
   if (type === 'settings') return readSettings();
   return list(type, includeDrafts);
 };
