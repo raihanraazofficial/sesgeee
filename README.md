@@ -69,3 +69,7 @@ VITE_USE_EMULATOR=1 npm run dev    # use the site and admin panel without touchi
 ## Google Search Console
 
 `public/google11d274744ee4f344.html` proves ownership of the address. Do not delete it.
+
+## Bing and AI assistants
+
+`scripts/seo.mjs` writes the text of every page into its HTML, and `llms.txt`, because Bing and AI crawlers mostly do not run JavaScript. The text is taken from the database when the site is built, so deploy again after larger content changes, then run `npm run indexnow` to tell Bing and the other IndexNow search engines.

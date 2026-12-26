@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/seo.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "preview": "vite preview",
     "emulators": "firebase emulators:start --project demo-sesg",
     "test:rules": "node tests/rules.test.mjs",

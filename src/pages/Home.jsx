@@ -5,6 +5,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react
 import { useCollection } from '@/contexts/DataContext';
 import { useScene } from '@/components/three/view';
 import Hexagons from '@/components/Hexagons';
+import { OBJECTIVES } from '@/data/defaults';
 import HomeNews from '@/components/HomeNews';
 import { HeroButton, HeroTitle } from '@/components/HeroTitle';
 import PublicationList, { newestPublication } from '@/components/PublicationList';
@@ -13,16 +14,6 @@ import { areaUrl, byOrder, findArea } from '@/lib/utils';
 import { Img, Reveal } from '@/components/common';
 import usePageTitle from '@/lib/usePageTitle';
 
-
-const OBJECTIVES = [
-  'Bridge the gap between research and real-world applications.',
-  'Optimize power network efficiency and reliability.',
-  'Advance renewable energy integration technologies.',
-  'Create sustainable microgrids for distributed energy systems.',
-  'Develop Energy Storage and EV Integration Systems.',
-  'Enhance Cybersecurity and AI Measures for Power Grid Protection.',
-  'Promote Sustainable Energy Policy and Economics.',
-];
 
 /** Photos arranged around a turning drum. */
 function Carousel() {

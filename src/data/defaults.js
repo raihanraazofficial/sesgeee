@@ -285,3 +285,13 @@ export const DEFAULT_SETTINGS = {
   certificate_instructors: 'A. S. Nazmul Huda, PhD (Associate Professor, Department of EEE, BRAC University) and Shameem Ahmad, PhD (Associate Professor, Department of EEE, BRAC University)',
   certificate_issuers: ['Professor Arshad Mahmud Chowdhury, PhD; Pro Vice-Chancellor, BRAC University', 'Professor Md. Mosaddequr Rahman, PhD; Chairperson, Department of EEE, BRAC University'],
 };
+
+export const OBJECTIVES = [
+  'Bridge the gap between research and real-world applications.',
+  'Optimize power network efficiency and reliability.',
+  'Advance renewable energy integration technologies.',
+  'Create sustainable microgrids for distributed energy systems.',
+  'Develop Energy Storage and EV Integration Systems.',
+  'Enhance Cybersecurity and AI Measures for Power Grid Protection.',
+  'Promote Sustainable Energy Policy and Economics.',
+];

@@ -2,7 +2,8 @@
 // right title, description and preview, because Facebook, WhatsApp and LinkedIn do not run the site's JavaScript.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { articleData, fullTitle, listData, PAGES, personData, publicationData } from '../src/data/seo.js';
-import { RESEARCH_AREAS, STARTER_NOTES } from '../src/data/defaults.js';
+import { citation, esc, pageText } from './page-text.mjs';
+import { DEFAULT_SETTINGS, OBJECTIVES, RESEARCH_AREAS, STARTER_NOTES } from '../src/data/defaults.js';
 
 const out = process.argv[2] || 'dist';
 const host = process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || 'sesgeee.vercel.app';
@@ -26,23 +27,29 @@ const load = async (collectionId, names, publishedOnly) => {
 // The site must still deploy when the database is out of reach; it only loses the per-article previews.
 const safely = (promise, fallback = []) => promise.catch((error) => { console.warn(`seo: skipped ${error.message}`); return fallback; });
 
-const [news, notesSaved, people, publications, areasSaved] = await Promise.all([
-  safely(load('news', ['title', 'excerpt', 'author', 'published_date', 'updated_at', 'image', 'tags', 'status'], true)),
-  safely(load('notes', ['title', 'excerpt', 'author', 'subject', 'published_date', 'updated_at', 'featured_image', 'tags', 'status'], true)),
-  safely(load('people', ['name', 'title', 'category', 'website', 'image', 'social_links'])),
-  safely(load('publications', ['title', 'authors', 'year', 'link', 'journal_name', 'conference_name', 'book_title'])),
-  safely(load('research_areas', ['title', 'description', 'image'])),
+const [news, notesSaved, people, publications, areasSaved, projects, achievements] = await Promise.all([
+  safely(load('news', ['title', 'excerpt', 'author', 'published_date', 'updated_at', 'image', 'tags', 'status', 'content'], true)),
+  safely(load('notes', ['title', 'excerpt', 'author', 'subject', 'published_date', 'updated_at', 'featured_image', 'tags', 'status', 'content'], true)),
+  safely(load('people', ['name', 'title', 'category', 'website', 'image', 'social_links', 'department', 'bio', 'display_order'])),
+  safely(load('publications', ['title', 'authors', 'year', 'link', 'journal_name', 'conference_name', 'book_title', 'volume', 'issue', 'pages'])),
+  safely(load('research_areas', ['title', 'description', 'image', 'detailed_description', 'research_overview', 'research_objectives', 'key_applications'])),
+  safely(load('projects', ['name', 'status', 'description', 'start_date', 'end_date'])),
+  safely(load('achievements', ['name', 'description', 'year'])),
 ]);
 const notes = notesSaved.length ? notesSaved : STARTER_NOTES;
 const areas = areasSaved.length ? areasSaved : RESEARCH_AREAS;
 const slugify = (text) => (text || '').toLowerCase().replace(/&|\band\b/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
+const CONTACT = readFileSync('src/lib/utils.js', 'utf8').match(/CONTACT_EMAIL = '(.+?)'/)[1];
+const areaPath = (a) => `/research/${slugify(a.title)}`, pathOf = (section, item) => `/${section}/${item.id.slice(0, 6)}`;
+const words = pageText({ people, publications, projects, achievements, news, notes, areas, objectives: OBJECTIVES, issuers: DEFAULT_SETTINGS.certificate_issuers, contact: CONTACT, pathOf, areaPath });
+
 const pages = Object.entries(PAGES).map(([path, p]) => ({ path, ...p }));
 pages.find((p) => p.path === '/people').data = people.length ? listData(people.map((p) => personData(p, origin))) : undefined;
 pages.find((p) => p.path === '/publications').data = publications.length ? listData(publications.map(publicationData)) : undefined;
-areas.forEach((a) => pages.push({ path: `/research/${slugify(a.title)}`, title: a.title, description: `${a.description || ''} Research by SESG, BRAC University.`.trim(), image: a.image }));
+areas.forEach((a) => pages.push({ path: areaPath(a), title: a.title, description: `${a.description || ''} Research by SESG, BRAC University.`.trim(), image: a.image }));
 [...news.map((n) => ['news', n]), ...notes.map((n) => ['notes', n])].forEach(([section, item]) => {
-  const path = `/${section}/${item.id.slice(0, 6)}`;
+  const path = pathOf(section, item);
   pages.push({ path, title: item.title, description: item.excerpt, image: item.image || item.featured_image, type: 'article', modified: item.updated_at || item.published_date, data: articleData(item, origin + path, origin) });
 });
 
@@ -61,7 +68,9 @@ for (const page of pages) {
   const html = template
     .replace(/<title>.*?<\/title>/s, () => `<title>${attr(title)}</title>`)
     .replace(/\s*<!-- seo -->.*?<!-- \/seo -->/s, () => `\n    ${head}`)
-    .replace(/<noscript>.*?<\/noscript>/s, () => `<noscript><h1>${attr(page.title)}</h1><p>${description}</p><p>This site needs JavaScript to show the full page.</p></noscript>`);
+    .replace(/<!-- text -->.*?<!-- \/text -->/s, () => `<noscript><style>#shell{display:none}#page-text{max-width:48rem;margin:2rem auto;padding:0 1rem;font:1rem/1.6 system-ui,sans-serif}</style></noscript>
+    <article id="page-text"><nav>${Object.entries(PAGES).map(([path, p]) => `<a href="${path}">${esc(path === '/' ? 'SESG home' : p.title)}</a>`).join(' ')}</nav><h1>${attr(page.title)}</h1><p>${attr(page.description || PAGES['/'].description)}</p>${words[page.path] || ''}</article>
+    <script>document.getElementById('page-text').remove();</script>`);
   const folder = page.path === '/' ? out : `${out}${page.path}`;
   mkdirSync(folder, { recursive: true });
   writeFileSync(`${folder}/index.html`, html);
@@ -70,4 +79,17 @@ for (const page of pages) {
 const day = (value) => (value && !Number.isNaN(Date.parse(value)) ? `<lastmod>${new Date(value).toISOString().slice(0, 10)}</lastmod>` : '');
 writeFileSync(`${out}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${attr(origin + p.path)}</loc>${day(p.modified)}</url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(`${out}/robots.txt`, `User-agent: *\nDisallow: /admin\n\nSitemap: ${origin}/sitemap.xml\n`);
+// A short guide for AI assistants, see llmstxt.org
+const md = (s) => String(s || '').replace(/\s+/g, ' ').replace(/([[\]])/g, '\\$1').trim();
+const group = (id) => people.filter((p) => p.category === id).map((p) => `- ${md(p.name)}${p.title ? `, ${md(p.title)}` : ''}${p.department ? `, ${md(p.department)}` : ''}${p.website ? `: ${p.website}` : ''}`).join('\n');
+const sections = [
+  ['Pages', Object.entries(PAGES).filter(([p]) => p !== '/').map(([p, x]) => `- [${md(x.title)}](${origin}${p}): ${md(x.description)}`).join('\n')],
+  ['Research areas', areas.map((a) => `- [${md(a.title)}](${origin}${areaPath(a)}): ${md(a.description)}`).join('\n')],
+  ['Advisors', group('advisors')], ['Team members', group('team_members')], ['Alumni', group('alumni')], ['Collaborators', group('collaborators')],
+  ['Publications', [...publications].sort((a, b) => Number(b.year || 0) - Number(a.year || 0)).map((p) => { const c = citation(p); return `- ${md(c.authors)}. ${p.link ? `[${md(p.title)}](${p.link.trim()})` : md(p.title)}. ${md(c.where)}.`; }).join('\n')],
+  ['Projects', projects.map((p) => `- ${md(p.name)}${p.status ? ` (${md(p.status)})` : ''}`).join('\n')],
+  ['News and events', [...news].sort((a, b) => String(b.published_date).localeCompare(String(a.published_date))).map((n) => `- [${md(n.title)}](${origin}${pathOf('news', n)}): ${md(n.excerpt)}`).join('\n')],
+  ['Contact', `- Email: ${CONTACT}\n- BRAC University, Kha 224 Bir Uttam Rafiqul Islam Ave, Merul Badda, Dhaka-1212, Bangladesh`],
+].filter(([, body]) => body);
+writeFileSync(`${out}/llms.txt`, `# Sustainable Energy and Smart Grid Research Group (SESG), BRAC University\n\n> ${PAGES['/'].description}\n\n${sections.map(([name, body]) => `## ${name}\n\n${body}\n`).join('\n')}`);
 console.log(`seo: ${pages.length} pages for ${origin}`);
