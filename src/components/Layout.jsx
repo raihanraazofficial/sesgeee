@@ -29,7 +29,7 @@ const PhoneMenu = ({ active }) => (
         ))}
       </ul>
       <Link to="/verify" className="menu-tile mt-3 flex min-h-[60px] items-center gap-3 rounded-2xl bg-primary-600 px-5 text-lg font-semibold" style={{ '--i': NAV.length }}><BadgeCheck className="h-6 w-6 text-sun-400" />Verify certificate<ArrowRight className="ml-auto h-5 w-5" /></Link>
-      <div className="menu-tile mt-auto pt-8 text-sm text-primary-200" style={{ '--i': NAV.length + 1 }}><p className="font-semibold text-white">Sustainable Energy &amp; Smart Grid Research Group</p><a href={`mailto:${CONTACT_EMAIL}`} className="inline-block py-2">{CONTACT_EMAIL}</a></div>
+      <div className="menu-tile mt-auto pt-8 text-sm text-primary-200" style={{ '--i': NAV.length + 1 }}><p className="font-semibold text-white">Sustainable Energy &amp; Smart Grid Research Group</p></div>
     </div>
   </motion.div>
 );
