@@ -23,8 +23,9 @@ export function useStory(type, slug) {
     if (!id) return undefined;
     let current = true;
     setResult({ item: null, state: 'loading' });
-    fetchItem(type, id)
-      .then((found) => current && setResult({ item: found, state: found ? 'ready' : 'missing' }))
+    const show = (found) => current && setResult((shown) => (found && shown.item?.updated_at === found.updated_at && shown.item ? shown : { item: found, state: found ? 'ready' : 'missing' }));
+    fetchItem(type, id, { later: show, wanted: () => current })
+      .then(show)
       .catch(() => current && setResult({ item: null, state: 'failed' }));
     return () => { current = false; };
   }, [fetchItem, type, id]);

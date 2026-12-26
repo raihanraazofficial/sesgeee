@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { BadgeCheck, Check, IdCard, Link2, SearchX, X } from 'lucide-react';
+import { BadgeCheck, Check, Hourglass, IdCard, Link2, RotateCw, SearchX, X } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useData } from '@/contexts/DataContext';
-import { LoadFailed, Loading, PageHeader } from '@/components/common';
+import { Loading, PageHeader } from '@/components/common';
+import { keepTrying, persistently } from '@/lib/retry';
 import { readInstructors } from '@/lib/instructors';
 import { CONTACT_EMAIL, certificateSlots, cn, formatDay, studentId } from '@/lib/utils';
 
@@ -95,10 +96,19 @@ export default function Verify() {
     if (!id) { setResult({ state: 'idle' }); return undefined; }
     let current = true;
     setResult({ state: 'loading' });
-    fetchItems('certificates', certificateSlots(id))
-      .then((slots) => slots.sort((a, b) => new Date(b.issue_date || 0) - new Date(a.issue_date || 0)))
-      .then((found) => current && setResult(found.length ? { state: 'found', certificates: found } : { state: 'missing' }))
-      .catch(() => current && setResult({ state: 'failed' }));
+    // The register has no copy anywhere else: a few quick tries, then on and on in the background.
+    const wanted = () => current;
+    const ask = () => fetchItems('certificates', certificateSlots(id));
+    const show = (slots) => {
+      if (!current || !slots) return;
+      const found = slots.sort((a, b) => new Date(b.issue_date || 0) - new Date(a.issue_date || 0));
+      setResult(found.length ? { state: 'found', certificates: found } : { state: 'missing' });
+    };
+    persistently(ask, { wanted }).then(show).catch(() => {
+      if (!current) return;
+      setResult({ state: 'failed' });
+      keepTrying(ask, wanted).then(show);
+    });
     return () => { current = false; };
   }, [fetchItems, id]);
   useEffect(() => { setInput(number); return check(); }, [check, number]);
@@ -132,6 +142,13 @@ export default function Verify() {
               <div className="space-y-8">{certificates.map((c, i) => <Certificate key={c.id} certificate={c} issuers={settings.certificate_issuers} index={i} />)}</div>
             </>
           )}
+          {state === 'failed' && (
+            <div className="enter flex flex-col gap-6 rounded-3xl bg-white p-7 shadow-card sm:flex-row sm:p-9">
+              <span className="grid h-20 w-[5.6rem] shrink-0 place-items-center bg-primary-600 text-white" style={HEX}><Hourglass className="h-9 w-9" /></span>
+              <div><h2 className="text-2xl font-bold">We could not check this ID right now</h2><p className="mt-2 leading-relaxed">The certificate register did not answer. <strong>This says nothing about the certificate itself.</strong> This page keeps trying by itself while it is open. You can also come back later today, or email <a className="text-link" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Certificate check for ${id}`)}`}>{CONTACT_EMAIL}</a> and we will check it for you.</p>
+                <button type="button" className="btn-primary mt-5" onClick={check}><RotateCw className="h-4 w-4" />Try again now</button></div>
+            </div>
+          )}
           {state === 'missing' && (
             <div className="enter flex flex-col gap-6 rounded-3xl bg-white p-7 shadow-card sm:flex-row sm:p-9">
               <span className="grid h-20 w-[5.6rem] shrink-0 place-items-center bg-sun-400 text-primary-950" style={HEX}><SearchX className="h-9 w-9" /></span>
@@ -139,7 +156,6 @@ export default function Verify() {
             </div>
           )}
         </div>
-        {state === 'failed' && <LoadFailed onRetry={check} />}
       </section>
     </div>
   );

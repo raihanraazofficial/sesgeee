@@ -5,6 +5,7 @@ import {
 import { auth, db, REST_BASE } from '../firebase';
 import { DEFAULT_SETTINGS } from './defaults';
 import { BUILT_IN, nameOf } from './collections';
+import { persistently } from '../lib/retry';
 import { hasLightList, lightQuery, newsQuery, readNews, readRows } from './newsQuery';
 
 
@@ -16,7 +17,7 @@ const withTimeout = (promise, message) => {
     new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), TIMEOUT); }),
   ]).finally(() => clearTimeout(timer));
 };
-const reading = (p) => withTimeout(p, 'The database is taking too long to answer.');
+const reading = (ask) => persistently(() => withTimeout(ask(), 'The database is taking too long to answer.'), { pauses: [1000, 3000] });
 const writing = (p) => withTimeout(p, 'No answer from the database. Check your connection, then reload to see whether the change was saved.');
 
 const plain = (value) => (value?.toDate ? value.toDate().toISOString() : value);
@@ -37,14 +38,14 @@ async function listNews(includeDrafts) {
 const listLight = async (type) => readRows(await fetch(`${REST_BASE}:runQuery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: lightQuery(type) }));
 
 async function readSettings() {
-  const snapshot = await reading(getDocs(collection(db, 'settings')));
+  const snapshot = await reading(() => getDocs(collection(db, 'settings')));
   return { ...DEFAULT_SETTINGS, ...(snapshot.docs[0] ? fromDoc(snapshot.docs[0]) : {}) };
 }
 
 async function list(type, includeDrafts) {
   const ref = collection(db, nameOf(type));
   const draftsHidden = type === 'notes' && !includeDrafts;
-  const snapshot = await reading(getDocs(draftsHidden ? query(ref, where('status', '==', 'published')) : ref));
+  const snapshot = await reading(() => getDocs(draftsHidden ? query(ref, where('status', '==', 'published')) : ref));
   if (!snapshot.empty || !BUILT_IN[type]) return snapshot.docs.map(fromDoc);
   return (await readSettings())[`${type}_seeded`] ? [] : BUILT_IN[type];
 }
@@ -54,7 +55,7 @@ async function ensureSeeded(type) {
   if (!BUILT_IN[type]) return;
   const settings = await readSettings();
   if (settings[`${type}_seeded`]) return;
-  const existing = await reading(getDocs(collection(db, nameOf(type))));
+  const existing = await reading(() => getDocs(collection(db, nameOf(type))));
   const batch = writeBatch(db);
   if (existing.empty) {
     BUILT_IN[type].forEach(({ id, ...item }) => {
@@ -66,15 +67,14 @@ async function ensureSeeded(type) {
 }
 
 export const read = async (type, { includeDrafts = false } = {}) => {
-  // The short lists are asked for once. When the database is busy or over its daily limit that can fail,
-  // so the Firebase code, which keeps trying, then reads the whole list.
+  // The short lists are asked for once. If that fails, the Firebase code, which keeps trying, reads the whole list.
   if (type === 'news') {
-    try { return await reading(listNews(includeDrafts)); } catch {
-      const items = await (includeDrafts ? list(type, true) : reading(getDocs(query(collection(db, 'news'), where('status', '==', 'published')))).then((s) => s.docs.map(fromDoc)));
+    try { return await withTimeout(listNews(includeDrafts), 'No answer'); } catch {
+      const items = await (includeDrafts ? list(type, true) : reading(() => getDocs(query(collection(db, 'news'), where('status', '==', 'published')))).then((s) => s.docs.map(fromDoc)));
       return items.sort((x, y) => new Date(y.published_date || 0) - new Date(x.published_date || 0));
     }
   }
-  if (hasLightList(type)) { try { return await reading(listLight(type)); } catch { return list(type); } }
+  if (hasLightList(type)) { try { return await withTimeout(listLight(type), 'No answer'); } catch { return list(type); } }
   if (type === 'settings') return readSettings();
   return list(type, includeDrafts);
 };
@@ -97,7 +97,7 @@ const explain = (error) => (error.code === 'permission-denied'
 
 export async function fetchItem(type, id) {
   try {
-    const snapshot = await reading(getDoc(doc(db, nameOf(type), id)));
+    const snapshot = await reading(() => getDoc(doc(db, nameOf(type), id)));
     if (snapshot.exists()) return fromDoc(snapshot);
   } catch (error) {
     // The rules answer "denied" for drafts and for news or notes that do not exist.
@@ -113,7 +113,7 @@ export async function createItem(type, values, id) {
     await ensureSeeded(type);
     if (id) {
       const ref = doc(db, nameOf(type), id);
-      if ((await reading(getDoc(ref))).exists()) throw new Error(`"${id}" already exists.`);
+      if ((await reading(() => getDoc(ref))).exists()) throw new Error(`"${id}" already exists.`);
       await writing(setDoc(ref, item));
       return id;
     }

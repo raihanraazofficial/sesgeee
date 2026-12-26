@@ -22,8 +22,12 @@ export default function NewsDetail() {
     if (!id) return undefined;
     let current = true;
     setResult({ item: null, state: 'loading' });
-    fetchItem('news', id)
-      .then((found) => current && setResult(found?.status === 'published' ? { item: found, state: 'ready' } : { item: null, state: 'missing' }))
+    const show = (found) => current && setResult((shown) => {
+      if (found?.status !== 'published') return { item: null, state: 'missing' };
+      return shown.item && shown.item.updated_at === found.updated_at ? shown : { item: found, state: 'ready' };
+    });
+    fetchItem('news', id, { later: show, wanted: () => current })
+      .then(show)
       .catch(() => current && setResult({ item: null, state: 'failed' }));
     return () => { current = false; };
   }, [fetchItem, id]);

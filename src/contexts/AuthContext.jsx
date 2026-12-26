@@ -4,6 +4,7 @@ import {
   setPersistence, signInWithEmailAndPassword, signOut, updatePassword,
 } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
+import { persistently } from '@/lib/retry';
 import { auth, db } from '../firebase';
 
 const AuthContext = createContext(null);
@@ -19,7 +20,7 @@ const MESSAGES = {
   'auth/user-disabled': 'This account has been disabled.',
 };
 
-const isAdmin = async (user) => (await getDoc(doc(db, 'admins', user.uid))).exists();
+const isAdmin = (user) => persistently(async () => (await getDoc(doc(db, 'admins', user.uid))).exists());
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -47,7 +48,12 @@ export function AuthProvider({ children }) {
         await setPersistence(auth, browserSessionPersistence); // signed out when the tab closes
         const { user: signedIn } = await signInWithEmailAndPassword(auth, email.trim(), password);
         let allowed = false;
-        try { allowed = await isAdmin(signedIn); } catch { /* treated as not allowed */ }
+        try { allowed = await isAdmin(signedIn); } catch (error) {
+          if (error.code !== 'permission-denied') {
+            await signOut(auth);
+            return { success: false, error: 'Your password is right, but the database is not answering at the moment. Please try again in a few minutes.' };
+          }
+        }
         if (!allowed) {
           await signOut(auth);
           return { success: false, error: `This account is not an admin yet. In Firestore, add a document to "admins" with the ID ${signedIn.uid}` };

@@ -27,11 +27,21 @@ async function readSaved(type) {
   if (items.length || !BUILT_IN[type]) return items;
   return (await saved('settings'))[0]?.[`${type}_seeded`] ? [] : BUILT_IN[type];
 }
-const orSaved = async (live, copy) => { try { return await live(); } catch (error) { return copy().catch(() => { throw error; }); } };
+// Remembers which answers are only copies, so that the caller knows to go on asking the database.
+const copies = new WeakSet();
+export const isCopy = (answer) => Boolean(answer) && copies.has(answer);
+const orSaved = async (live, copy) => {
+  try { return await live(); } catch (error) {
+    const found = await copy().catch(() => { throw error; });
+    const answer = Array.isArray(found) ? [...found] : { ...found };
+    copies.add(answer);
+    return answer;
+  }
+};
 
 export const read = (type) => orSaved(() => readLive(type), () => readSaved(type));
 
-async function readLive(type) {
+export async function readLive(type) {
   if (type === 'news') return readNews(await query(newsQuery(false)));
   if (hasLightList(type)) return readRows(await query(lightQuery(type)));
   if (type === 'settings') return readSettings();
@@ -52,4 +62,5 @@ export async function fetchItems(type, ids) {
   return (await response.json()).filter((row) => row.found).map(({ found }) => ({ ...decodeFields(found.fields), id: found.name.split('/').pop() }));
 }
 
-export const fetchItem = (type, id) => orSaved(async () => (await fetchItems(type, [id]))[0] || null, () => saved(`${nameOf(type)}/${id}`));
+export const fetchLive = async (type, id) => (await fetchItems(type, [id]))[0] || null;
+export const fetchItem = (type, id) => orSaved(() => fetchLive(type, id), () => saved(`${nameOf(type)}/${id}`));
