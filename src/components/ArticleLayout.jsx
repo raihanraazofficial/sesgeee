@@ -5,6 +5,7 @@ import { motion, useScroll, useSpring } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import ArticleActions from './ArticleActions';
 import ArticleContent, { prepare } from './ArticleContent';
+import PhotoStrip from './PhotoStrip';
 import { resized, CONTACT_EMAIL, cn } from '@/lib/utils';
 import { Img, Reveal } from './common';
 
@@ -42,11 +43,13 @@ const useShape = (src) => {
 };
 
 /** Reading page for news, notes and projects. `facts` sits above the text. */
-export default function ArticleLayout({ item, image, imageAlt, back, badges, meta, related, relatedTitle, facts, what, children }) {
+export default function ArticleLayout({ item, image, imageAlt, back, badges, meta, related, relatedTitle, facts, what, strip = true, children }) {
   const { shape, url } = useShape(image);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 30 });
-  const { html, headings } = useMemo(() => prepare(item.content), [item.content]);
+  const { html, headings, photos: inText } = useMemo(() => prepare(item.content, { strip }), [item.content, strip]);
+  // A cover from /events-photos is one more photo of the event. Posters are not, and covers from elsewhere are often in the text already.
+  const photos = useMemo(() => (strip && image && inText.length && image.startsWith('/events-photos/') && !inText.some((p) => p.src === image) ? [{ src: image, alt: imageAlt || '' }, ...inText] : inText), [strip, image, imageAlt, inText]);
   return (
     <div className="article-page bg-white pt-20">
       <div className="hidden items-center justify-between border-b-2 border-primary-600 pb-3 print:flex">
@@ -74,8 +77,9 @@ export default function ArticleLayout({ item, image, imageAlt, back, badges, met
           {facts}
           {item.excerpt && <p className="mb-9 font-heading text-xl font-medium leading-relaxed text-primary-800 sm:text-[1.4rem]">{item.excerpt}</p>}
           <ArticleContent html={html} />
+          {photos.length > 1 && <PhotoStrip photos={photos} />}
           {item.tags?.length > 0 && <p className="mt-10 flex flex-wrap gap-2">{item.tags.map((t) => <span key={t} className="chip bg-primary-50 px-3 py-1.5 text-primary-800">{t}</span>)}</p>}
-          <div className="mt-12"><ArticleActions item={item} what={what} /></div>
+          <div className="mt-12"><ArticleActions item={item} what={what} html={html} cover={image} photos={photos} /></div>
           <p className="mt-8 hidden border-t border-gray-400 pt-3 text-xs print:block">{window.location.origin}{window.location.pathname}<br />Sustainable Energy and Smart Grid Research Group, Department of EEE, BRAC University. {CONTACT_EMAIL}</p>
           {children}
         </div>

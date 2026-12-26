@@ -29,9 +29,39 @@ const renderMath = (doc) => {
   });
 };
 
-/** Cleans the stored HTML, adds highlighting and maths, and collects headings for the contents list. */
-export const prepare = (html) => {
+const hasOnlyPhotos = (el) => el.tagName === 'IMG' || (el.matches('p, div, figure') && !!el.querySelector('img') && !el.textContent.trim() && !el.querySelector('iframe, video, table'));
+const isBlank = (el) => !el.textContent.trim() && !el.querySelector('img, iframe, video, table, .ql-formula, .html-block') && !el.matches('img, iframe, video, hr');
+
+/** All photos of the article. Two or more in a row leave the text, because the moving strip below it shows them. */
+const collectPhotos = (doc) => {
+  const caption = (img) => {
+    const next = (img.closest('p, div, figure') || img).nextElementSibling;
+    return img.alt || (next?.matches('p') && next.children.length === 1 && next.firstElementChild.tagName === 'EM' && next.textContent.length < 160 ? next.textContent.trim() : '');
+  };
+  const photos = [...doc.querySelectorAll('img')].map((img) => ({ src: img.getAttribute('src'), alt: caption(img) })).filter((p) => p.src);
+  let row = [];
+  const settle = () => {
+    if (row.reduce((n, el) => n + (el.tagName === 'IMG' ? 1 : el.querySelectorAll('img').length), 0) > 1) row.forEach((el) => el.remove());
+    row = [];
+  };
+  [...doc.body.children].forEach((el) => { if (hasOnlyPhotos(el)) row.push(el); else if (!isBlank(el)) settle(); });
+  settle();
+  return photos;
+};
+
+/** Cleans the stored HTML, adds highlighting and maths, and collects headings (and, with `strip`, the photos). */
+export const prepare = (html, { strip } = {}) => {
   const doc = new DOMParser().parseFromString(sanitize(html), 'text/html');
+  // A photo pasted while a heading was being written lands inside it and would stand beside the text. It goes below.
+  doc.querySelectorAll(':is(h1, h2, h3, h4, h5, h6) img').forEach((img) => {
+    const heading = img.closest('h1, h2, h3, h4, h5, h6'), line = doc.createElement('p');
+    let last = heading;
+    while (last.nextElementSibling?.dataset.moved) last = last.nextElementSibling;
+    line.dataset.moved = 'yes'; line.append(img); last.after(line);
+  });
+  doc.querySelectorAll(':is(h1, h2, h3, h4, h5, h6)').forEach((el) => { if (isBlank(el)) el.remove(); });
+  doc.querySelectorAll('[data-moved]').forEach((el) => el.removeAttribute('data-moved'));
+  const photos = strip ? collectPhotos(doc) : [];
   doc.querySelectorAll('.ql-formula[data-value]').forEach((el) => {
     el.innerHTML = katex.renderToString(el.dataset.value, { throwOnError: false });
   });
@@ -66,7 +96,7 @@ export const prepare = (html) => {
     el.id = `section-${headings.length + 1}`;
     headings.push({ id: el.id, text });
   });
-  return { html: doc.body.innerHTML, headings };
+  return { html: doc.body.innerHTML, headings, photos };
 };
 
 /** Text written in the admin editor, already passed through prepare(). */

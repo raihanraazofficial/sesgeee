@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Check, Download, Link2, Mail, Printer, Share2 } from 'lucide-react';
+import { Check, FileArchive, FileDown, FileText, Link2, LoaderCircle, Mail, Printer, Share2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { BRAND_ICONS } from '@/data/brandIcons';
 import { download, formatDate } from '@/lib/utils';
@@ -8,8 +8,9 @@ import { toPlainText } from './ArticleContent';
 
 const pop = { hidden: { opacity: 0, rotateY: -100, scale: 0.6 }, shown: { opacity: 1, rotateY: 0, scale: 1, transition: { type: 'spring', stiffness: 170, damping: 13 } } };
 
-export default function ArticleActions({ item, what = 'article' }) {
+export default function ArticleActions({ item, what = 'article', html = '', cover, photos = [] }) {
   const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(null);
   const url = window.location.origin + window.location.pathname;
   const u = encodeURIComponent(url), t = encodeURIComponent(item.title || '');
   const targets = [
@@ -20,10 +21,29 @@ export default function ArticleActions({ item, what = 'article' }) {
   const copy = async () => {
     try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { toast.error('Copying was blocked by the browser'); }
   };
-  const save = () => {
+  const asText = () => {
     const parts = [item.title, [`By ${item.author || 'SESG'}`, formatDate(item.published_date)].filter(Boolean).join(', '), item.excerpt, toPlainText(item.content), item.tags?.length ? `Topics: ${item.tags.join(', ')}` : '', `Source: ${url}`];
-    download(`SESG-${(item.title || 'article').replace(/[^a-z0-9]+/gi, '-').slice(0, 50)}.txt`, parts.filter(Boolean).join('\n\n'), 'text/plain;charset=utf-8');
+    return parts.filter(Boolean).join('\n\n');
   };
+  const save = async (kind) => {
+    if (busy) return;
+    setBusy(kind);
+    try {
+      const { canWrite, fileName, makePdf, makeZip } = await import('@/lib/articleFiles');
+      const name = fileName(item);
+      if (kind === 'text') { download(`${name}.txt`, asText(), 'text/plain;charset=utf-8'); return; }
+      const writable = canWrite(item, html);
+      if (kind === 'pdf' && !writable) { window.print(); return; } // the browser knows letters and formulas that our writer does not
+      const inText = new Set([...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('img')].map((i) => i.getAttribute('src')));
+      const pdf = writable ? await makePdf({ item, html, cover, photos: photos.filter((p) => !inText.has(p.src) && p.src !== cover), date: formatDate(item.published_date), url }) : null;
+      if (kind === 'pdf') { download(`${name}.pdf`, pdf, 'application/pdf'); return; }
+      const zip = await makeZip({ name, pdf, text: asText(), photos: photos.length ? photos : cover ? [{ src: cover, alt: 'cover' }] : [] });
+      download(`${name}.zip`, zip.data, 'application/zip');
+      if (zip.missing) toast.info(`${zip.missing} photo${zip.missing > 1 ? 's' : ''} could not be added to the ZIP.`);
+    } catch (error) { console.error(error); toast.error('The file could not be made. Please try again.'); } finally { setBusy(null); }
+  };
+  const big = 'inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-xl px-5 font-semibold transition-colors disabled:opacity-70 sm:w-auto sm:flex-1';
+  const icon = (kind, Icon) => (busy === kind ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <Icon className="h-5 w-5" />);
   const quiet = 'inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-primary-100 transition-colors hover:bg-white/10 hover:text-white';
   return (
     <motion.section aria-label={`Share this ${what}`} initial="hidden" whileInView="shown" viewport={{ once: true }} variants={{ shown: { transition: { staggerChildren: 0.07 } } }} className="no-print rounded-3xl bg-primary-950 p-6 text-white sm:p-8">
@@ -43,10 +63,14 @@ export default function ArticleActions({ item, what = 'article' }) {
         <Link2 className="h-5 w-5 shrink-0 text-sun-400" aria-hidden="true" /><span className="min-w-0 flex-1 truncate text-sm">{url.replace(/^https?:\/\//, '')}</span>
         <button className="btn-sun !min-h-[42px] !px-4" onClick={copy}>{copied ? <><Check className="h-4 w-4" />Copied</> : 'Copy link'}</button>
       </div>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button className={`${big} bg-sun-400 text-primary-950 hover:bg-sun-300`} disabled={!!busy} onClick={() => save('pdf')}>{icon('pdf', FileDown)}{busy === 'pdf' ? 'Making the PDF...' : 'Download PDF'}</button>
+        {(photos.length > 0 || cover) && <button className={`${big} bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/20`} disabled={!!busy} onClick={() => save('zip')}>{icon('zip', FileArchive)}{busy === 'zip' ? 'Packing...' : `Download ZIP${photos.length ? ` with ${photos.length} photo${photos.length > 1 ? 's' : ''}` : ''}`}</button>}
+      </div>
       <div className="-mx-3 mt-3 flex flex-wrap">
         {navigator.share && <button className={quiet} onClick={() => navigator.share({ title: item.title, url }).catch(() => {})}><Share2 className="h-4 w-4" />More options</button>}
-        <button className={quiet} onClick={() => window.print()}><Printer className="h-4 w-4" />Print or save as PDF</button>
-        <button className={quiet} onClick={save}><Download className="h-4 w-4" />Download text</button>
+        <button className={quiet} onClick={() => window.print()}><Printer className="h-4 w-4" />Print</button>
+        <button className={quiet} onClick={() => save('text')}><FileText className="h-4 w-4" />Download text</button>
       </div>
     </motion.section>
   );

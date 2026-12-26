@@ -60,7 +60,7 @@ export default function NoteDetail() {
     .slice(0, 3).map((n) => ({ id: n.id, to: noteUrl(n), image: n.featured_image, title: n.title, detail: n.subject }));
   return (
     <ArticleLayout
-      item={note} image={note.featured_image} back={{ to: '/notes', label: 'Back to Notes' }} related={related} relatedTitle="Related Notes"
+      strip={false} item={note} image={note.featured_image} back={{ to: '/notes', label: 'Back to Notes' }} related={related} relatedTitle="Related Notes"
       badges={<><span className="chip bg-white text-primary-950">{note.subject}</span>{note.is_pinned && <span className="chip bg-sun-400 text-primary-950">Pinned</span>}</>}
       meta={<><span className="flex items-center gap-2"><User className="h-4 w-4" />{note.author}</span><span className="flex items-center gap-2"><Calendar className="h-4 w-4" />{formatDate(note.published_date, { year: 'numeric', month: 'long', day: 'numeric' })}</span></>}
     ><Comments key={note.id} noteId={note.id} /></ArticleLayout>

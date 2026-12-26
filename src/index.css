@@ -64,6 +64,10 @@
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+/* The moving photos of an article */
+.photo-row { scrollbar-width: none; overscroll-behavior-x: contain; }
+.photo-row::-webkit-scrollbar { display: none; }
+
 /* ---------- Articles written in the admin editor ---------- */
 .article { @apply break-words text-[1.0625rem] leading-[1.8] text-gray-700 sm:text-lg sm:leading-[1.8]; }
 .article > * + * { margin-top: 1em; }
@@ -130,6 +134,10 @@
   .article :is(img, table, pre, blockquote, li) { break-inside: avoid; }
   .article img { max-height: 150mm; width: auto; margin: 10pt auto !important; }
   .article p { orphans: 3; widows: 3; }
+  .photo-strip { margin-top: 16pt !important; }
+  .photo-row { overflow: visible !important; }
+  .photo-row ul { flex-wrap: wrap; flex-shrink: 1 !important; padding: 0 !important; }
+  .photo-row button { height: 52mm !important; break-inside: avoid; }
 }
 
 /* ---------- Admin editor ---------- */
