@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import Backdrop from '@/components/three/Backdrop';
 import { useScene } from '@/components/three/view';
 import { CardContainer } from '@/components/ui/3d-card';
+import PasswordForm from '@/components/admin/PasswordForm';
 import { useAuth } from '@/contexts/AuthContext';
 import usePageTitle from '@/lib/usePageTitle';
 
@@ -17,6 +18,7 @@ export default function AdminLogin() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [changing, setChanging] = useState(false);
   useScene({ kind: 'model', model: 'login', full: true, height: 'h-full' }, []);
   if (isAuthenticated) return <Navigate to={from} replace />;
 
@@ -42,6 +44,10 @@ export default function AdminLogin() {
         <img src="/logo.jpg" alt="" className="mb-5 h-16 w-16 rounded-xl object-cover" />
         <h1 className="text-3xl font-bold">Admin Portal</h1>
         <p className="mb-7 mt-1 text-gray-600">Sustainable Energy &amp; Smart Grid Research</p>
+        {changing ? (
+          <><PasswordForm startEmail={email} /><button className="text-link mt-4 py-2 text-sm" onClick={() => setChanging(false)}>Back to sign in</button></>
+        ) : (
+          <>
         <form onSubmit={submit} className="space-y-5">
           <div><label className="label" htmlFor="email">Email</label><input id="email" type="text" inputMode="email" required autoComplete="username" className="field" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
           <div>
@@ -52,7 +58,9 @@ export default function AdminLogin() {
           {error && <p role="alert" className="break-words rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
           <button className="hero-btn btn-primary relative w-full overflow-hidden" disabled={busy}><LogIn className="h-4 w-4" />{busy ? 'Signing in...' : 'Sign In'}</button>
         </form>
-        <div className="mt-5 flex justify-between text-sm"><button className="text-link py-2" onClick={reset}>Forgot password</button><Link to="/" className="text-link py-2">Back to website</Link></div>
+        <div className="mt-5 flex flex-wrap justify-between gap-x-5 text-sm"><button className="text-link py-2" onClick={() => { setChanging(true); setError(''); }}>Set a new password</button><button className="text-link py-2" onClick={reset}>Forgot password</button><Link to="/" className="text-link py-2">Back to website</Link></div>
+          </>
+        )}
       </div>
       </CardContainer>
       </div>

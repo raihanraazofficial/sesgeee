@@ -5,14 +5,14 @@ import { useCollection } from '@/contexts/DataContext';
 import { areaUrl, cn, newsUrl } from '@/lib/utils';
 import Modal from './Modal';
 
-const PAGES = [['People', '/people'], ['Research Areas', '/research'], ['Publications', '/publications'], ['Projects', '/projects'], ['Achievements', '/achievements'], ['News & Events', '/news'], ['Join Us', '/join'], ['Photo Gallery', '/gallery'], ['Verify a certificate', '/verify'], ['Contact', '/contact']]
+const PAGES = [['People', '/people'], ['Research Areas', '/research'], ['Publications', '/publications'], ['Projects', '/projects'], ['Achievements', '/achievements'], ['News & Events', '/news'], ['Photo Gallery', '/gallery'], ['Verify a certificate', '/verify'], ['Contact', '/contact']]
   .map(([title, to]) => ({ kind: 'Page', title, to, text: '' }));
 const words = (...v) => v.flat().filter(Boolean).join(' ');
 
 function Results({ onClose }) {
   const navigate = useNavigate();
   const people = useCollection('people').items, areas = useCollection('researchAreas').items, publications = useCollection('publications').items;
-  const projects = useCollection('projects').items, news = useCollection('news').items, positions = useCollection('positions').items;
+  const projects = useCollection('projects').items, news = useCollection('news').items;
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const list = useRef(null);
@@ -24,8 +24,7 @@ function Results({ onClose }) {
     ...publications.map((p) => ({ kind: 'Publication', title: p.title, to: `/publications?q=${encodeURIComponent(p.title)}`, text: words(p.authors, p.keywords, p.journal_name, p.conference_name, p.book_title) })),
     ...projects.map((p) => ({ kind: 'Project', title: p.name, to: `/projects?q=${encodeURIComponent(p.name)}`, text: words(p.description, p.research_area) })),
     ...news.filter((n) => n.status === 'published').map((n) => ({ kind: 'News', title: n.title, to: newsUrl(n), text: words(n.excerpt, n.tags, n.author) })),
-    ...positions.filter((p) => p.status === 'open').map((p) => ({ kind: 'Opening', title: p.title, to: '/join', text: words(p.description) })),
-  ], [people, areas, publications, projects, news, positions]);
+  ], [people, areas, publications, projects, news]);
 
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   const found = terms.length === 0 ? PAGES : index
@@ -68,7 +67,7 @@ export default function SiteSearch() {
   }, []);
   return (
     <>
-      <button ref={button} className="icon-btn" aria-label="Search the site" title="Search (Ctrl+K)" onClick={() => setOpen(true)}><Search className="h-5 w-5" /></button>
+      <button ref={button} className="icon-btn max-xl:!h-11 max-xl:!w-11 max-xl:!rounded-xl max-xl:bg-primary-50 max-xl:text-primary-700" aria-label="Search the site" title="Search (Ctrl+K)" onClick={() => setOpen(true)}><Search className="h-5 w-5" /></button>
       {open && <Modal title="Search" onClose={() => setOpen(false)}><Results onClose={() => setOpen(false)} /></Modal>}
     </>
   );

@@ -40,7 +40,7 @@ export const HeroButton = ({ to, children, delay, className }) => {
   return (
     <motion.span className="inline-block" style={{ perspective: 600 }} initial={{ opacity: 0, y: 40, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 140, damping: 14, delay }}
       onPointerMove={move} onPointerLeave={() => { x.set(0); y.set(0); }}>
-      <MotionLink to={to} className={cn('hero-btn btn group relative overflow-hidden px-6 py-3 text-base', className)} style={{ x: sx, y: sy, rotateX, rotateY }} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+      <MotionLink to={to} className={cn('hero-btn btn group relative overflow-hidden px-5 py-3 text-base sm:px-6', className)} style={{ x: sx, y: sy, rotateX, rotateY }} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
         <span className="relative">{children}</span><ArrowRight className="relative h-5 w-5 transition-transform duration-300 group-hover:translate-x-1.5" />
       </MotionLink>
     </motion.span>

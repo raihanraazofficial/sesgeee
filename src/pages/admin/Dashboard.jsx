@@ -15,7 +15,7 @@ const empty = (v) => !v || !String(v).replace(/[.\s-]/g, '');
 const SHORTCUTS = [['/admin/news?add=1', 'Write an article', Newspaper], ['/admin/publications?add=1', 'Add a publication', FilePlus2], ['/admin/people?add=1', 'Add a person', UserPlus], ['/admin/certificates?add=1', 'Issue a certificate', BadgeCheck]];
 
 /** Things worth fixing, worked out from the content itself. */
-const findProblems = ({ people, projects, achievements, news, notes, positions, publications }) => {
+const findProblems = ({ people, projects, achievements, news, notes, publications }) => {
   const today = new Date().toISOString().slice(0, 10);
   const groups = [
     ['people', 'without a photo', people.filter((p) => !p.image)],
@@ -27,7 +27,6 @@ const findProblems = ({ people, projects, achievements, news, notes, positions, 
     ['news', 'upcoming, but the date has passed', news.filter((n) => n.category === 'upcoming_events' && (n.published_date || '').slice(0, 10) < today)],
     ['notes', 'saved as draft', notes.filter((n) => n.status === 'draft')],
     ['publications', 'without a link', publications.filter((p) => !p.link)],
-    ['positions', 'open after the deadline', positions.filter((p) => p.status === 'open' && p.deadline && p.deadline.slice(0, 10) < today)],
   ];
   return groups.filter(([, , items]) => items.length).map(([path, text, items]) => ({ path, text, items }));
 };
@@ -68,7 +67,7 @@ export default function Dashboard({ sections }) {
         ))}
       </section>
 
-      <section aria-label="Other content" className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-gray-200 shadow-card sm:grid-cols-4 xl:grid-cols-7">
+      <section aria-label="Other content" className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-gray-200 shadow-card sm:grid-cols-3 xl:grid-cols-6">
         {others.map((s) => <Link key={s.path} to={`/admin/${s.path}`} className="group bg-white p-5 transition-colors hover:bg-primary-50"><s.Icon className="h-5 w-5 text-primary-500" /><span className="mt-3 block font-heading text-2xl font-bold tabular-nums text-primary-950">{count(s)}</span><span className="text-sm">{s.name}</span></Link>)}
       </section>
 

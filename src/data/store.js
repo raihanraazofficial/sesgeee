@@ -180,7 +180,7 @@ export async function saveSettings(values) {
 }
 
 export async function exportAll() {
-  const names = ['people', 'publications', 'projects', 'achievements', 'news', 'notes', 'comments', 'certificates', 'settings', 'research_areas', 'photo_gallery', 'home_slides', 'positions'];
+  const names = ['people', 'publications', 'projects', 'achievements', 'news', 'notes', 'comments', 'certificates', 'settings', 'research_areas', 'photo_gallery', 'home_slides'];
   const entries = await Promise.all(names.map(async (name) => [name, (await getDocs(collection(db, name))).docs.map(fromDoc)]));
   return { exported_at: new Date().toISOString(), collections: Object.fromEntries(entries) };
 }

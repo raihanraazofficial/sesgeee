@@ -107,7 +107,7 @@ export default function Home() {
         <div className="pointer-events-none relative z-10 mx-auto max-w-[100rem] px-4 pt-32 sm:px-6 lg:flex lg:h-full lg:items-center lg:px-10 lg:pt-20 xl:px-16">
           <div className="lg:max-w-[42%]">
             <HeroTitle className="text-[2.5rem] font-extrabold leading-[1.03] text-white sm:text-6xl lg:text-[3.4rem] xl:text-[4.1rem]" />
-            <div className="pointer-events-auto mt-8 flex w-fit flex-wrap gap-4">
+            <div className="pointer-events-auto mt-8 flex w-fit flex-wrap gap-3 sm:gap-4">
               <HeroButton to="/research" delay={0.55} className="bg-sun-400 text-primary-950">Research Areas</HeroButton>
               <HeroButton to="/publications" delay={0.65} className="border border-white/40 bg-primary-950/40 text-white">Publications</HeroButton>
             </div>

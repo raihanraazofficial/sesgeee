@@ -6,7 +6,7 @@ const DataContext = createContext(null);
 // Firebase is large, so it is fetched separately and never holds up the first view of a page.
 const store = () => import('../data/store');
 
-const EMPTY = { people: [], publications: [], projects: [], achievements: [], news: [], notes: [], certificates: [], comments: [], positions: [], photoGallery: [], homeSlides: HOME_SLIDES };
+const EMPTY = { people: [], publications: [], projects: [], achievements: [], news: [], notes: [], certificates: [], comments: [], photoGallery: [], homeSlides: HOME_SLIDES };
 
 export function DataProvider({ children }) {
   // Research areas ship with the site, so they can be shown before the database answers.

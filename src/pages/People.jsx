@@ -138,7 +138,7 @@ export default function People() {
         ) : (
           <Empty icon={category.icon} title="No Members Found in this Category">
             <p>We are seeking members for our {category.name.toLowerCase()} team. Join us to contribute to cutting-edge research in sustainable energy and smart grid technologies.</p>
-            <Link to="/join" className="btn-primary">Join us</Link>
+            <Link to="/contact" className="btn-primary">Contact us</Link>
           </Empty>
         )}>
           <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{people.map((p, i) => <Reveal className="h-full" key={p.id} delay={(i % 3) * 0.07}><Person person={p} onProfile={setProfile} eager={i < 3} /></Reveal>)}</div>

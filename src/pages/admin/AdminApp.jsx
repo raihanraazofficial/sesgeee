@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { Award, BadgeCheck, BookOpen, Briefcase, Calendar, ExternalLink, FileText, FolderOpen, GalleryHorizontal, Images, LayoutDashboard, LogOut, Menu, Microscope, Settings, Users, X } from 'lucide-react';
+import { Award, BadgeCheck, BookOpen, Calendar, ExternalLink, FileText, FolderOpen, GalleryHorizontal, Images, LayoutDashboard, LogOut, Menu, Microscope, Settings, Users, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import usePageTitle from '@/lib/usePageTitle';
 import Dashboard from './Dashboard';
 import AdminSettings from './AdminSettings';
 import AdminCertificates from './AdminCertificates';
-import { AdminAchievements, AdminGallery, AdminNews, AdminNotes, AdminPeople, AdminPositions, AdminProjects, AdminPublications, AdminResearchAreas, AdminSlides } from './collections';
+import { AdminAchievements, AdminGallery, AdminNews, AdminNotes, AdminPeople, AdminProjects, AdminPublications, AdminResearchAreas, AdminSlides } from './collections';
 
 const SECTIONS = [
   ['people', 'People', Users, 'people'], ['publications', 'Publications', FileText, 'publications'], ['projects', 'Projects', FolderOpen, 'projects'],
   ['achievements', 'Achievements', Award, 'achievements'], ['news', 'News & Events', Calendar, 'news'], ['notes', 'Student Notes', BookOpen, 'notes'],
   ['certificates', 'Certificates', BadgeCheck, 'certificates'], ['research', 'Research Areas', Microscope, 'researchAreas'],
-  ['positions', 'Open Positions', Briefcase, 'positions'], ['slides', 'Home Slides', GalleryHorizontal, 'homeSlides'], ['gallery', 'Photo Gallery', Images, 'photoGallery'],
+  ['slides', 'Home Slides', GalleryHorizontal, 'homeSlides'], ['gallery', 'Photo Gallery', Images, 'photoGallery'],
 ];
 
 export default function AdminApp() {
@@ -52,7 +52,6 @@ export default function AdminApp() {
           <Route path="notes" element={<AdminNotes />} />
           <Route path="certificates" element={<AdminCertificates />} />
           <Route path="research" element={<AdminResearchAreas />} />
-          <Route path="positions" element={<AdminPositions />} />
           <Route path="slides" element={<AdminSlides />} />
           <Route path="gallery" element={<AdminGallery />} />
           <Route path="settings" element={<AdminSettings />} />

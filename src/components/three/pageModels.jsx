@@ -225,21 +225,6 @@ const Notes = () => {
   );
 };
 
-const Join = () => {
-  const lid = useMotion((o, t) => { o.rotation.x = -(Math.sin(t * 0.8) * 0.5 + 0.5) * 0.7; });
-  const plus = useMotion((o, t) => { o.position.y = 1.4 + Math.sin(t * 1.5) * 0.08; o.rotation.y = t * 0.8; });
-  return (
-    <Deck>
-      <group position={[-0.38, 0, 0.12]}>
-        <Box size={[1.05, 0.42, 0.42]} position={[0, 0.23, 0]} color={COLORS.yellow} /><group ref={lid} position={[0, 0.45, -0.21]}><Box size={[1.05, 0.16, 0.42]} position={[0, 0.08, 0.21]} color={COLORS.yellow} /><mesh position={[0, 0.2, 0.21]}><torusGeometry args={[0.15, 0.03, 8, 20, Math.PI]} /><Mat color={COLORS.ink} /></mesh></group>
-        <Box size={[0.8, 0.3, 0.02]} position={[0, 0.42, 0]} color="#ffffff" /><Box size={[0.14, 0.12, 0.03]} position={[0, 0.38, 0.22]} color={COLORS.ink} />
-      </group>
-      <Figure color={COLORS.white} phase={0} position={[0.52, 0, 0.35]} /><Figure color={COLORS.bright} phase={2} position={[0.95, 0, -0.15]} />
-      <group ref={plus} position={[0.72, 1.4, 0.1]}><mesh><boxGeometry args={[0.34, 0.1, 0.1]} /><Glow /></mesh><mesh><boxGeometry args={[0.1, 0.34, 0.1]} /><Glow /></mesh></group>
-    </Deck>
-  );
-};
-
 /** Shield with a padlock that opens and closes, circled by a key. */
 const Login = () => {
   const shackle = useMotion((o, t) => { o.position.y = 0.17 + THREE.MathUtils.smoothstep(Math.sin(t * 0.9), 0.1, 0.8) * 0.13; });
@@ -262,4 +247,4 @@ const Login = () => {
   );
 };
 
-export const PAGE_MODELS = { login: Login, people: People, research: Research, publications: Publications, projects: Projects, achievements: Achievements, news: News, contact: Contact, gallery: Gallery, verify: Verify, notes: Notes, join: Join };
+export const PAGE_MODELS = { login: Login, people: People, research: Research, publications: Publications, projects: Projects, achievements: Achievements, news: News, contact: Contact, gallery: Gallery, verify: Verify, notes: Notes };

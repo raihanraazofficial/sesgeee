@@ -24,13 +24,14 @@ export default function Backdrop() {
     const live = () => { idle = window.requestIdleCallback ? window.requestIdleCallback(() => setMode('live'), { timeout: 500 }) : setTimeout(() => setMode('live'), 60); };
     const cancel = () => { if (idle && window.requestIdleCallback) window.cancelIdleCallback(idle); };
     if (window.matchMedia('(max-width: 767px), (pointer: coarse)').matches) {
-      // Phones show a picture of the scene at once. The first touch or scroll brings it to life in the same place.
+      // Phones show a picture of the scene at once. It comes to life in the same place at the first touch or scroll, or by itself shortly after the page has loaded.
       if (mode === 'waiting') { setInstant(true); setMode('poster'); return undefined; }
       const events = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
       const start = () => { stop(); live(); };
       const stop = () => events.forEach((e) => window.removeEventListener(e, start));
       events.forEach((e) => window.addEventListener(e, start, { passive: true }));
-      return () => { stop(); cancel(); };
+      const timer = setTimeout(start, 1800);
+      return () => { clearTimeout(timer); stop(); cancel(); };
     }
     const timer = setTimeout(live, 350); // after the text has made its entrance
     return () => { clearTimeout(timer); cancel(); };

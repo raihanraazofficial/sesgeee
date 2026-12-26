@@ -1,5 +1,5 @@
 import React, { Component, lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -23,7 +23,6 @@ const News = page(() => import('./pages/News'));
 const NewsDetail = lazy(() => import('./pages/NewsDetail'));
 const Contact = page(() => import('./pages/Contact'));
 const PhotoGallery = page(() => import('./pages/PhotoGallery'));
-const Join = page(() => import('./pages/Join'));
 const Verify = page(() => import('./pages/Verify'));
 const Notes = page(() => import('./pages/Notes'));
 const NoteDetail = lazy(() => import('./pages/NoteDetail'));
@@ -99,7 +98,7 @@ export default function App() {
                     <Route path="upcoming-events/:slug" element={<NewsDetail />} />
                     <Route path="contact" element={<Contact />} />
                     <Route path="gallery" element={<PhotoGallery />} />
-                    <Route path="join" element={<Join />} />
+                    <Route path="join" element={<Navigate to="/contact" replace />} />
                     <Route path="verify" element={<Verify />} />
                     <Route path="verify/:number" element={<Verify />} />
                     <Route path="notes" element={<Notes />} />

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { CalendarDays, CalendarRange, DatabaseBackup, Download, ExternalLink, KeyRound, Settings, UserRound } from 'lucide-react';
+import { CalendarDays, CalendarRange, DatabaseBackup, Download, ExternalLink, Settings, UserRound } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
 import { download } from '@/lib/utils';
+import PasswordForm from '@/components/admin/PasswordForm';
 import PageBanner from '@/components/admin/PageBanner';
 import { projectDate } from '../Projects';
 
@@ -12,7 +13,7 @@ const Section = ({ title, Icon, children }) => <section className="space-y-4 rou
 
 export default function AdminSettings() {
   const { settings, saveSettings, exportAll } = useData();
-  const { user, resetPassword } = useAuth();
+  const { user } = useAuth();
   const [calendar, setCalendar] = useState('');
   const [display, setDisplay] = useState({});
   const [busy, setBusy] = useState('');
@@ -58,7 +59,7 @@ export default function AdminSettings() {
       </Section>
       <Section title="Your account" Icon={UserRound}>
         <p>Signed in as <strong className="break-all">{user.email}</strong></p>
-        <button className="btn-secondary" disabled={busy === 'password'} onClick={run('password', async () => { const r = await resetPassword(user.email); if (!r.success) throw new Error(r.error); }, 'Check your email for the link')}><KeyRound className="h-4 w-4" />Email me a password change link</button>
+        <PasswordForm key={user.uid} fixedEmail={user.email} />
       </Section>
       </div>
     </div>

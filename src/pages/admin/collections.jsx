@@ -1,9 +1,9 @@
 import React from 'react';
-import { Award, BookOpen, Briefcase, Calendar, ExternalLink, FileText, FolderOpen, GalleryHorizontal, Images, Microscope, Users } from 'lucide-react';
+import { Award, BookOpen, Calendar, ExternalLink, FileText, FolderOpen, GalleryHorizontal, Images, Microscope, Users } from 'lucide-react';
 import { useCollection, useData } from '@/contexts/DataContext';
 import CrudPage, { Row } from '@/components/admin/CrudPage';
 import { CategoryBadge, FeaturedBadge } from '@/components/common';
-import { areaUrl, byOrder, cn, formatDate, formatDay, newsUrl, noteUrl } from '@/lib/utils';
+import { areaUrl, byOrder, cn, formatDate, newsUrl, noteUrl } from '@/lib/utils';
 import { byDisplayOrder } from '../People';
 import { projectDate } from '../Projects';
 import { Citation } from '@/components/PublicationList';
@@ -141,15 +141,4 @@ export const AdminSlides = () => (
 const PHOTO_FIELDS = [{ name: 'title', label: 'Title', required: true }, { name: 'category', label: 'Category', placeholder: 'Research Activities' }, { name: 'url', label: 'Photo', type: 'image', required: true }, ORDER];
 export const AdminGallery = () => (
   <CrudPage type="photoGallery" Icon={Images} cards title="Photo Gallery" noun="Photo" fields={PHOTO_FIELDS} searchIn={['title', 'category']} sort={byOrder} render={(p) => <Row image={p.url || ''} title={p.title}>{p.category}</Row>} />
-);
-
-const POSITION_TYPES = ['Research Assistant', 'Thesis Student', 'Internship', 'PhD', 'Postdoc', 'Volunteer', 'Collaboration'];
-const POSITION_FIELDS = [
-  { name: 'title', label: 'Title', required: true, wide: true }, { name: 'type', label: 'Type', type: 'select', initial: POSITION_TYPES[0], options: POSITION_TYPES.map((t) => [t, t]) },
-  { name: 'status', label: 'Status', type: 'select', initial: 'open', options: [['open', 'Open'], ['closed', 'Closed']] }, { name: 'description', label: 'Description', type: 'textarea', rows: 6, required: true },
-  { name: 'requirements', label: 'Requirements', type: 'lines', hint: 'One per line.' }, { name: 'deadline', label: 'Deadline', type: 'date', hint: 'It disappears from the website after this day.' }, { name: 'apply_link', label: 'Application form link', type: 'url', hint: 'Leave empty to receive applications by email.' },
-];
-export const AdminPositions = () => (
-  <CrudPage type="positions" Icon={Briefcase} title="Open Positions" noun="Position" fields={POSITION_FIELDS} tabField="status" tabs={[{ id: 'open', name: 'Open' }, { id: 'closed', name: 'Closed' }]} searchIn={['title', 'type']} sort={(a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)}
-    render={(p) => <Row title={p.title}>{p.type}{p.deadline && `, deadline ${formatDay(p.deadline)}`}</Row>} rowActions={() => <View href="/join" />} />
 );

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUp, BadgeCheck, Clock, Mail, MapPin, Menu, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, Award, BadgeCheck, CalendarDays, Clock, FileText, FolderOpen, House, Mail, MapPin, Microscope, Users } from 'lucide-react';
 import { LazyFrame } from './common';
 import Backdrop from './three/Backdrop';
 import SiteSearch from './SiteSearch';
@@ -9,28 +9,60 @@ import { useData } from '@/contexts/DataContext';
 import { CONTACT_EMAIL } from '@/lib/utils';
 
 const NAV = [
-  ['Home', '/'], ['People', '/people'], ['Research', '/research'], ['Publications', '/publications'],
-  ['Projects', '/projects'], ['Achievements', '/achievements'], ['News & Events', '/news'], ['Contact', '/contact'],
+  ['Home', '/', House], ['People', '/people', Users], ['Research', '/research', Microscope], ['Publications', '/publications', FileText],
+  ['Projects', '/projects', FolderOpen], ['Achievements', '/achievements', Award], ['News & Events', '/news', CalendarDays], ['Contact', '/contact', Mail],
 ];
+const HEX = { clipPath: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)' };
+
+/** Full-screen menu for phones and tablets. */
+const PhoneMenu = ({ active }) => (
+  <motion.div id="phone-menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="fixed inset-x-0 bottom-0 top-20 overflow-y-auto bg-primary-950 text-white xl:hidden">
+    <span aria-hidden="true" className="absolute -right-20 -top-16 h-64 w-[18rem] bg-primary-600/30" style={HEX} /><span aria-hidden="true" className="absolute -left-24 bottom-10 h-60 w-[17rem] bg-primary-600/20" style={HEX} />
+    <div className="relative mx-auto flex min-h-full max-w-xl flex-col p-4 pb-8 sm:p-6">
+      <ul className="grid grid-cols-2 gap-3" style={{ perspective: 900 }}>
+        {NAV.map(([name, path, Icon], i) => (
+          <li key={path} className="menu-tile" style={{ '--i': i }}>
+            <Link to={path} aria-current={active(path) ? 'page' : undefined} className="group flex h-full min-h-[104px] flex-col justify-between rounded-2xl bg-white/[0.07] p-4 transition-colors active:bg-white/20 aria-[current=page]:bg-sun-400 aria-[current=page]:text-primary-950">
+              <Icon className="h-6 w-6 text-sun-400 group-aria-[current=page]:text-primary-950" aria-hidden="true" /><span className="font-heading text-lg font-semibold leading-tight">{name}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link to="/verify" className="menu-tile mt-3 flex min-h-[60px] items-center gap-3 rounded-2xl bg-primary-600 px-5 text-lg font-semibold" style={{ '--i': NAV.length }}><BadgeCheck className="h-6 w-6 text-sun-400" />Verify certificate<ArrowRight className="ml-auto h-5 w-5" /></Link>
+      <div className="menu-tile mt-auto pt-8 text-sm text-primary-200" style={{ '--i': NAV.length + 1 }}><p className="font-semibold text-white">Sustainable Energy &amp; Smart Grid Research Group</p><a href={`mailto:${CONTACT_EMAIL}`} className="inline-block py-2">{CONTACT_EMAIL}</a></div>
+    </div>
+  </motion.div>
+);
 
 function Navbar() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const { settings } = useData();
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    const wide = window.matchMedia('(min-width: 1280px)');
+    const onWide = () => wide.matches && setOpen(false);
+    document.documentElement.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    wide.addEventListener('change', onWide);
+    return () => { document.documentElement.style.overflow = ''; window.removeEventListener('keydown', onKey); wide.removeEventListener('change', onWide); };
+  }, [open]);
 
   const active = (path) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`))
     || (path === '/news' && /^\/(upcoming-)?events\//.test(pathname));
 
   return (
     <nav aria-label="Main" className="fixed inset-x-0 top-0 z-50 border-b border-gray-200 bg-white">
-      <div className="mx-auto flex h-20 max-w-[88rem] items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <a href="https://www.bracu.ac.bd" target="_blank" rel="noopener noreferrer"><img src="/bracu-logo.png" alt="BRAC University" className="h-14 w-auto" /></a>
-          <a href="https://engineering.bracu.ac.bd" target="_blank" rel="noopener noreferrer" className="hidden sm:block"><img src="/bsrm-logo.png" alt="BSRM School of Engineering" className="h-9 w-auto" /></a>
-          <Link to="/" className="flex items-center gap-2">
-            <img src={settings.logo} alt="" className="h-11 w-11 rounded-lg object-cover" />
-            <span className="whitespace-nowrap font-heading text-[11px] font-semibold leading-tight text-primary-950 2xl:text-xs">Sustainable Energy &amp;<br />Smart Grid Research Group</span>
+      <div className="mx-auto flex h-20 max-w-[88rem] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+          <a href="https://www.bracu.ac.bd" target="_blank" rel="noopener noreferrer"><img src="/bracu-logo.png" alt="BRAC University" className="h-11 w-auto max-w-none sm:h-14" /></a>
+          <a href="https://engineering.bracu.ac.bd" target="_blank" rel="noopener noreferrer" className="border-l border-gray-200 pl-2 sm:pl-4"><img src="/bsrm-logo.png" alt="BSRM School of Engineering" className="h-[1.55rem] w-auto max-w-none sm:h-9" /></a>
+          <Link to="/" aria-label="SESG home" className="flex items-center gap-1.5 border-l border-gray-200 pl-2 sm:gap-2 sm:pl-4">
+            <img src={settings.logo} alt="" className="h-9 w-9 rounded-lg object-cover sm:h-11 sm:w-11" />
+            <span className="font-heading text-[15px] font-bold tracking-tight text-primary-950 max-[379px]:hidden sm:hidden">SESG</span>
+            <span className="hidden whitespace-nowrap font-heading text-[11px] font-semibold leading-tight text-primary-950 sm:block 2xl:text-xs">Sustainable Energy &amp;<br />Smart Grid Research Group</span>
           </Link>
         </div>
         <div className="hidden items-center gap-0.5 xl:flex">
@@ -43,20 +75,10 @@ function Navbar() {
           <SiteSearch />
           <NavLink to="/verify" className="btn-primary ml-2 !px-3.5"><BadgeCheck className="h-4 w-4" /><span>Verify<span className="hidden min-[1400px]:inline"> certificate</span></span></NavLink>
         </div>
-        <div className="flex xl:hidden"><SiteSearch />
-        <button className="icon-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button></div>
+        <div className="flex shrink-0 items-center gap-1.5 xl:hidden"><SiteSearch />
+          <button className="menu-button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="phone-menu" onClick={() => setOpen(!open)}><span /><span /><span /></button></div>
       </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden border-t border-gray-200 bg-white xl:hidden">
-            <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto p-3">
-              {[...NAV, ['Join Us', '/join'], ['Verify certificate', '/verify']].map(([name, path]) => (
-                <Link key={path} to={path} aria-current={active(path) ? 'page' : undefined} className="block rounded-lg px-4 py-3 font-semibold text-gray-800 aria-[current=page]:bg-primary-600 aria-[current=page]:text-white">{name}</Link>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <AnimatePresence>{open && <PhoneMenu active={active} />}</AnimatePresence>
     </nav>
   );
 }
@@ -81,7 +103,6 @@ function Footer() {
           <ul className="text-sm">
             <li><a className={link} href="https://www.bracu.ac.bd" target="_blank" rel="noopener noreferrer">BRAC University ↗</a></li>
             <li><a className={link} href="https://engineering.bracu.ac.bd/" target="_blank" rel="noopener noreferrer">BSRM School of Engineering ↗</a></li>
-            <li><Link className={link} to="/join">Join Us</Link></li>
             <li><Link className={link} to="/gallery">Photo Gallery</Link></li>
             <li><Link className={link} to="/verify">Verify a certificate</Link></li>
           </ul>

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   browserSessionPersistence, onAuthStateChanged, sendPasswordResetEmail,
-  setPersistence, signInWithEmailAndPassword, signOut,
+  setPersistence, signInWithEmailAndPassword, signOut, updatePassword,
 } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
@@ -15,6 +15,7 @@ const MESSAGES = {
   'auth/invalid-email': 'Enter a full email address, for example name@bracu.ac.bd.',
   'auth/too-many-requests': 'Too many attempts. Wait a few minutes, then try again.',
   'auth/network-request-failed': 'No connection to the login service. Check your internet and try again.',
+  'auth/weak-password': 'Choose a longer password.',
   'auth/user-disabled': 'This account has been disabled.',
 };
 
@@ -66,6 +67,23 @@ export function AuthProvider({ children }) {
         return { success: true };
       } catch (error) {
         return { success: false, error: MESSAGES[error.code] || 'Could not send the reset email.' };
+      }
+    },
+    /** Signs in with the current password and replaces it. Works for accounts whose mailbox cannot be opened. */
+    async changePassword(email, current, next) {
+      signingIn.current = true;
+      try {
+        await setPersistence(auth, browserSessionPersistence);
+        const { user: signedIn } = await signInWithEmailAndPassword(auth, email.trim(), current);
+        await updatePassword(signedIn, next);
+        if (!(await isAdmin(signedIn))) { await signOut(auth); return { success: false, error: 'The password was changed, but this account is not an admin.' }; }
+        setUser(signedIn);
+        return { success: true };
+      } catch (error) {
+        return { success: false, error: error.code === 'auth/invalid-credential' ? 'The email or current password is not right.' : MESSAGES[error.code] || 'The password could not be changed. Please try again.' };
+      } finally {
+        signingIn.current = false;
+        setLoading(false);
       }
     },
     async logout() {

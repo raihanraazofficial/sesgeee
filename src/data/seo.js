@@ -10,7 +10,6 @@ export const PAGES = {
   '/projects': { title: 'Research Projects', description: 'Ongoing and completed research projects of the Sustainable Energy and Smart Grid Research Group, BRAC University.' },
   '/achievements': { title: 'Achievements', description: 'Awards, funding and recognition received by the Sustainable Energy and Smart Grid Research Group, BRAC University.' },
   '/news': { title: 'News & Events', description: 'News, seminars, webinars, industrial visits and training programs from SESG and the BSRM School of Engineering, BRAC University.' },
-  '/join': { title: 'Join Us', description: 'Open positions for research assistants, thesis students, interns and collaborators at SESG, BRAC University.' },
   '/contact': { title: 'Contact Us', description: 'Contact the Sustainable Energy and Smart Grid Research Group, Department of EEE, BRAC University, Merul Badda, Dhaka.' },
   '/gallery': { title: 'Photo Gallery', description: 'Photos of research, laboratories and energy systems from SESG, BRAC University.' },
   '/verify': { title: 'Verify a Certificate', description: 'Check a course certificate issued by SESG, BRAC University, using a BRACU ID.' },

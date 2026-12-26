@@ -22,7 +22,6 @@ service cloud.firestore {
     match /research_areas/{id} { allow read: if true; allow write: if isAdmin(); }
     match /photo_gallery/{id}  { allow read: if true; allow write: if isAdmin(); }
 
-    match /positions/{id}      { allow read: if true; allow write: if isAdmin(); }
     match /home_slides/{id}    { allow read: if true; allow write: if isAdmin(); }
 
     // Drafts are visible to admins only
