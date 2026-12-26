@@ -39,7 +39,8 @@
 /* Entrances. Only opacity and transform change, so the graphics card can run them on its own. */
 .reveal { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity 0.6s ease-out, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .reveal.seen { opacity: 1; transform: none; }
-@media (hover: hover) { .spin-hover { transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.4, 1), background-color 0.2s, color 0.2s; } .spin-hover:hover { transform: translateY(-5px) rotateY(360deg); } }
+/* Only the symbol turns. The button around it stays put, so it can always be clicked. */
+@media (hover: hover) { .spin-hover > * { transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.4, 1); pointer-events: none; } .spin-hover:hover > * { transform: rotateY(360deg); } }
 .enter { animation: enter 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes enter { from { opacity: 0; transform: translate3d(0, 24px, 0); } }
 .word { display: inline-block; transform-style: preserve-3d; animation: word 0.9s cubic-bezier(0.35, 0, 0.2, 1) both; }

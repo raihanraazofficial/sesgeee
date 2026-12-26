@@ -100,7 +100,7 @@ const Person = ({ person, onProfile, eager }) => {
             <p className="mt-0.5 text-sm text-primary-200">{person.department}</p>
           </div>
         </CardItem>
-        <CardItem translateZ={30} className="flex flex-1 flex-col px-6 pb-6 pt-5">
+        <CardItem data-flat translateZ={30} className="flex flex-1 flex-col px-6 pb-6 pt-5">
           <Alumni person={person} />
           <div className="flex flex-1 flex-col justify-between">
             <Links person={person} />
