@@ -97,13 +97,13 @@ export async function makePdf({ item, html, cover, photos, date, url }) {
   };
 
   // Letterhead
-  const [bracu, bsrm] = await Promise.all([picture('/bracu-logo.png'), picture('/bsrm-logo.png')]);
-  const logo = (p, h, right) => { if (p) { const w = (p.width / p.height) * h; pdf.addImage(p.data, 'JPEG', right ? LEFT + WIDTH - w : LEFT, y + (15 - h) / 2, w, h); } };
-  logo(bracu, 15); logo(bsrm, 9.5, true);
-  pdf.setTextColor(...NAVY); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10.5);
-  pdf.text('Sustainable Energy and Smart Grid Research Group', 105, y + 6.5, { align: 'center' });
-  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(...GREY);
-  pdf.text('BSRM School of Engineering, BRAC University', 105, y + 11.5, { align: 'center' });
+  const [bracu, bsrm, sesg] = await Promise.all([picture('/bracu-logo.png'), picture('/bsrm-logo.png'), picture('/logo512.png')]);
+  const logo = (p, x, h) => { if (p) pdf.addImage(p.data, 'JPEG', x, y + (15 - h) / 2, (p.width / p.height) * h, h); };
+  logo(bracu, LEFT, 15); logo(bsrm, LEFT + 24, 11);
+  pdf.setTextColor(...NAVY); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11);
+  const name = ['Sustainable Energy and', 'Smart Grid Research Group'], nameAt = LEFT + WIDTH - Math.max(...name.map((l) => pdf.getTextWidth(l)));
+  pdf.text(name[0], nameAt, y + 6.6); pdf.text(name[1], nameAt, y + 11.4);
+  logo(sesg, nameAt - 17, 14);
   y += 18; pdf.setFillColor(...BLUE); pdf.rect(LEFT, y, WIDTH, 0.7, 'F'); pdf.setFillColor(...SUN); pdf.rect(LEFT, y, 30, 0.7, 'F'); y += 7;
 
   write([{ text: item.title, bold: true }], { size: 19, colour: NAVY, line: 1.22, gap: 2 });
