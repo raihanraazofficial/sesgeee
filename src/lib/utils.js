@@ -127,6 +127,7 @@ const RESIZED_HOSTS = ['images.unsplash.com', 'images.pexels.com', 'i.postimg.cc
 const onVercel = () => import.meta.env.PROD && !['localhost', '127.0.0.1'].includes(window.location.hostname);
 /** Address of a smaller copy (400, 800 or 1200 pixels wide), or the original address where that is not available. */
 export const resized = (src, width) => {
+  if (width <= 800 && /^\/areas\/[\w-]+\.webp$/.test(src || '')) return src.replace('/areas/', '/areas/small/'); // 640 px copies kept with the site
   if (!width || !/^https:/.test(src || '') || !onVercel()) return src;
   try { return RESIZED_HOSTS.includes(new URL(src).hostname) ? `/_vercel/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : src; } catch { return src; }
 };

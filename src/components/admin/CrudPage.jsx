@@ -167,9 +167,10 @@ function Editor({ type, noun, fields, item, defaults, makeItem, items, onClose, 
  * List, search, add, edit and delete for one collection.
  * makeItem: (values, items) => ({ id, values }) for collections that choose their own document ids.
  * within: shows only part of the collection. overview: replaces the list until someone searches or filters.
+ * keepOverview: show the overview even while the collection is empty.
  * loadFull: the list holds partial items, so fetch the whole document before editing.
  */
-export default function CrudPage({ type, title, noun, fields, tabs, tabField = 'category', allTab = true, searchIn, sort, render, loadFull, makeItem, actions, rowActions, Icon, cards, within, overview, startWith, back, searchLabel }) {
+export default function CrudPage({ type, title, noun, fields, tabs, tabField = 'category', allTab = true, searchIn, sort, render, loadFull, makeItem, actions, rowActions, Icon, cards, within, overview, keepOverview, startWith, back, searchLabel }) {
   const { fetchItem, deleteItem } = useData();
   const state = useCollection(type, { includeDrafts: true });
   const [tab, setTab] = useState(allTab ? 'all' : tabs[0].id);
@@ -219,6 +220,7 @@ export default function CrudPage({ type, title, noun, fields, tabs, tabField = '
     );
   };
 
+  const showOverview = overview && !q && tab === 'all';
   return (
     <>
       {back}
@@ -232,8 +234,8 @@ export default function CrudPage({ type, title, noun, fields, tabs, tabField = '
           </button>))}</div>}
         <label className="relative min-w-[220px] flex-1"><span className="sr-only">Search</span><Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-500" /><input type="search" className="h-12 w-full rounded-xl border-2 border-gray-200 pl-12 pr-4 text-gray-900 placeholder:text-gray-500 hover:border-primary-400 focus:border-primary-600 focus:outline-none" placeholder={searchLabel || `Search ${title.toLowerCase()}`} value={search} onChange={(e) => setSearch(e.target.value)} /></label>
       </div>
-      <Loaded state={state} isEmpty={!items.length} empty={<div className="rounded-3xl bg-white shadow-card"><Empty icon={Icon} title={q ? 'Nothing matches your search' : within ? `No ${noun.toLowerCase()} here yet` : `No ${title.toLowerCase()} here yet`}><p>{q ? 'Try a different word.' : `Use "Add ${noun.toLowerCase()}" to create the first one.`}</p></Empty></div>}>
-        {overview && !q && tab === 'all' ? overview(items) : cards ? (
+      <Loaded state={state} isEmpty={!items.length && !(showOverview && keepOverview)} empty={<div className="rounded-3xl bg-white shadow-card"><Empty icon={Icon} title={q ? 'Nothing matches your search' : within ? `No ${noun.toLowerCase()} here yet` : `No ${title.toLowerCase()} here yet`}><p>{q ? 'Try a different word.' : `Use "Add ${noun.toLowerCase()}" to create the first one.`}</p></Empty></div>}>
+        {showOverview ? overview(items) : cards ? (
           <GridRow.Provider value={true}>
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{items.map((item) => (
               <li key={item.id}><CardContainer containerClassName="h-full" strength={6}><div className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-card transition-shadow hover:shadow-lift">{render(item)}<div className="mt-auto flex justify-end gap-1 px-4 pb-4">{buttons(item)}</div></div></CardContainer></li>

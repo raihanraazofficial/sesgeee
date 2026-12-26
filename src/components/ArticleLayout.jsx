@@ -50,7 +50,7 @@ export default function ArticleLayout({ item, image, imageAlt, back, badges, met
   return (
     <div className="article-page bg-white pt-20">
       <div className="hidden items-center justify-between border-b-2 border-primary-600 pb-3 print:flex">
-        <img src="/bracu-logo.png" alt="" className="h-16" /><p className="text-center font-heading text-sm font-bold leading-snug text-primary-950">Sustainable Energy and Smart Grid Research Group<br /><span className="font-medium">BSRM School of Engineering, BRAC University</span></p><img src="/bsrm-logo.png" alt="" className="h-9" />
+        <img src="/bracu-logo.webp" width="262" height="240" alt="" className="h-16" /><p className="text-center font-heading text-sm font-bold leading-snug text-primary-950">Sustainable Energy and Smart Grid Research Group<br /><span className="font-medium">BSRM School of Engineering, BRAC University</span></p><img src="/bsrm-logo.png" width="228" height="66" alt="" className="h-9" />
       </div>
       <motion.div aria-hidden="true" className="no-print fixed inset-x-0 top-20 z-40 h-1 origin-left bg-sun-400" style={{ scaleX: progress }} />
       <header className="relative isolate overflow-hidden bg-primary-950 text-white print:bg-white"><Hexagons behind />

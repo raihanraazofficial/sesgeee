@@ -9,7 +9,7 @@ export default function PageBanner({ Icon, title, detail, children }) {
       {[['-right-10 -top-24 h-72 w-[20.5rem] bg-primary-600/40'], ['right-52 top-10 h-40 w-[11.4rem] bg-primary-600/25'], ['-right-20 top-24 h-52 w-[14.8rem] bg-sun-400/15']].map(([c]) => <span key={c} aria-hidden="true" className={`absolute -z-10 ${c}`} style={HEX} />)}
       <div className="flex flex-wrap items-center gap-5">
         <span className="grid h-16 w-[4.6rem] shrink-0 place-items-center bg-sun-400 text-primary-950" style={HEX}><Icon className="h-7 w-7" /></span>
-        <div className="min-w-0 flex-1"><h1 className="text-3xl font-bold text-white sm:text-4xl">{title}</h1>{detail && <p className="mt-1 text-primary-100">{detail}</p>}</div>
+        <div className="min-w-0 flex-1 sm:min-w-[16rem]"><h1 className="text-3xl font-bold text-white sm:text-4xl">{title}</h1>{detail && <p className="mt-1 text-primary-100">{detail}</p>}</div>
         {children && <div className="flex flex-wrap gap-2.5">{children}</div>}
       </div>
     </header>

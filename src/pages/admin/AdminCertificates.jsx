@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BadgeCheck, ChevronRight, Download, FileSpreadsheet, QrCode, Upload } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, ChevronRight, Download, FileSpreadsheet, FolderPlus, QrCode, Trash2, Upload } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useData } from '@/contexts/DataContext';
 import CrudPage, { Row } from '@/components/admin/CrudPage';
@@ -72,37 +72,70 @@ const readRows = ([head = [], ...rows], existing, { certificate_issuers: issuers
 };
 
 const nameOf = (c) => [c.course_title, c.cohort].filter(Boolean).join(', ');
-/** Certificates grouped by course and cohort, newest first. */
-const coursesIn = (certificates) => {
-  const groups = new Map();
+/** Certificates grouped by course and cohort, newest first. Courses added by hand that have no certificates yet come before them. */
+const coursesIn = (certificates, added = []) => {
+  const groups = new Map(added.map((c) => [courseKey(c), { key: courseKey(c), name: nameOf(c), course: c, items: [] }]));
   certificates.forEach((c) => {
     const key = courseKey(c);
-    if (!groups.has(key)) groups.set(key, { key, name: nameOf(c), items: [] });
+    if (!groups.has(key)) groups.set(key, { key, name: nameOf(c), course: c, items: [] });
     groups.get(key).items.push(c);
   });
-  const latest = (g) => Math.max(...g.items.map((c) => new Date(c.issue_date || 0)));
+  const latest = (g) => (g.items.length ? Math.max(...g.items.map((c) => new Date(c.issue_date || 0))) : Number.MAX_SAFE_INTEGER);
   return [...groups.values()].sort((a, b) => latest(b) - latest(a) || a.name.localeCompare(b.name));
 };
 
-function Courses({ items, onOpen }) {
+function Courses({ items, added, onOpen, onRemove }) {
   return (
-    <ul className="grid gap-4 lg:grid-cols-2">{coursesIn(items).map(({ key, items: list }) => {
-      const [c] = list;
+    <ul className="grid gap-4 lg:grid-cols-2">{coursesIn(items, added).map(({ key, name, course, items: list }) => {
+      const c = list[0] || course;
       const days = [...new Set(list.map((x) => formatDay(x.issue_date)))];
       return (
-        <li key={key}>
+        <li key={key} className="relative">
           <button type="button" onClick={() => onOpen(key)} className="group flex h-full w-full items-center gap-5 rounded-3xl bg-white p-5 text-left shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:p-6">
             <span className="min-w-0 flex-1">
               <span className="block font-heading text-lg font-bold leading-snug text-primary-950">{c.course_title}</span>
               {c.cohort && <span className="mt-1 block font-semibold text-primary-600">{c.cohort}</span>}
-              <span className="mt-1.5 block text-sm text-gray-600">{list.length} {list.length === 1 ? 'certificate' : 'certificates'}, {days.length === 1 ? `issued ${days[0]}` : `${days.length} issue dates`}</span>
+              <span className="mt-1.5 block text-sm text-gray-600">{!list.length ? 'No certificates yet' : `${list.length} ${list.length === 1 ? 'certificate' : 'certificates'}, ${days.length === 1 ? `issued ${days[0]}` : `${days.length} issue dates`}`}</span>
               {c.instructor && <span className="mt-0.5 block text-sm text-gray-600">{readInstructors(c.instructor).map((p) => p.name).join(' and ')}</span>}
             </span>
             <ChevronRight className="h-6 w-6 shrink-0 text-primary-500 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </button>
+          {!list.length && <button type="button" className="icon-btn absolute right-3 top-3 hover:!bg-red-50 hover:!text-red-700" aria-label={`Remove ${name}`} title="Remove" onClick={() => onRemove(key, name)}><Trash2 className="h-[1.1rem] w-[1.1rem]" /></button>}
         </li>
       );
     })}</ul>
+  );
+}
+
+function AddCourse({ certificates, onClose }) {
+  const { fetchData, saveSettings, settings } = useData();
+  const [form, setForm] = useState({ course_title: '', cohort: '', instructor: settings.certificate_instructors });
+  const [saving, setSaving] = useState(false);
+  const input = (name) => ({ className: 'field', value: form[name], onChange: (e) => setForm({ ...form, [name]: e.target.value }) });
+  const save = async (e) => {
+    e.preventDefault();
+    const course = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]));
+    if (!course.course_title) { toast.error('Course name is empty'); return; }
+    setSaving(true);
+    try {
+      // Read the list again first, so a course another admin has just added is kept.
+      const { courses = [] } = await fetchData('settings');
+      if ([...courses, ...certificates].some((c) => courseKey(c) === courseKey(course))) throw new Error(`"${nameOf(course)}" is already in the list`);
+      await saveSettings({ courses: [...courses, course] });
+      toast.success(`${nameOf(course)} added`);
+      onClose();
+    } catch (error) { toast.error(error.message); setSaving(false); }
+  };
+  return (
+    <Modal title="Add course" small onClose={onClose}>
+      <form onSubmit={save} className="space-y-5 p-5">
+        <label className="block"><span className="label">Course name *</span><input required maxLength={150} placeholder="ETAP" {...input('course_title')} /></label>
+        <label className="block"><span className="label">Cohort</span><input maxLength={80} placeholder="2nd Cohort" {...input('cohort')} /></label>
+        <label className="block"><span className="label">Instructors</span><textarea rows={3} placeholder="Name (Designation) and Name (Designation)" {...input('instructor')} /></label>
+        <p className="text-sm text-gray-600">Open the course afterwards to add its certificates. These details are filled in for you.</p>
+        <div className="flex justify-end gap-2"><button type="button" className="btn-secondary" onClick={onClose}>Cancel</button><button className="btn-primary" disabled={saving}>{saving ? 'Saving...' : 'Add course'}</button></div>
+      </form>
+    </Modal>
   );
 }
 
@@ -176,29 +209,41 @@ const exportCsv = (items) => {
 };
 
 export default function AdminCertificates() {
-  const { certificates, settings } = useData();
+  const { certificates, fetchData, saveSettings, settings } = useData();
   const [params, setParams] = useSearchParams();
   const [qr, setQr] = useState(null);
   const [importing, setImporting] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const added = settings.courses || [];
   const course = params.get('course');
   const inside = (c) => courseKey(c) === course;
-  const first = course ? certificates.find(inside) : null;
+  const first = course ? certificates.find(inside) || added.find(inside) : null;
   // A new certificate inside a course starts with that course's details
-  const startWith = !first ? { instructor: settings.certificate_instructors } : { course_title: first.course_title, cohort: first.cohort || '', instructor: first.instructor || settings.certificate_instructors, issue_date: (first.issue_date || '').slice(0, 10) };
+  const startWith = !first ? { instructor: settings.certificate_instructors } : { course_title: first.course_title, cohort: first.cohort || '', instructor: first.instructor || settings.certificate_instructors, ...(first.issue_date && { issue_date: first.issue_date.slice(0, 10) }) };
+  const removeCourse = async (key, name) => {
+    if (!window.confirm(`Remove "${name}" from the list?`)) return;
+    try {
+      const { courses = [] } = await fetchData('settings');
+      await saveSettings({ courses: courses.filter((c) => courseKey(c) !== key) });
+      toast.success(`${name} removed`);
+    } catch (error) { toast.error(error.message); }
+  };
   return (
     <>
       <CrudPage key={course || 'all'} type="certificates" Icon={BadgeCheck} title={first ? nameOf(first) : 'Certificates'} searchLabel={course ? 'Search by name or BRACU ID in this course' : 'Search by name, BRACU ID, course or cohort'} noun="Certificate" fields={FIELDS} makeItem={(values, items) => makeItem(values, items, settings.certificate_issuers)}
-        within={course ? inside : undefined} startWith={startWith} overview={course ? undefined : (items) => <Courses items={items} onOpen={(key) => setParams({ course: key })} />}
+        within={course ? inside : undefined} startWith={startWith} overview={course ? undefined : (items) => <Courses items={items} added={added} onOpen={(key) => setParams({ course: key })} onRemove={removeCourse} />} keepOverview={added.length > 0}
         back={course && <button type="button" className="btn-secondary mb-4" onClick={() => setParams({})}><ArrowLeft className="h-4 w-4" />All courses</button>}
         tabField="status" tabs={[{ id: 'valid', name: 'Valid' }, { id: 'revoked', name: 'Revoked' }]} searchIn={['student_id', 'recipient_name', 'course_title', 'cohort', 'instructor']}
         sort={(a, b) => new Date(b.issue_date || 0) - new Date(a.issue_date || 0) || (a.recipient_name || '').localeCompare(b.recipient_name || '')}
         actions={(state) => (<>
+          {!course && <button className="btn-secondary" disabled={state.loading} onClick={() => setAdding(true)}><FolderPlus className="h-4 w-4" />Add course</button>}
           <button className="btn-secondary" onClick={() => setImporting(state)}><Upload className="h-4 w-4" />Import Excel or CSV</button>
           <button className="btn-secondary" disabled={!state.items.length} onClick={() => exportCsv(course ? state.items.filter(inside) : state.items)}><Download className="h-4 w-4" />Export CSV</button>
         </>)}
         render={(c) => <Row title={c.recipient_name} badges={c.status === 'revoked' && <span className="chip bg-red-100 text-red-800">Revoked</span>}>BRACU ID {c.student_id}, issued {formatDay(c.issue_date)}{!course && `, ${nameOf(c)}`}</Row>}
         rowActions={(c) => <button className="icon-btn" aria-label={`QR code for ${c.recipient_name}`} onClick={() => setQr(c)}><QrCode className="h-4 w-4" /></button>} />
       {qr && <Qr certificate={qr} onClose={() => setQr(null)} />}
+      {adding && <AddCourse certificates={certificates} onClose={() => setAdding(false)} />}
       {importing && <Import existing={importing.items} onClose={() => setImporting(null)} onDone={() => { importing.reload(); setImporting(null); }} />}
     </>
   );

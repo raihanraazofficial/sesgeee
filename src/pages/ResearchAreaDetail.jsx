@@ -33,7 +33,7 @@ export default function ResearchAreaDetail() {
             <p className="text-lg leading-[1.8]">{area.research_overview || area.detailed_description || area.description}</p>
             {area.research_overview && area.detailed_description && <p className="mt-4 text-lg leading-[1.8]">{area.detailed_description}</p>}
           </div>
-          <Img src={area.image} alt="" className="w-full rounded-3xl shadow-lift" />
+          <Img size={1200} src={area.image} alt="" className="w-full rounded-3xl shadow-lift" />
         </Reveal>
       </div>
       {area.research_objectives?.length > 0 && (
