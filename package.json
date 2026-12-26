@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "emulators": "firebase emulators:start --project demo-sesg",
     "test:rules": "node tests/rules.test.mjs",
-    "test": "node tests/authors.test.mjs"
+    "test": "node tests/authors.test.mjs && node tests/instructors.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.0",

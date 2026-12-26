@@ -17,9 +17,11 @@ export default function AdminSettings() {
   const [calendar, setCalendar] = useState('');
   const [display, setDisplay] = useState({});
   const [issuers, setIssuers] = useState('');
+  const [instructors, setInstructors] = useState('');
   const [busy, setBusy] = useState('');
   useEffect(() => {
     setCalendar(settings.google_calendar_url || '');
+    setInstructors(settings.certificate_instructors);
     setIssuers(settings.certificate_issuers.join('\n'));
     setDisplay({ project_date_display: settings.project_date_display, project_date_format: settings.project_date_format });
   }, [settings]);
@@ -58,10 +60,12 @@ export default function AdminSettings() {
         </form>
       </Section>
       <Section title="Certificates" Icon={BadgeCheck}>
-        <form className="space-y-4" onSubmit={run('issuers', () => saveSettings({ certificate_issuers: issuerLines }), 'Issuers saved')}>
+        <form className="space-y-4" onSubmit={run('issuers', () => saveSettings({ certificate_issuers: issuerLines, certificate_instructors: instructors.trim() }), 'Certificate details saved')}>
+          <label className="block"><span className="label">Usual instructors</span><textarea rows={4} className="field" value={instructors} onChange={(e) => setInstructors(e.target.value)} />
+            <span className="mt-1.5 block text-sm text-gray-600">Written as Name (Designation) and Name (Designation). A course can still have its own.</span></label>
           <label className="block"><span className="label">Issued by</span><textarea rows={4} className="field" value={issuers} onChange={(e) => setIssuers(e.target.value)} />
-            <span className="mt-1.5 block text-sm text-gray-600">One person per line: name, a semicolon, then designation. Used for certificates added from now on. Older ones keep the names they were issued with.</span></label>
-          <button className="btn-primary" disabled={!issuerLines.length || busy === 'issuers'}>Save issuers</button>
+            <span className="mt-1.5 block text-sm text-gray-600">One person per line: name, a semicolon, then designation. Changes apply to certificates added from now on. Older ones keep the names they were issued with.</span></label>
+          <button className="btn-primary" disabled={!issuerLines.length || busy === 'issuers'}>Save certificate details</button>
         </form>
       </Section>
       <Section title="Backup" Icon={DatabaseBackup}>

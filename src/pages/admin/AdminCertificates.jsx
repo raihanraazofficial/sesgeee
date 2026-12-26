@@ -4,6 +4,7 @@ import { ArrowLeft, BadgeCheck, ChevronRight, Download, FileSpreadsheet, QrCode,
 import { toast } from 'react-toastify';
 import { useData } from '@/contexts/DataContext';
 import CrudPage, { Row } from '@/components/admin/CrudPage';
+import { readInstructors } from '@/lib/instructors';
 import Modal from '@/components/Modal';
 import { courseKey, download, formatDay, newCertificateId, parseCsv, studentId } from '@/lib/utils';
 
@@ -12,14 +13,13 @@ const FIELDS = [
   { name: 'student_id', label: 'BRACU ID', required: true, fixed: true, placeholder: '20301001', hint: 'People type this to verify. It cannot be changed after saving.' },
   { name: 'recipient_name', label: 'Name on the certificate', required: true }, { name: 'course_title', label: 'Course', required: true, wide: true },
   { name: 'cohort', label: 'Cohort', placeholder: 'Spring 2026' },
-  { name: 'start_date', label: 'Course started', type: 'date' }, { name: 'end_date', label: 'Course ended', type: 'date' },
-  { name: 'issue_date', label: 'Issued on', type: 'date', required: true, initial: today }, { name: 'instructor', label: 'Instructors', placeholder: 'First name and second name', hint: 'Put "and" between two instructors.' }, { name: 'grade', label: 'Result or grade' },
+  { name: 'issue_date', label: 'Issued on', type: 'date', required: true, initial: today }, { name: 'instructor', label: 'Instructors', type: 'textarea', rows: 2, placeholder: 'Name (Designation) and Name (Designation)', hint: 'Designations go in brackets, with "and" between two people.' },
   { name: 'status', label: 'Status', type: 'select', initial: 'valid', options: [['valid', 'Valid'], ['revoked', 'Revoked']], hint: 'Everything on this form is shown to anyone who enters this BRACU ID.' },
 ];
-const COLUMNS = ['student_id', 'recipient_name', 'course_title', 'cohort', 'start_date', 'end_date', 'issue_date', 'instructor', 'grade'];
-const HEADINGS = ['BRACU ID', 'Full name', 'Course name', 'Cohort', 'Start date', 'End date', 'Issue date', 'Instructor 1', 'Result or grade'];
+const COLUMNS = ['student_id', 'recipient_name', 'course_title', 'cohort', 'issue_date', 'instructor'];
+const HEADINGS = ['BRACU ID', 'Full name', 'Course name', 'Cohort', 'Issue date', 'Instructors'];
 const plain = (heading) => String(heading ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-// The template's headings and the ones used by Export CSV both work. A second instructor is read separately.
+// The template's headings and the ones used by Export CSV both work.
 const COLUMN_OF = Object.fromEntries(COLUMNS.flatMap((name, i) => [[name, name], [plain(HEADINGS[i]), name]]));
 const headingOf = (column) => HEADINGS[COLUMNS.indexOf(column)];
 
@@ -49,9 +49,8 @@ const readFile = async (file) => {
   return rows.map((row) => row.map((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v ?? '').trim())));
 };
 
-const readRows = ([head = [], ...rows], existing, issuers) => {
+const readRows = ([head = [], ...rows], existing, { certificate_issuers: issuers, certificate_instructors: instructors }) => {
   const names = head.map((h) => COLUMN_OF[plain(h)]);
-  const second = head.findIndex((h) => plain(h) === 'instructor_2');
   const lacking = ['student_id', 'recipient_name', 'course_title', 'issue_date'].filter((c) => !names.includes(c));
   if (lacking.length) return { items: [], problems: [`The first row must name the columns. Missing: ${lacking.map(headingOf).join(', ')}`] };
   const problems = [], items = [];
@@ -61,12 +60,9 @@ const readRows = ([head = [], ...rows], existing, issuers) => {
     const errors = [];
     if (!cell('recipient_name')) errors.push('no name');
     if (!cell('course_title')) errors.push('no course');
-    const values = { student_id: cell('student_id'), recipient_name: cell('recipient_name'), course_title: cell('course_title'), cohort: cell('cohort'), instructor: [cell('instructor'), row[second]].filter(Boolean).join(' and '), grade: cell('grade'), status: 'valid' };
-    ['start_date', 'end_date', 'issue_date'].forEach((c) => {
-      values[c] = cell(c) ? isoDay(cell(c)) : null;
-      if ((cell(c) || c === 'issue_date') && !values[c]) errors.push(`${headingOf(c)} must look like 1 Mar 2026`);
-    });
-    if (values.start_date && values.end_date && values.end_date < values.start_date) errors.push('End date is before Start date');
+    const values = { student_id: cell('student_id'), recipient_name: cell('recipient_name'), course_title: cell('course_title'), cohort: cell('cohort'), instructor: cell('instructor') || instructors, status: 'valid' };
+    values.issue_date = isoDay(cell('issue_date'));
+    if (!values.issue_date) errors.push('Issue date must look like 1 Mar 2026');
     let made;
     try { made = makeItem(values, [...existing, ...items.map((x) => ({ ...x.values, id: x.id }))], issuers); } catch (error) { errors.push(error.message); }
     if (errors.length) problems.push(`Row ${i + 2}: ${errors.join('; ')}`); else items.push(made);
@@ -100,7 +96,7 @@ function Courses({ items, onOpen }) {
               <span className="block font-heading text-lg font-bold leading-snug text-primary-950">{c.course_title}</span>
               {c.cohort && <span className="mt-1 block font-semibold text-primary-600">{c.cohort}</span>}
               <span className="mt-1.5 block text-sm text-gray-600">{list.length} {list.length === 1 ? 'certificate' : 'certificates'}, {days.length === 1 ? `issued ${days[0]}` : `${days.length} issue dates`}</span>
-              {c.instructor && <span className="mt-0.5 block text-sm text-gray-600">{c.instructor}</span>}
+              {c.instructor && <span className="mt-0.5 block text-sm text-gray-600">{readInstructors(c.instructor).map((p) => p.name).join(' and ')}</span>}
             </span>
             <ChevronRight className="h-6 w-6 shrink-0 text-primary-500 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </button>
@@ -118,7 +114,7 @@ function Import({ existing, onClose, onDone }) {
     const file = e.target.files[0];
     setResult(null);
     if (!file) return;
-    try { setResult(readRows(await readFile(file), existing, settings.certificate_issuers)); } catch (error) { setResult({ items: [], problems: [error.message] }); }
+    try { setResult(readRows(await readFile(file), existing, settings)); } catch (error) { setResult({ items: [], problems: [error.message] }); }
   };
   const save = async () => {
     setSaving(true);
@@ -131,10 +127,10 @@ function Import({ existing, onClose, onDone }) {
   return (
     <Modal title="Import certificates" small onClose={onClose}>
       <div className="space-y-5 p-5">
-        <p>Download the Excel file, fill in one row per certificate, then choose it below. Certificates are filed under the course name and cohort in the file, so one file can hold several courses.</p>
+        <p>Download the Excel file, fill in one row per certificate, then choose it below. Certificates are filed under the course name and cohort in the file, so one file can hold several courses. Leave Instructors empty to use {readInstructors(settings.certificate_instructors).map((p) => p.name).join(' and ')}.</p>
         <div className="flex flex-wrap items-center gap-3">
           <a className="btn-secondary" href="/certificate-template.xlsx" download="SESG-certificates.xlsx"><FileSpreadsheet className="h-4 w-4" />Download Excel template</a>
-          <button className="text-link text-sm" onClick={() => download('SESG-certificates.csv', `\uFEFF${HEADINGS.filter((h) => !/^(Start|End) date/.test(h)).flatMap((h) => (h === 'Instructor 1' ? [h, 'Instructor 2'] : h)).join(',')}\n`, 'text/csv;charset=utf-8')}>or an empty CSV</button>
+          <button className="text-link text-sm" onClick={() => download('SESG-certificates.csv', `\uFEFF${HEADINGS.join(',')}\n`, 'text/csv;charset=utf-8')}>or an empty CSV</button>
         </div>
         <label className="block"><span className="label">Filled Excel or CSV file</span><input type="file" accept=".xlsx,.csv" className="field" onChange={choose} /></label>
         {result && result.problems.length === 0 && (
@@ -188,7 +184,7 @@ export default function AdminCertificates() {
   const inside = (c) => courseKey(c) === course;
   const first = course ? certificates.find(inside) : null;
   // A new certificate inside a course starts with that course's details
-  const startWith = first && { course_title: first.course_title, cohort: first.cohort || '', instructor: first.instructor || '', ...Object.fromEntries(['start_date', 'end_date', 'issue_date'].map((k) => [k, (first[k] || '').slice(0, 10)])) };
+  const startWith = !first ? { instructor: settings.certificate_instructors } : { course_title: first.course_title, cohort: first.cohort || '', instructor: first.instructor || settings.certificate_instructors, issue_date: (first.issue_date || '').slice(0, 10) };
   return (
     <>
       <CrudPage key={course || 'all'} type="certificates" Icon={BadgeCheck} title={first ? nameOf(first) : 'Certificates'} searchLabel={course ? 'Search by name or BRACU ID in this course' : 'Search by name, BRACU ID, course or cohort'} noun="Certificate" fields={FIELDS} makeItem={(values, items) => makeItem(values, items, settings.certificate_issuers)}

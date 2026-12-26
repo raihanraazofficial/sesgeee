@@ -5,6 +5,7 @@ import { BadgeCheck, Check, IdCard, Link2, SearchX, X } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useData } from '@/contexts/DataContext';
 import { LoadFailed, Loading, PageHeader } from '@/components/common';
+import { readInstructors } from '@/lib/instructors';
 import { CONTACT_EMAIL, certificateSlots, cn, formatDay, studentId } from '@/lib/utils';
 
 const HEX = { clipPath: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)' };
@@ -32,11 +33,17 @@ function ResultCode({ id }) {
   );
 }
 
+const People = ({ list, beside }) => (
+  <ul className={cn('mt-2 grid gap-x-8 gap-y-4', beside && 'sm:grid-cols-2')}>
+    {list.map(({ name, role }) => <li key={name}><p className="text-lg font-semibold leading-snug text-primary-950">{name}</p>{role && <p className="text-gray-600">{role}</p>}</li>)}
+  </ul>
+);
+
 function Certificate({ certificate: c, issuers, index }) {
   const revoked = c.status === 'revoked';
+  const instructors = readInstructors(c.instructor);
   const rows = [
-    ['BRACU ID', c.student_id], ['Issued on', formatDay(c.issue_date)], ['Cohort', c.cohort], ['Course dates', [c.start_date, c.end_date].filter(Boolean).map((d) => formatDay(d)).join(' to ')],
-    [/ and /.test(c.instructor) ? 'Instructors' : 'Instructor', c.instructor], ['Result', c.grade],
+    ['BRACU ID', c.student_id], ['Issued on', formatDay(c.issue_date)], ['Cohort', c.cohort],
   ].filter(([, v]) => v);
   return (
     <motion.article initial={{ opacity: 0, rotateX: -30, y: 50 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ type: 'spring', stiffness: 90, damping: 15, delay: index * 0.12 }} style={{ transformPerspective: 1100 }} className="relative overflow-hidden rounded-3xl bg-white p-3 shadow-lift">
@@ -57,13 +64,16 @@ function Certificate({ certificate: c, issuers, index }) {
         <dl className="grid gap-x-8 border-t border-gray-200 pt-3 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map(([k, v]) => <div key={k} className="py-3"><dt className="text-sm text-gray-600">{k}</dt><dd className="break-words text-lg font-semibold text-primary-950">{v}</dd></div>)}
         </dl>
-        <div className="mt-3 flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        {instructors.length > 0 && (
+          <div className="mt-3 border-t border-gray-200 pt-6">
+            <h3 className="text-sm font-normal text-gray-600">Instructors</h3>
+            <People list={instructors} beside />
+          </div>
+        )}
+        <div className="mt-6 flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-sm font-normal text-gray-600">Issued by</h3>
-            <ul className="mt-2 space-y-4">{(c.issued_by?.length ? c.issued_by : issuers).map((line) => {
-              const [name, ...role] = line.split(';');
-              return <li key={line}><p className="text-lg font-semibold leading-snug text-primary-950">{name.trim()}</p><p className="text-gray-600">{role.join(';').trim()}</p></li>;
-            })}</ul>
+            <People list={(c.issued_by?.length ? c.issued_by : issuers).map((line) => { const [name, ...role] = line.split(';'); return { name: name.trim(), role: role.join(';').trim() }; })} />
           </div>
           <ResultCode id={c.student_id} />
         </div>

@@ -282,5 +282,6 @@ export const DEFAULT_SETTINGS = {
   google_calendar_url: 'https://calendar.google.com/calendar/embed?src=en.bd%23holiday%40group.v.calendar.google.com&ctz=Asia%2FDhaka',
   project_date_display: 'dateRange',
   project_date_format: 'monthYear',
+  certificate_instructors: 'A. S. Nazmul Huda, PhD (Associate Professor, Department of EEE, BRAC University) and Shameem Ahmad, PhD (Associate Professor, Department of EEE, BRAC University)',
   certificate_issuers: ['Professor Arshad Mahmud Chowdhury, PhD; Pro Vice-Chancellor, BRAC University', 'Professor Md. Mosaddequr Rahman, PhD; Chairperson, Department of EEE, BRAC University'],
 };
