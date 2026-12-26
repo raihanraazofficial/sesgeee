@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_SETTINGS, HOME_SLIDES, RESEARCH_AREAS } from '../data/defaults';
 import { takeEarlyNews } from '../data/newsQuery';
 import * as publicStore from '../data/publicStore';
@@ -38,9 +38,10 @@ export function DataProvider({ children }) {
     try {
       const early = type === 'news' && !options?.includeDrafts ? await takeEarlyNews() : null;
       const items = early || await (inAdmin() || options?.includeDrafts ? (await store()).read(type, options) : publicStore.read(type));
-      setData((d) => ({ ...d, [type]: items }));
+      // On public pages lists appear in short steps that a tap or scroll can interrupt. Forms in the admin panel need them at once.
+      const show = inAdmin() ? (update) => update() : startTransition;
+      show(() => { setData((d) => ({ ...d, [type]: items })); setStatus((s) => ({ ...s, [type]: 'ready' })); });
       if (!options?.includeDrafts) remember(type, items);
-      setStatus((s) => ({ ...s, [type]: 'ready' }));
       return items;
     } catch (error) {
       console.error(`Could not load ${type}:`, error);

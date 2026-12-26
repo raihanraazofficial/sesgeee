@@ -5,6 +5,7 @@ import { useScene } from './three/view';
 import { CardContainer, CardItem } from './ui/3d-card';
 import { cn, formatDate, NEWS_CATEGORIES, newsUrl, resized } from '@/lib/utils';
 import usePageTitle from '@/lib/usePageTitle';
+import { onFirstUse } from '@/lib/firstUse';
 
 
 export const Loading = ({ text = 'Loading...' }) => (
@@ -30,14 +31,17 @@ export const LoadFailed = ({ onRetry }) => (
 
 /** Shows the right thing for a collection that is loading, failed, empty or ready. */
 export const Loaded = ({ state, loadingText, empty, isEmpty, children }) => {
-  if (state.loading) return <Loading text={loadingText} />;
+  // As tall as the screen, so that nothing below is seen moving when the list arrives.
+  if (state.loading) return <div className="min-h-screen"><Loading text={loadingText} /></div>;
   if (state.failed) return <LoadFailed onRetry={state.reload} />;
   return isEmpty ? empty : children;
 };
 
 /** Photo that loads a smaller copy when it can, then the original, then a stand-in. */
 export const Img = ({ src, alt, fallback = '/logo.jpg', size = 800, className, ...rest }) => {
-  const choices = [...new Set([resized(src, size), src, fallback])].filter(Boolean);
+  // A phone never needs the large copy.
+  const width = size > 800 && window.innerWidth < 640 ? 800 : size;
+  const choices = [...new Set([resized(src, width), src, fallback])].filter(Boolean);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => setAttempt(0), [src]);
   return <img src={choices[Math.min(attempt, choices.length - 1)]} alt={alt} loading="lazy" decoding="async" onError={() => setAttempt((n) => (n < choices.length - 1 ? n + 1 : n))} className={className} {...rest} />;
@@ -188,8 +192,8 @@ export const LazyFrame = ({ className, title, ...rest }) => {
   const [near, setNear] = useState(false);
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setNear(true); observer.disconnect(); } }, { rootMargin: '250px' });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
+    const cancel = onFirstUse(() => observer.observe(ref.current));
+    return () => { cancel(); observer.disconnect(); };
   }, []);
   return <div ref={ref} className={cn('overflow-hidden bg-primary-50', className)}>{near && <iframe title={title} className="h-full w-full border-0" {...rest} />}</div>;
 };

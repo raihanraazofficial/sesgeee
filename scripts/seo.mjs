@@ -1,7 +1,7 @@
 // Runs after "vite build". Writes sitemap.xml and robots.txt, and gives every page its own HTML file with the
 // right title, description and preview, because Facebook, WhatsApp and LinkedIn do not run the site's JavaScript.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { achievementData, articleData, fullTitle, listData, PAGES, personData, projectData, publicationData, summary, trail } from '../src/data/seo.js';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { achievementData, AREA_MODELS, articleData, fullTitle, listData, PAGES, personData, projectData, publicationData, summary, trail } from '../src/data/seo.js';
 import { citation, esc, pageText } from './page-text.mjs';
 import { DEFAULT_SETTINGS, OBJECTIVES, RESEARCH_AREAS, STARTER_NOTES } from '../src/data/defaults.js';
 
@@ -47,7 +47,7 @@ const words = pageText({ people, publications, projects, achievements, news, not
 const pages = Object.entries(PAGES).map(([path, p]) => ({ path, ...p }));
 pages.find((p) => p.path === '/people').data = people.length ? listData(people.map((p) => personData(p, origin))) : undefined;
 pages.find((p) => p.path === '/publications').data = publications.length ? listData(publications.map(publicationData)) : undefined;
-areas.forEach((a) => pages.push({ path: areaPath(a), title: a.title, description: `${a.description || ''} Research by SESG, BRAC University.`.trim(), image: a.image }));
+areas.forEach((a) => pages.push({ model: AREA_MODELS[a.id], path: areaPath(a), title: a.title, description: `${a.description || ''} Research by SESG, BRAC University.`.trim(), image: a.image }));
 achievements.forEach((a) => { const path = pathOf('achievements', a); pages.push({ path, title: a.name, description: a.description, image: a.image, type: 'article', modified: a.updated_at, data: achievementData(a, origin + path, origin) }); });
 projects.forEach((p) => { const path = pathOf('projects', p); pages.push({ path, title: p.name, description: p.description, image: p.image, type: 'article', modified: p.updated_at, data: projectData(p, origin + path, origin) }); });
 [...news.map((n) => ['news', n]), ...notes.map((n) => ['notes', n])].forEach(([section, item]) => {
@@ -68,7 +68,11 @@ for (const page of pages) {
     path && `<script type="application/ld+json" id="page-trail">${JSON.stringify(path).replace(/</g, '\\u003c')}</script>`,
     page.data && `<script type="application/ld+json" id="page-data">${JSON.stringify(page.data).replace(/</g, '\\u003c')}</script>`,
   ].filter(Boolean).join('\n    ');
+  // A still picture of the header shows first. Announced here, it arrives with the page instead of after the scripts.
+  const model = page.model || (page.path === '/' && 'grid') || (/^\/[a-z]+$/.test(page.path) && page.path.slice(1));
+  const poster = model && existsSync(`${out}/posters/${model}.webp`) ? `<link rel="preload" as="image" href="/posters/${model}.webp" fetchpriority="high" media="(max-width: 1023px)" /><link rel="preload" as="image" href="/posters/wide/${model}.webp" fetchpriority="high" media="(min-width: 1024px)" />` : '';
   const html = template
+    .replace(/<!-- poster -->.*?<!-- \/poster -->/s, () => poster)
     .replace(/<title>.*?<\/title>/s, () => `<title>${attr(title)}</title>`)
     .replace(/\s*<!-- seo -->.*?<!-- \/seo -->/s, () => `\n    ${head}`)
     .replace(/<!-- text -->.*?<!-- \/text -->/s, () => `<noscript><style>#shell{display:none}#page-text{max-width:48rem;margin:2rem auto;padding:0 1rem;font:1rem/1.6 system-ui,sans-serif}</style></noscript>

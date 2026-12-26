@@ -5,9 +5,9 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useCollection, useData } from '@/contexts/DataContext';
 import { Empty, Img, Loading, PageHeader, Reveal } from '@/components/common';
 import { areaUrl, byOrder, findArea, projectUrl } from '@/lib/utils';
+import { AREA_MODELS as MODELS } from '@/data/seo';
 import { projectDate } from './Projects';
 
-const MODELS = { 1: 'communication', 2: 'microgrid', 3: 'renewables', 4: 'transmission', 5: 'storage', 6: 'automation', 7: 'security' };
 
 export default function ResearchAreaDetail() {
   const { areaId } = useParams();

@@ -49,7 +49,7 @@ function Certificate({ certificate: c, issuers, index }) {
     <div className="-mx-4 overflow-x-clip px-4"><motion.article initial={{ opacity: 0, rotateX: -30, y: 50 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ type: 'spring', stiffness: 90, damping: 15, delay: index * 0.12 }} style={{ transformPerspective: 1100 }} className="relative overflow-hidden rounded-3xl bg-white p-3 shadow-lift">
       <div className={cn('relative rounded-2xl border-2 p-5 sm:p-9', revoked ? 'border-red-700' : 'border-primary-600')}>
         <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-6">
-          <img src="/bracu-logo.webp" width="262" height="240" alt="BRAC University" className="h-14 w-auto sm:h-20" />
+          <img src="/bracu-logo.webp" width="183" height="168" alt="BRAC University" className="h-14 w-auto sm:h-20" />
           <img src="/bsrm-logo.png" width="228" height="66" alt="BSRM School of Engineering" className="h-8 w-auto sm:h-11" />
           <div className="flex items-center gap-3"><img src="/sesg-mark.svg" alt="SESG" className="h-14 w-14 sm:h-20 sm:w-20" /><p className="hidden font-heading text-sm font-semibold leading-snug text-primary-950 sm:block">Sustainable Energy &amp;<br />Smart Grid Research Group</p></div>
         </div>

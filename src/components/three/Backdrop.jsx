@@ -24,14 +24,18 @@ export default function Backdrop() {
     let idle;
     const live = () => { idle = window.requestIdleCallback ? window.requestIdleCallback(() => setMode('live'), { timeout: 500 }) : setTimeout(() => setMode('live'), 60); };
     const cancel = () => { if (idle && window.requestIdleCallback) window.cancelIdleCallback(idle); };
-    if (window.matchMedia('(max-width: 767px), (pointer: coarse)').matches) {
-      // Phones show a picture of the scene at once. The engine is only downloaded when it is wanted: the scene comes to life in the same place after the first touch or scroll, once the finger rests, so that starting it never makes the scrolling stutter. Below the header there is nothing to start.
+    if (window.matchMedia('(max-width: 767px), (min-width: 1024px), (pointer: coarse)').matches) {
+      // A picture of the scene shows at once. The engine (1 MB) is only downloaded when it is wanted: the scene comes to life in the same place after the
+      // first touch, scroll or movement of the mouse, once that rests, so that starting it never makes the page stutter. Below the header there is nothing to start.
       if (mode === 'waiting') { setInstant(true); setMode('poster'); return undefined; }
-      const events = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
       let rest;
-      const start = () => { clearTimeout(rest); rest = setTimeout(() => { if (window.scrollY < 380) { stop(); live(); } }, 450); };
-      const stop = () => events.forEach((e) => window.removeEventListener(e, start));
-      events.forEach((e) => window.addEventListener(e, start, { passive: true }));
+      const start = () => { if (window.scrollY < 380) { stop(); live(); } else rest = null; };
+      const onScroll = () => { clearTimeout(rest); rest = setTimeout(start, 450); };
+      const onUse = () => { if (!rest) rest = setTimeout(start, 350); };
+      const uses = ['pointermove', 'pointerdown', 'touchstart', 'keydown'];
+      const stop = () => { window.removeEventListener('scroll', onScroll); uses.forEach((e) => window.removeEventListener(e, onUse)); };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      uses.forEach((e) => window.addEventListener(e, onUse, { passive: true }));
       return () => { clearTimeout(rest); stop(); cancel(); };
     }
     const timer = setTimeout(live, 350); // after the text has made its entrance
@@ -44,9 +48,16 @@ export default function Backdrop() {
   const reuse = first?.isConnected && shown?.kind === 'grid' && wanted;
   useEffect(() => { if (first && view && view.kind !== 'grid') first.remove(); }, [first, view]);
   if (!shown) return null;
+  const name = shown.kind === 'grid' ? 'grid' : shown.model;
   return (
     <div className={`absolute inset-x-0 top-0 overflow-hidden ${reuse ? '' : 'bg-primary-950'} ${shown.height} ${view ? '' : 'invisible'}`} aria-hidden="true">
-      {mode !== 'waiting' && !reuse && (instant || mode === 'still') && <img src={`/posters/${shown.kind === 'grid' ? 'grid' : shown.model}.webp`} alt="" className={`absolute inset-x-0 bottom-0 w-full object-cover ${shown.full ? 'h-full' : 'h-[calc(100%-5rem)]'} ${mode === 'still' ? 'lg:left-auto lg:w-1/2 lg:object-contain' : ''}`} />}
+      {mode !== 'waiting' && !reuse && (instant || mode === 'still') && (
+        <picture>
+          {/* Taken from the moving scene. The object sits at the same share of the width in both, so the picture and the scene cover each other on any screen. */}
+          <source media="(min-width: 1024px)" srcSet={`/posters/wide/${name}.webp`} />
+          <img src={`/posters/${name}.webp`} alt="" fetchpriority="high" className={`absolute inset-x-0 bottom-0 w-full object-cover ${shown.full ? 'h-full' : 'h-[calc(100%-5rem)]'} ${shown.kind === 'grid' ? 'lg:object-[69%_50%]' : 'lg:object-[74%_50%]'}`} />
+        </picture>
+      )}
       {mode === 'live' && <Suspense fallback={null}><World view={shown} instant={instant} paused={!view} onFail={() => setMode('still')} className={`absolute inset-x-0 bottom-0 ${shown.full ? 'top-0' : 'top-20'}`} /></Suspense>}
       <Hexagons />
     </div>

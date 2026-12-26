@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { onFirstUse } from './firstUse';
 
 const ID = 'G-DT31MZ5G0Q';
 const ON = import.meta.env.PROD && import.meta.env.VITE_USE_EMULATOR !== '1';
@@ -50,8 +51,11 @@ export default function usePageViews() {
   useEffect(() => {
     if (!ON || admin) return undefined;
     let timer;
-    const soon = () => { timer = setTimeout(begin, 3000); };
+    // Google's script is large, so it comes with the visitor's first movement, or after 8 seconds. The visit was already noted at its real time.
+    let stop = () => {};
+    const now = () => { clearTimeout(timer); timer = setTimeout(begin, 1200); };
+    const soon = () => { timer = setTimeout(begin, 8000); stop = onFirstUse(now); };
     if (document.readyState === 'complete') soon(); else window.addEventListener('load', soon, { once: true });
-    return () => { clearTimeout(timer); window.removeEventListener('load', soon); };
+    return () => { stop(); clearTimeout(timer); window.removeEventListener('load', soon); };
   }, [admin]);
 }

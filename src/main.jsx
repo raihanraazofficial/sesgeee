@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { startTransition } from 'react';
 import ReactDOM from 'react-dom/client';
 import '@fontsource-variable/public-sans';
 import './index.css';
@@ -14,7 +14,8 @@ window.addEventListener('vite:preloadError', (event) => {
 });
 
 // One frame's pause lets the browser paint the first view in index.html before React takes over.
-const start = () => ReactDOM.createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
+// As a transition React draws in short steps, so a tap or scroll never has to wait for the whole page.
+const start = () => { const root = ReactDOM.createRoot(document.getElementById('root')); startTransition(() => root.render(<React.StrictMode><App /></React.StrictMode>)); };
 const styles = document.getElementById('styles'); // only in the built site, see vite.config.js
 const whenStyled = () => new Promise((resolve) => {
   if (!styles || styles.sheet) { if (styles) styles.media = 'all'; resolve(); return; }

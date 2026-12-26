@@ -61,3 +61,6 @@ export const publicationData = (p) => ({
   isPartOf: p.journal_name || p.conference_name || p.book_title ? { '@type': 'PublicationIssue', name: p.journal_name || p.conference_name || p.book_title } : undefined,
 });
 export const listData = (items) => ({ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, item })) });
+
+/** The 3D model, and on phones the picture, in the header of each research area. */
+export const AREA_MODELS = { 1: 'communication', 2: 'microgrid', 3: 'renewables', 4: 'transmission', 5: 'storage', 6: 'automation', 7: 'security' };

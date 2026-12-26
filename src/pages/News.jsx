@@ -62,7 +62,7 @@ export default function News() {
           </div></HexBand>
         )}
       </Loaded>
-      {(tab === 'all' || tab === 'upcoming_events') && calendar && (
+      {!state.loading && (tab === 'all' || tab === 'upcoming_events') && calendar && (
         <HexBand as="section"><div className="shell py-20">
           <SectionTitle icon={CalendarDays}>Upcoming Events Calendar</SectionTitle>
           <LazyFrame src={calendar} title="Upcoming Events Calendar" className="h-[440px] w-full rounded-3xl border border-gray-200 bg-white" />
