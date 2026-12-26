@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Download, Search } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
-import { Empty, FilterPanel, Loaded, PageHeader, Pagination, Select } from '@/components/common';
+import { Empty, FilterPanel, Loaded, PageHeader, Pagination } from '@/components/common';
+import { Select } from '@/components/ui/select';
 import { listData, publicationData } from '@/data/seo';
 import PublicationList from '@/components/PublicationList';
 import { toBibtex } from '@/lib/bibtex';
@@ -54,9 +55,9 @@ export default function Publications() {
       <PageHeader title="Publications" model="publications" seo={state.items.length ? { data: listData(state.items.map(publicationData)) } : undefined} />
       <FilterPanel tabs={TABS.map((t) => ({ ...t, count: t.id === 'all' ? state.items.length : state.items.filter((i) => i.publication_type === t.id).length }))} tab={filters.type} onTab={(v) => set('type', v)}
         search={filters.search} onSearch={(v) => set('search', v)} placeholder="Author, title, journal or keyword" onClear={filtering ? () => { setFilters(initial); setPage(1); } : null}>
-        <Select label="Year" value={filters.year} onChange={(v) => set('year', v)} active={filters.year !== 'all'}><option value="all">All years</option>{years.map((y) => <option key={y}>{y}</option>)}</Select>
-        <Select label="Research area" value={filters.area} onChange={(v) => set('area', v)} active={filters.area !== 'all'}><option value="all">All areas</option>{areas.map((a) => <option key={a.id}>{a.title}</option>)}</Select>
-        <Select label="Sort by" value={sort} onChange={(v) => { setSort(v); setPage(1); }}><option value="year-desc">Newest first</option><option value="year-asc">Oldest first</option><option value="title-asc">Title, A to Z</option><option value="title-desc">Title, Z to A</option><option value="citations-desc">Most cited</option><option value="citations-asc">Least cited</option></Select>
+        <Select label="Year" value={filters.year} onChange={(v) => set('year', v)} active={filters.year !== 'all'} options={[['all', 'All years'], ...years.map((y) => [y, y])]} />
+        <Select label="Research area" value={filters.area} onChange={(v) => set('area', v)} active={filters.area !== 'all'} options={[['all', 'All areas'], ...areas.map((a) => [a.title, a.title])]} />
+        <Select label="Sort by" value={sort} onChange={(v) => { setSort(v); setPage(1); }} options={[['year-desc', 'Newest first'], ['year-asc', 'Oldest first'], ['title-asc', 'Title, A to Z'], ['title-desc', 'Title, Z to A'], ['citations-desc', 'Most cited'], ['citations-asc', 'Least cited']]} />
       </FilterPanel>
       <section id="results" className="shell scroll-mt-20 py-10">
         <Loaded state={state} loadingText="Loading publications..." isEmpty={!results.length} empty={(

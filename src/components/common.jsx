@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Calendar, ChevronDown, RotateCw, Search, X } from 'lucide-react';
+import { ArrowRight, Calendar, RotateCw, Search, X } from 'lucide-react';
 import { useScene } from './three/view';
 import { CardContainer, CardItem } from './ui/3d-card';
 import { cn, formatDate, NEWS_CATEGORIES, newsUrl, resized } from '@/lib/utils';
@@ -78,15 +78,6 @@ export const Tabs = ({ items, value, onChange, label }) => (
       </button>
     ))}
   </div>
-);
-
-/** Dropdown with its label inside the box. */
-export const Select = ({ label, value, onChange, children, active }) => (
-  <label className={cn('group relative block min-w-[9.5rem] flex-1 rounded-xl border-2 bg-white transition-colors focus-within:border-primary-600 hover:border-primary-400', active ? 'border-primary-600' : 'border-gray-200')}>
-    <span className="pointer-events-none absolute left-4 top-2 text-xs font-medium text-gray-600">{label}</span>
-    <select value={value} onChange={(e) => onChange(e.target.value)} className="h-[3.6rem] w-full cursor-pointer appearance-none truncate rounded-xl bg-transparent pb-1.5 pl-4 pr-10 pt-6 font-semibold text-primary-950 focus:outline-none">{children}</select>
-    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-500 transition-transform group-focus-within:rotate-180" aria-hidden="true" />
-  </label>
 );
 
 /** Search, category and sorting in one panel that overlaps the page header. */

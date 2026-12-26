@@ -145,3 +145,6 @@
 .rich-editor .ql-pdf::after { content: 'PDF'; }
 .rich-editor .ql-size .ql-picker-options, .rich-editor .ql-font .ql-picker-options { @apply max-h-56 overflow-y-auto; }
 .rich-editor :is(.ql-size, .ql-font) :is(.ql-picker-item, .ql-picker-label)[data-value]:not([data-value='']):not([data-value='false'])::before { content: attr(data-value) !important; }
+
+/* An open dropdown must not hide the scroll bar, which would nudge the whole page sideways. */
+html body[data-scroll-locked] { overflow: visible !important; margin-right: 0 !important; padding-right: 0 !important; }

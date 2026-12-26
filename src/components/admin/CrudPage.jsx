@@ -4,6 +4,7 @@ import { Edit2, Plus, Search, Trash2, Upload } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useCollection, useData } from '@/contexts/DataContext';
 import { CardContainer } from '@/components/ui/3d-card';
+import { SelectField } from '@/components/ui/select';
 import { Empty, Img, Loaded, Loading } from '@/components/common';
 import { cn, shrinkImage, toLocalInput } from '@/lib/utils';
 import Modal from '../Modal';
@@ -91,7 +92,7 @@ function Field({ field, form, set, locked }) {
   if (['textarea', 'lines'].includes(field.type)) control = <textarea rows={field.rows || 4} {...common} />;
   else if (field.type === 'select') {
     const options = field.options.some(([v]) => v === value) ? field.options : [[value, value || 'Choose'], ...field.options];
-    control = <select {...common}>{options.map(([v, name]) => <option key={v} value={v}>{name}</option>)}</select>;
+    control = <SelectField id={id} aria-label={field.label} required={field.required} disabled={locked} value={value} onChange={(v) => set(field.name, v)} options={options} />;
   } else if (field.type === 'richtext') control = <Suspense fallback={<Loading text="Opening the editor..." />}><RichEditor value={value} onChange={(html) => set(field.name, html)} /></Suspense>;
   else if (field.type === 'image') control = <ImageInput value={value} common={common} onPick={(v) => set(field.name, v)} />;
   else if (field.type === 'multi') {
@@ -100,7 +101,7 @@ function Field({ field, form, set, locked }) {
       return <button key={o} type="button" aria-pressed={on} onClick={() => set(field.name, on ? value.filter((v) => v !== o) : [...value, o])} className={cn('min-h-[40px] rounded-lg border px-3 text-sm font-medium', on ? 'border-primary-600 bg-primary-600 text-white' : 'border-gray-300 text-gray-800 hover:border-primary-400')}>{o}</button>;
     })}</div>;
   } else control = <input type={{ list: 'text', datetime: 'datetime-local' }[field.type] || field.type || 'text'} step={field.type === 'number' ? 'any' : undefined} {...common} />;
-  const Wrap = ['richtext', 'multi', 'image'].includes(field.type) ? 'div' : 'label';
+  const Wrap = ['richtext', 'multi', 'image', 'select'].includes(field.type) ? 'div' : 'label';
   return (
     <Wrap className={cn('block min-w-0', (field.wide || ['richtext', 'multi', 'textarea', 'lines', 'image'].includes(field.type)) && 'sm:col-span-2')}>
       <span className="label">{field.label}{field.required && ' *'}</span>{control}

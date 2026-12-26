@@ -17,7 +17,7 @@ export default function Modal({ title, onClose, children, nested, small, wide })
     document.body.style.overflow = 'hidden';
     if (!box.current.contains(document.activeElement)) box.current.focus();
     const onKey = (e) => {
-      if (stack[stack.length - 1] !== id) return;
+      if (e.defaultPrevented || stack[stack.length - 1] !== id) return; // an open dropdown has already used this key
       if (e.key === 'Escape') close.current();
       if (e.key !== 'Tab') return;
       const items = [...box.current.querySelectorAll('a[href], button:not(:disabled), input, select, textarea, [contenteditable="true"]')].filter((el) => el.offsetParent);

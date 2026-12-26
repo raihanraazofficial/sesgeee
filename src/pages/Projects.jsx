@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Calendar, CheckCircle, ClipboardList, Clock, ExternalLink, FolderOpen } from 'lucide-react';
 import { useCollection, useData } from '@/contexts/DataContext';
 import { CardContainer } from '@/components/ui/3d-card';
-import { Empty, FilterPanel, Img, Loaded, PageHeader, Reveal, Select } from '@/components/common';
+import { Empty, FilterPanel, Img, Loaded, PageHeader, Reveal } from '@/components/common';
+import { Select } from '@/components/ui/select';
 import { cn, formatDay } from '@/lib/utils';
 
 const TABS = [{ id: 'all', name: 'All Projects' }, { id: 'ongoing', name: 'Ongoing' }, { id: 'completed', name: 'Completed' }];
@@ -55,7 +56,7 @@ export default function Projects() {
       <PageHeader title="Research Projects" model="projects" />
       <FilterPanel tabs={TABS.map((t) => ({ ...t, count: t.id === 'all' ? state.items.length : state.items.filter((i) => i.status === t.id).length }))} tab={tab} onTab={setTab} search={search} onSearch={setSearch} placeholder="Name, description or research area"
         onClear={search || tab !== 'all' ? () => { setSearch(''); setTab('all'); } : null}>
-        <Select label="Sort by" value={sort} onChange={setSort}>{Object.entries(SORTS).map(([k, [name]]) => <option key={k} value={k}>{name}</option>)}</Select>
+        <Select label="Sort by" value={sort} onChange={setSort} options={Object.entries(SORTS).map(([k, [name]]) => [k, name])} />
       </FilterPanel>
       <section className="shell py-14">
         <Loaded state={state} loadingText="Loading projects..." isEmpty={!projects.length} empty={(

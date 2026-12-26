@@ -4,6 +4,7 @@ import { BookOpen, Pin, Search } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
 import { CardContainer, CardItem } from '@/components/ui/3d-card';
 import { Empty, Img, Loaded, PageHeader } from '@/components/common';
+import { SelectField } from '@/components/ui/select';
 import { formatDate, noteUrl } from '@/lib/utils';
 
 export const sortNotes = (a, b) => Number(b.is_pinned || 0) - Number(a.is_pinned || 0) || new Date(b.published_date || 0) - new Date(a.published_date || 0);
@@ -39,7 +40,7 @@ export default function Notes() {
       <section className="shell py-12">
         <div className="mb-8 grid gap-4 sm:grid-cols-[2fr_1fr]">
           <label><span className="label">Search</span><span className="relative block"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" /><input type="search" className="field !pl-9" placeholder="Search notes" value={search} onChange={(e) => setSearch(e.target.value)} /></span></label>
-          <label><span className="label">Subject</span><select className="field" value={subject} onChange={(e) => setSubject(e.target.value)}><option value="all">All subjects</option>{subjects.map((s) => <option key={s}>{s}</option>)}</select></label>
+          <div><label className="label" htmlFor="subject">Subject</label><SelectField id="subject" value={subject} onChange={setSubject} options={[['all', 'All subjects'], ...subjects.map((s) => [s, s])]} /></div>
         </div>
         <Loaded state={state} loadingText="Loading notes..." isEmpty={!notes.length} empty={<Empty icon={BookOpen} title="No notes found"><p>{q || subject !== 'all' ? 'Try adjusting your search or filters.' : 'Notes will appear once published.'}</p></Empty>}>
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">{notes.map((n) => <NoteCard key={n.id} note={n} />)}</div>

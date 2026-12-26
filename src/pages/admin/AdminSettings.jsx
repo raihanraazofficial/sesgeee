@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { BadgeCheck, CalendarDays, CalendarRange, DatabaseBackup, Download, ExternalLink, Settings, UserRound } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/contexts/AuthContext';
+import { SelectField } from '@/components/ui/select';
 import { useData } from '@/contexts/DataContext';
 import { download } from '@/lib/utils';
 import PasswordForm from '@/components/admin/PasswordForm';
@@ -52,8 +53,8 @@ export default function AdminSettings() {
       <Section title="Project dates" Icon={CalendarRange}>
         <form className="space-y-4" onSubmit={run('dates', () => saveSettings(display), 'Project dates saved')}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label><span className="label">Show</span><select className="field" value={display.project_date_display} onChange={(e) => setDisplay({ ...display, project_date_display: e.target.value })}><option value="dateRange">Start and end date</option><option value="year">Year only</option></select></label>
-            {display.project_date_display !== 'year' && <label><span className="label">Date format</span><select className="field" value={display.project_date_format} onChange={(e) => setDisplay({ ...display, project_date_format: e.target.value })}><option value="monthYear">Month and year</option><option value="fullDate">Full date</option><option value="shortDate">Short date</option></select></label>}
+            <div><label className="label" htmlFor="date-show">Show</label><SelectField id="date-show" value={display.project_date_display} onChange={(v) => setDisplay({ ...display, project_date_display: v })} options={[['dateRange', 'Start and end date'], ['year', 'Year only']]} /></div>
+            {display.project_date_display !== 'year' && <div><label className="label" htmlFor="date-format">Date format</label><SelectField id="date-format" value={display.project_date_format} onChange={(v) => setDisplay({ ...display, project_date_format: v })} options={[['monthYear', 'Month and year'], ['fullDate', 'Full date'], ['shortDate', 'Short date']]} /></div>}
           </div>
           <p className="text-sm">Example: <strong>{projectDate(SAMPLE, display)}</strong></p>
           <button className="btn-primary" disabled={busy === 'dates'}>Save project dates</button>

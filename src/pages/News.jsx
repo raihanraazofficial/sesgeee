@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Calendar, ExternalLink } from 'lucide-react';
 import { useCollection, useData } from '@/contexts/DataContext';
-import { Empty, FilterPanel, LazyFrame, LeadStory, Loaded, NewsCard, PageHeader, Pagination, Reveal, Select } from '@/components/common';
+import { Empty, FilterPanel, LazyFrame, LeadStory, Loaded, NewsCard, PageHeader, Pagination, Reveal } from '@/components/common';
+import { Select } from '@/components/ui/select';
 
 const TABS = [{ id: 'all', name: 'All Categories' }, { id: 'news', name: 'News' }, { id: 'events', name: 'Events' }, { id: 'upcoming_events', name: 'Upcoming Events' }];
 const HEADINGS = { all: 'News & Events', news: 'News', events: 'Events', upcoming_events: 'Upcoming Events' };
@@ -41,7 +42,7 @@ export default function News() {
       <PageHeader title="News & Events" model="news" />
       <FilterPanel tabs={TABS.map((t) => ({ ...t, count: state.items.filter((i) => i.status === 'published' && (t.id === 'all' || i.category === t.id)).length }))} tab={tab} onTab={change(setTab)} search={search} onSearch={change(setSearch)} placeholder="Title, author or topic"
         onClear={search || tab !== 'all' ? () => { change(setSearch)(''); setTab('all'); } : null}>
-        <Select label="Sort by" value={sort} onChange={change(setSort)}>{Object.entries(SORTS).map(([k, [name]]) => <option key={k} value={k}>{name}</option>)}</Select>
+        <Select label="Sort by" value={sort} onChange={change(setSort)} options={Object.entries(SORTS).map(([k, [name]]) => [k, name])} />
       </FilterPanel>
       <section className="shell py-14">
         <Loaded state={state} loadingText="Loading news & events..." isEmpty={!featured.length && !rest.length} empty={(
