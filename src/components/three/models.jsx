@@ -448,7 +448,7 @@ export const Keeper = () => {
   const curve = useMemo(() => new THREE.LineCurve3(new THREE.Vector3(), new THREE.Vector3(1, 0, 0)), []);
   const box = <boxGeometry />;
   return (
-    <group visible={false}>
+    <group name="keeper" visible={false}>
       <mesh>{box}<Mat /></mesh><mesh>{box}<meshStandardMaterial side={THREE.DoubleSide} /></mesh><mesh>{box}<Glow /></mesh>
       <mesh>{box}<meshBasicMaterial transparent toneMapped={false} /></mesh><mesh>{box}<meshPhysicalMaterial clearcoat={1} /></mesh>
       <mesh>{box}<meshPhysicalMaterial clearcoat={1} transparent /></mesh><mesh>{box}<meshPhysicalMaterial clearcoat={1} transparent side={THREE.DoubleSide} /></mesh>

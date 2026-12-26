@@ -30,15 +30,20 @@ function Offset({ x, y }) {
 function Warmup({ onReady }) {
   const { gl, scene, camera } = useThree();
   useEffect(() => {
-    let current = true;
-    const done = () => current && onReady();
     // Shaders depend on where they draw. Because of the glow effect that is an off-screen buffer, not the canvas.
     const buffer = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
     gl.setRenderTarget(buffer);
-    const compiling = gl.compileAsync(scene, camera);
+    const materials = [...gl.compile(scene.getObjectByName('keeper'), camera, scene)];
     gl.setRenderTarget(null);
-    compiling.then(done, done).then(() => buffer.dispose());
-    return () => { current = false; };
+    buffer.dispose();
+    // Own check instead of compileAsync, which never finishes if the page changes while it waits.
+    const deadline = performance.now() + 2500;
+    const timer = setInterval(() => {
+      if (performance.now() < deadline && materials.some((m) => gl.properties.get(m).currentProgram?.isReady() === false)) return;
+      clearInterval(timer);
+      onReady();
+    }, 30);
+    return () => clearInterval(timer);
   }, []); // eslint-disable-line
   return null;
 }
