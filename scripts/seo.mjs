@@ -1,7 +1,7 @@
 // Runs after "vite build". Writes sitemap.xml and robots.txt, and gives every page its own HTML file with the
 // right title, description and preview, because Facebook, WhatsApp and LinkedIn do not run the site's JavaScript.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { articleData, fullTitle, listData, PAGES, personData, publicationData } from '../src/data/seo.js';
+import { articleData, fullTitle, listData, PAGES, personData, projectData, publicationData } from '../src/data/seo.js';
 import { citation, esc, pageText } from './page-text.mjs';
 import { DEFAULT_SETTINGS, OBJECTIVES, RESEARCH_AREAS, STARTER_NOTES } from '../src/data/defaults.js';
 
@@ -33,7 +33,7 @@ const [news, notesSaved, people, publications, areasSaved, projects, achievement
   safely(load('people', ['name', 'title', 'category', 'website', 'image', 'social_links', 'department', 'bio', 'display_order'])),
   safely(load('publications', ['title', 'authors', 'year', 'link', 'journal_name', 'conference_name', 'book_title', 'volume', 'issue', 'pages'])),
   safely(load('research_areas', ['title', 'description', 'image', 'detailed_description', 'research_overview', 'research_objectives', 'key_applications'])),
-  safely(load('projects', ['name', 'status', 'description', 'start_date', 'end_date'])),
+  safely(load('projects', ['name', 'status', 'description', 'start_date', 'end_date', 'research_area', 'team_leader', 'funded_by', 'image', 'content', 'updated_at'])),
   safely(load('achievements', ['name', 'description', 'year'])),
 ]);
 const notes = notesSaved.length ? notesSaved : STARTER_NOTES;
@@ -48,6 +48,7 @@ const pages = Object.entries(PAGES).map(([path, p]) => ({ path, ...p }));
 pages.find((p) => p.path === '/people').data = people.length ? listData(people.map((p) => personData(p, origin))) : undefined;
 pages.find((p) => p.path === '/publications').data = publications.length ? listData(publications.map(publicationData)) : undefined;
 areas.forEach((a) => pages.push({ path: areaPath(a), title: a.title, description: `${a.description || ''} Research by SESG, BRAC University.`.trim(), image: a.image }));
+projects.forEach((p) => { const path = pathOf('projects', p); pages.push({ path, title: p.name, description: p.description, image: p.image, type: 'article', modified: p.updated_at, data: projectData(p, origin + path, origin) }); });
 [...news.map((n) => ['news', n]), ...notes.map((n) => ['notes', n])].forEach(([section, item]) => {
   const path = pathOf(section, item);
   pages.push({ path, title: item.title, description: item.excerpt, image: item.image || item.featured_image, type: 'article', modified: item.updated_at || item.published_date, data: articleData(item, origin + path, origin) });
@@ -87,7 +88,7 @@ const sections = [
   ['Research areas', areas.map((a) => `- [${md(a.title)}](${origin}${areaPath(a)}): ${md(a.description)}`).join('\n')],
   ['Advisors', group('advisors')], ['Team members', group('team_members')], ['Alumni', group('alumni')], ['Collaborators', group('collaborators')],
   ['Publications', [...publications].sort((a, b) => Number(b.year || 0) - Number(a.year || 0)).map((p) => { const c = citation(p); return `- ${md(c.authors)}. ${p.link ? `[${md(p.title)}](${p.link.trim()})` : md(p.title)}. ${md(c.where)}.`; }).join('\n')],
-  ['Projects', projects.map((p) => `- ${md(p.name)}${p.status ? ` (${md(p.status)})` : ''}`).join('\n')],
+  ['Projects', projects.map((p) => `- [${md(p.name)}](${origin}${pathOf('projects', p)})${p.status ? ` (${md(p.status)})` : ''}`).join('\n')],
   ['News and events', [...news].sort((a, b) => String(b.published_date).localeCompare(String(a.published_date))).map((n) => `- [${md(n.title)}](${origin}${pathOf('news', n)}): ${md(n.excerpt)}`).join('\n')],
   ['Contact', `- Email: ${CONTACT}\n- BRAC University, Kha 224 Bir Uttam Rafiqul Islam Ave, Merul Badda, Dhaka-1212, Bangladesh`],
 ].filter(([, body]) => body);

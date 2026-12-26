@@ -41,8 +41,8 @@ const useShape = (src) => {
   return found;
 };
 
-/** Reading page for news and notes. */
-export default function ArticleLayout({ item, image, imageAlt, back, badges, meta, related, relatedTitle, children }) {
+/** Reading page for news, notes and projects. `facts` sits above the text. */
+export default function ArticleLayout({ item, image, imageAlt, back, badges, meta, related, relatedTitle, facts, what, children }) {
   const { shape, url } = useShape(image);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 30 });
@@ -71,10 +71,11 @@ export default function ArticleLayout({ item, image, imageAlt, back, badges, met
       )}
       <div className="article-body mx-auto grid max-w-6xl gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_260px] xl:gap-16">
         <div className="min-w-0">
+          {facts}
           {item.excerpt && <p className="mb-9 font-heading text-xl font-medium leading-relaxed text-primary-800 sm:text-[1.4rem]">{item.excerpt}</p>}
           <ArticleContent html={html} />
           {item.tags?.length > 0 && <p className="mt-10 flex flex-wrap gap-2">{item.tags.map((t) => <span key={t} className="chip bg-primary-50 px-3 py-1.5 text-primary-800">{t}</span>)}</p>}
-          <div className="mt-12"><ArticleActions item={item} /></div>
+          <div className="mt-12"><ArticleActions item={item} what={what} /></div>
           <p className="mt-8 hidden border-t border-gray-400 pt-3 text-xs print:block">{window.location.origin}{window.location.pathname}<br />Sustainable Energy and Smart Grid Research Group, Department of EEE, BRAC University. {CONTACT_EMAIL}</p>
           {children}
         </div>
@@ -86,7 +87,9 @@ export default function ArticleLayout({ item, image, imageAlt, back, badges, met
             <h2 className="mb-8 text-2xl font-bold">{relatedTitle}</h2>
             <div className="grid gap-7 md:grid-cols-3">{related.map((r, i) => (
               <Reveal key={r.id} delay={i * 0.08}><Link to={r.to} className="group block">
-                <div className="h-52 overflow-hidden rounded-2xl bg-primary-100"><Img size={400} src={r.image} alt="" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" /></div>
+                <div className={cn('h-52 overflow-hidden rounded-2xl', r.image ? 'bg-primary-100' : 'bg-primary-950')}>{r.image
+                  ? <Img size={400} src={r.image} alt="" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
+                  : <img src="/sesg-mark-transparent.svg" alt="" loading="lazy" className="h-full w-full object-contain p-9 transition-transform duration-500 group-hover:scale-105" />}</div>
                 <p className="mt-4 text-sm text-gray-600">{r.detail}</p>
                 <h3 className="mt-1 text-lg font-bold leading-snug group-hover:text-primary-600">{r.title}</h3>
                 <span className="mt-2 inline-flex items-center gap-1 font-semibold text-primary-600">Read<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>

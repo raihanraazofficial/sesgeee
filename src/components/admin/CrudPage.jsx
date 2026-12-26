@@ -115,16 +115,18 @@ function Editor({ type, noun, fields, item, defaults, makeItem, items, onClose, 
   const initial = useMemo(() => ({ ...fill(fields, item), ...(!item && defaults) }), []); // eslint-disable-line
   const [form, setForm] = useState(initial);
   const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState('');
   const dirty = useRef(false);
-  const set = (name, value) => { dirty.current = true; setForm((f) => ({ ...f, [name]: value })); };
+  const set = (name, value) => { dirty.current = true; setProblem(''); setForm((f) => ({ ...f, [name]: value })); };
   const close = () => { if (!saving && (!dirty.current || window.confirm('Close without saving your changes?'))) onClose(); };
 
   const submit = async (e) => {
     e.preventDefault();
     e.stopPropagation();
     const missing = flat(fields).find((f) => f.required && ((f.type === 'image' && !form[f.name]) || (f.type === 'richtext' && !form[f.name].replace(/<(?!img|iframe|video|table)[^>]*>/g, '').trim())));
-    if (missing) { toast.error(`${missing.label} is empty`); return; }
+    if (missing) { setProblem(`${missing.label} is empty`); return; }
     const values = collect(fields, form, item);
+    setProblem('');
     setSaving(true);
     try {
       if (item) await updateItem(type, item.id, values);
@@ -135,7 +137,7 @@ function Editor({ type, noun, fields, item, defaults, makeItem, items, onClose, 
       toast.success(`${noun} saved`);
       onSaved();
     } catch (error) {
-      toast.error(error.message || 'Could not save'); // the form stays open with everything still in it
+      setProblem(error.message || 'Could not save'); // the form stays open with everything still in it
       setSaving(false);
     }
   };
@@ -145,7 +147,7 @@ function Editor({ type, noun, fields, item, defaults, makeItem, items, onClose, 
   const draw = (f) => (f.heading
     ? <h3 key={f.heading} className="mt-2 border-t border-gray-200 pt-5 text-base font-semibold sm:col-span-2">{f.heading}</h3>
     : <Field key={f.name} field={f} locked={Boolean(item && f.fixed)} form={form} set={set} />);
-  const isWriting = (f) => ['title', 'excerpt', 'content'].includes(f.name);
+  const isWriting = (f) => ['title', 'name', 'excerpt', 'description', 'content'].includes(f.name);
   return (
     <Modal title={`${item ? 'Edit' : 'Add'} ${noun.toLowerCase()}`} onClose={close} wide={wide}>
       <form onSubmit={submit} className={wide ? 'flex min-h-full flex-col' : ''}>
@@ -155,7 +157,8 @@ function Editor({ type, noun, fields, item, defaults, makeItem, items, onClose, 
             <div className="space-y-5 border-t border-gray-200 bg-gray-50 p-5 lg:border-l lg:border-t-0">{shown.filter((f) => !isWriting(f)).map(draw)}</div>
           </div>
         ) : <div className="grid gap-5 p-5 sm:grid-cols-2 lg:p-7">{shown.map(draw)}</div>}
-        <div className="sticky bottom-0 z-10 flex justify-end gap-3 border-t border-gray-200 bg-white p-4">
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 border-t border-gray-200 bg-white p-4">
+          {problem && <p role="alert" className="min-w-full flex-1 rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-800 sm:min-w-0"><strong>Not saved.</strong> {problem}</p>}
           <button type="button" className="btn-secondary" onClick={close}>Cancel</button>
           <button className="btn-primary" disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
         </div>

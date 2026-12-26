@@ -3,7 +3,7 @@ import { Award, BookOpen, Calendar, ExternalLink, FileText, FolderOpen, GalleryH
 import { useCollection, useData } from '@/contexts/DataContext';
 import CrudPage, { Row } from '@/components/admin/CrudPage';
 import { CategoryBadge, FeaturedBadge } from '@/components/common';
-import { areaUrl, byOrder, cn, formatDate, newsUrl, noteUrl } from '@/lib/utils';
+import { areaUrl, byOrder, cn, formatDate, newsUrl, noteUrl, projectUrl } from '@/lib/utils';
 import { byDisplayOrder } from '../People';
 import { projectDate } from '../Projects';
 import { Citation } from '@/components/PublicationList';
@@ -66,7 +66,8 @@ export const AdminProjects = () => {
   const { settings } = useData();
   const areas = useAreaNames();
   const fields = [
-    { name: 'name', label: 'Project name', required: true, wide: true }, { name: 'description', label: 'Description', type: 'textarea', required: true },
+    { name: 'name', label: 'Project name', required: true, wide: true }, { name: 'description', label: 'Short description', type: 'textarea', required: true, hint: 'Shown on the card and at the top of the project page.' },
+    { name: 'content', label: 'Full story', type: 'richtext', hint: 'Optional. Headings, photos, tables and links, written like a news article.' },
     { name: 'status', label: 'Status', type: 'select', initial: 'ongoing', options: [['ongoing', 'Ongoing'], ['completed', 'Completed']] },
     { name: 'research_area', label: 'Research area', type: 'select', options: [['', 'Not set'], ...areas.map((a) => [a, a])] },
     { name: 'start_date', label: 'Start date', type: 'date' }, { name: 'end_date', label: 'End date', type: 'date' },
@@ -76,8 +77,8 @@ export const AdminProjects = () => {
     { name: 'currency', label: 'Currency', type: 'select', initial: 'BDT', options: ['BDT', 'USD', 'EUR', 'GBP'].map((c) => [c, c]) },
     { name: 'project_link', label: 'Project link', type: 'url' }, { name: 'image', label: 'Photo', type: 'image' },
   ];
-  return <CrudPage type="projects" Icon={FolderOpen} title="Projects" noun="Project" fields={fields} tabField="status" tabs={[{ id: 'ongoing', name: 'Ongoing' }, { id: 'completed', name: 'Completed' }]} searchIn={['name', 'description', 'research_area']}
-    sort={(a, b) => new Date(b.start_date || 0) - new Date(a.start_date || 0)} render={(p) => <Row image={p.image || ''} title={p.name}>{projectDate(p, settings)}{p.funded_by && `, funded by ${p.funded_by}`}</Row>} />;
+  return <CrudPage type="projects" Icon={FolderOpen} title="Projects" noun="Project" loadFull fields={fields} tabField="status" tabs={[{ id: 'ongoing', name: 'Ongoing' }, { id: 'completed', name: 'Completed' }]} searchIn={['name', 'description', 'research_area']}
+    sort={(a, b) => new Date(b.start_date || 0) - new Date(a.start_date || 0)} render={(p) => <Row image={p.image || ''} title={p.name}>{projectDate(p, settings)}{p.funded_by && `, funded by ${p.funded_by}`}</Row>} rowActions={(p) => <View href={projectUrl(p)} />} />;
 };
 
 const ACHIEVEMENT_TABS = [{ id: 'award', name: 'Awards' }, { id: 'funding', name: 'Funding' }, { id: 'recognition', name: 'Recognition' }];

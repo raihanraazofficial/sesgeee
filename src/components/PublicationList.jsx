@@ -6,6 +6,9 @@ import { markAuthors, memberKeys } from '@/lib/authors';
 import { cn } from '@/lib/utils';
 import { toBibtex } from '@/lib/bibtex';
 import Modal from './Modal';
+import { Reveal } from './common';
+
+const HEX = { clipPath: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)' };
 
 const TYPES = {
   journal: { name: 'Journal Article', prefix: 'J', style: 'bg-primary-600 text-white' },
@@ -23,18 +26,19 @@ function Authors({ value }) {
 }
 export const newestPublication = (a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || new Date(b.created_at || 0) - new Date(a.created_at || 0);
 
-export const Citation = ({ pub }) => {
-  const start = <><Authors value={pub.authors} />, "{pub.title},"</>;
+const Venue = ({ pub }) => {
   const pages = pub.pages && `, pp. ${pub.pages}`;
   if (pub.publication_type === 'conference') {
-    return <>{start} in <em>{pub.conference_name || 'Conference Proceedings'}</em>{pub.location && `, ${pub.location}`}, {pub.year}{pages}.</>;
+    return <><em>{pub.conference_name || 'Conference Proceedings'}</em>{pub.location && `, ${pub.location}`}, {pub.year}{pages}.</>;
   }
   if (pub.publication_type === 'book_chapter') {
     const editors = Array.isArray(pub.editor) ? pub.editor : [pub.editor].filter(Boolean);
-    return <>{start} in <em>{pub.book_title || 'Book Title'}</em>{pub.edition && `, ${pub.edition}`}{editors.length > 0 && `, ${editors.join(', ')}, ${editors.length === 1 ? 'Ed.' : 'Eds.'}`}{pub.publisher && `. ${pub.publisher}`}{pub.location && `, ${pub.location}`}, {pub.year}{pages}.</>;
+    return <><em>{pub.book_title || 'Book Title'}</em>{pub.edition && `, ${pub.edition}`}{editors.length > 0 && `, ${editors.join(', ')}, ${editors.length === 1 ? 'Ed.' : 'Eds.'}`}{pub.publisher && `. ${pub.publisher}`}{pub.location && `, ${pub.location}`}, {pub.year}{pages}.</>;
   }
-  return <>{start} <em>{pub.journal_name || 'Journal'}</em>{pub.volume && `, vol. ${pub.volume}`}{pub.issue && `, no. ${pub.issue}`}{pages}, {[pub.month, pub.year].filter(Boolean).join(' ')}.</>;
+  return <><em>{pub.journal_name || 'Journal'}</em>{pub.volume && `, vol. ${pub.volume}`}{pub.issue && `, no. ${pub.issue}`}{pages}, {[pub.month, pub.year].filter(Boolean).join(' ')}.</>;
 };
+
+export const Citation = ({ pub }) => <><Authors value={pub.authors} />, "{pub.title}," {['conference', 'book_chapter'].includes(pub.publication_type) && 'in '}<Venue pub={pub} /></>;
 
 function CiteDialog({ pub, onClose }) {
   const ieee = useRef(null);
@@ -57,23 +61,31 @@ export default function PublicationList({ items, numbers }) {
   useCollection('people'); // names to highlight
   return (
     <>
-      <ol className="divide-y divide-gray-200 border-y border-gray-200">
-        {items.map((pub) => {
+      <ol className="space-y-5">
+        {items.map((pub, i) => {
           const type = TYPES[pub.publication_type] || TYPES.journal;
           return (
-            <li key={pub.id} className="flex gap-4 py-6 sm:gap-6">
-              <span title={type.name} className={cn('grid h-12 w-14 shrink-0 place-items-center rounded-lg font-heading text-sm font-bold', type.style)}>{numbers ? `${type.prefix}.${numbers[pub.id]}` : type.prefix}</span>
-              <div className="min-w-0">
-                <p className="leading-relaxed"><Citation pub={pub} /></p>
-                <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-gray-600">
-                  <span>{type.name}</span>
-                  {pub.citations > 0 && <span>Citations: {pub.citations}</span>}
-                  {pub.is_open_access && <span className="font-semibold text-primary-700">Open Access</span>}
-                  {pub.link && <a href={pub.link} target="_blank" rel="noopener noreferrer" className="text-link py-1.5">Publication Link<ExternalLink className="h-4 w-4" /></a>}
-                  <button className="text-link py-1.5" aria-label={`Cite ${pub.title}`} onClick={() => setCiting(pub)}><Quote className="h-4 w-4" />Cite</button>
-                </p>
-              </div>
-            </li>
+            <li key={pub.id}><Reveal delay={Math.min(i, 3) * 0.06}>
+              <article className="group rounded-3xl border border-gray-100 bg-white p-5 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:flex sm:gap-6 sm:p-7">
+                <div className="mb-4 flex items-center gap-3 sm:mb-0 sm:w-[5.2rem] sm:shrink-0 sm:flex-col sm:gap-2">
+                  <span title={type.name} className={cn('grid h-14 w-16 shrink-0 place-items-center font-heading text-sm font-bold transition-transform duration-300 group-hover:scale-105 sm:h-[4.4rem] sm:w-[5.1rem] sm:text-base', type.style)} style={HEX}>{numbers ? `${type.prefix}.${numbers[pub.id]}` : type.prefix}</span>
+                  <span className="font-heading text-lg font-bold tabular-nums text-primary-950">{pub.year}</span>
+                  <span className="ml-auto text-right text-sm font-medium text-gray-600 sm:hidden">{type.name}</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="mb-1.5 hidden flex-wrap items-center gap-2.5 text-sm font-medium text-gray-600 sm:flex">{type.name}{pub.is_open_access && <span className="chip bg-sun-100 text-primary-950">Open Access</span>}</p>
+                  <h3 className="text-lg font-bold leading-snug sm:text-xl">{pub.link ? <a href={pub.link} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-primary-600">{pub.title}</a> : pub.title}</h3>
+                  <p className="mt-2.5 leading-relaxed"><Authors value={pub.authors} /></p>
+                  <p className="mt-1.5 leading-relaxed text-gray-600"><Venue pub={pub} /></p>
+                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                    {pub.link && <a href={pub.link} target="_blank" rel="noopener noreferrer" className="btn-primary flex-1 sm:flex-none">Publication Link<ExternalLink className="h-4 w-4" /></a>}
+                    <button type="button" className="btn-secondary" aria-label={`Cite ${pub.title}`} onClick={() => setCiting(pub)}><Quote className="h-4 w-4" />Cite</button>
+                    {pub.is_open_access && <span className="chip bg-sun-100 text-primary-950 sm:hidden">Open Access</span>}
+                    {pub.citations > 0 && <span className="text-sm font-medium text-gray-600 sm:ml-1">Citations: {pub.citations}</span>}
+                  </div>
+                </div>
+              </article>
+            </Reveal></li>
           );
         })}
       </ol>

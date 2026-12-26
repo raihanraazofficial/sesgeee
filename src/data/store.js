@@ -4,7 +4,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db, REST_BASE } from '../firebase';
 import { DEFAULT_SETTINGS, GALLERY, HOME_SLIDES, RESEARCH_AREAS, STARTER_NOTES } from './defaults';
-import { newsQuery, readNews } from './newsQuery';
+import { newsQuery, projectsQuery, readNews } from './newsQuery';
 
 const COLLECTIONS = { researchAreas: 'research_areas', photoGallery: 'photo_gallery', homeSlides: 'home_slides' };
 const BUILT_IN = { notes: STARTER_NOTES, researchAreas: RESEARCH_AREAS, photoGallery: GALLERY, homeSlides: HOME_SLIDES };
@@ -35,6 +35,8 @@ async function listNews(includeDrafts) {
     body: newsQuery(includeDrafts),
   }));
 }
+
+const listProjects = async () => readNews(await fetch(`${REST_BASE}:runQuery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: projectsQuery() }));
 
 async function readSettings() {
   const snapshot = await reading(getDocs(collection(db, 'settings')));
@@ -67,6 +69,7 @@ async function ensureSeeded(type) {
 
 export const read = async (type, { includeDrafts = false } = {}) => {
   if (type === 'news') return reading(listNews(includeDrafts));
+  if (type === 'projects') return reading(listProjects());
   if (type === 'settings') return readSettings();
   return list(type, includeDrafts);
 };

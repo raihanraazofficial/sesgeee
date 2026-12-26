@@ -8,7 +8,7 @@ import { toPlainText } from './ArticleContent';
 
 const pop = { hidden: { opacity: 0, rotateY: -100, scale: 0.6 }, shown: { opacity: 1, rotateY: 0, scale: 1, transition: { type: 'spring', stiffness: 170, damping: 13 } } };
 
-export default function ArticleActions({ item }) {
+export default function ArticleActions({ item, what = 'article' }) {
   const [copied, setCopied] = useState(false);
   const url = window.location.origin + window.location.pathname;
   const u = encodeURIComponent(url), t = encodeURIComponent(item.title || '');
@@ -21,14 +21,14 @@ export default function ArticleActions({ item }) {
     try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { toast.error('Copying was blocked by the browser'); }
   };
   const save = () => {
-    const parts = [item.title, `By ${item.author || 'SESG'}, ${formatDate(item.published_date)}`, item.excerpt, toPlainText(item.content), item.tags?.length ? `Topics: ${item.tags.join(', ')}` : '', `Source: ${url}`];
+    const parts = [item.title, [`By ${item.author || 'SESG'}`, formatDate(item.published_date)].filter(Boolean).join(', '), item.excerpt, toPlainText(item.content), item.tags?.length ? `Topics: ${item.tags.join(', ')}` : '', `Source: ${url}`];
     download(`SESG-${(item.title || 'article').replace(/[^a-z0-9]+/gi, '-').slice(0, 50)}.txt`, parts.filter(Boolean).join('\n\n'), 'text/plain;charset=utf-8');
   };
   const quiet = 'inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-primary-100 transition-colors hover:bg-white/10 hover:text-white';
   return (
-    <motion.section aria-label="Share this article" initial="hidden" whileInView="shown" viewport={{ once: true }} variants={{ shown: { transition: { staggerChildren: 0.07 } } }} className="no-print rounded-3xl bg-primary-950 p-6 text-white sm:p-8">
+    <motion.section aria-label={`Share this ${what}`} initial="hidden" whileInView="shown" viewport={{ once: true }} variants={{ shown: { transition: { staggerChildren: 0.07 } } }} className="no-print rounded-3xl bg-primary-950 p-6 text-white sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-5">
-        <h2 className="text-xl font-bold text-white">Share this article</h2>
+        <h2 className="text-xl font-bold text-white">Share this {what}</h2>
         <ul className="flex flex-wrap gap-2.5" style={{ perspective: 600 }}>
           {targets.map(([key, name, href, colour]) => (
             <motion.li key={key} variants={pop} whileHover={{ y: -5, rotateY: 360, transition: { duration: 0.55 } }} whileTap={{ scale: 0.88 }}>

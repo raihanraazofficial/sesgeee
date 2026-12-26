@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useCollection, useData } from '@/contexts/DataContext';
 import { Empty, Img, Loading, PageHeader, Reveal } from '@/components/common';
-import { areaUrl, byOrder, findArea } from '@/lib/utils';
+import { areaUrl, byOrder, findArea, projectUrl } from '@/lib/utils';
 import { projectDate } from './Projects';
 
 const MODELS = { 1: 'communication', 2: 'microgrid', 3: 'renewables', 4: 'transmission', 5: 'storage', 6: 'automation', 7: 'security' };
@@ -48,7 +48,7 @@ export default function ResearchAreaDetail() {
       )}
       {work.length > 0 && (
         <section className="shell pb-16"><h2 className="mb-6 text-3xl font-bold">Projects in this area</h2>
-          <ul className="divide-y divide-gray-200 border-y border-gray-200">{work.map((p) => <li key={p.id} className="py-5"><h3 className="text-lg font-semibold">{p.name}</h3><p className="mt-1 text-gray-600">{projectDate(p, settings)}</p></li>)}</ul></section>
+          <ul className="divide-y divide-gray-200 border-y border-gray-200">{work.map((p) => <li key={p.id} className="py-5"><h3 className="text-lg font-semibold"><Link className="hover:text-primary-600" to={projectUrl(p)}>{p.name}</Link></h3><p className="mt-1 text-gray-600">{projectDate(p, settings)}</p></li>)}</ul></section>
       )}
       <section className="bg-gray-50 py-14"><div className="shell">
         <h2 className="mb-5 text-2xl font-bold">Other research areas</h2>

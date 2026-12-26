@@ -1,9 +1,18 @@
-// News bodies hold pasted photos and reach almost 1 MB each, so lists ask for these fields only.
+// News and project articles can hold pasted photos and reach almost 1 MB each, so lists ask for these fields only.
 // Shared by the page (src/data/store.js) and the early request that vite.config.js adds to index.html.
 const FIELDS = [
   'title', 'excerpt', 'author', 'published_date', 'category', 'is_featured', 'image',
   'image_alt', 'tags', 'status', 'google_calendar_link', 'created_at', 'updated_at',
 ];
+
+const PROJECT_FIELDS = [
+  'name', 'description', 'status', 'research_area', 'start_date', 'end_date', 'year', 'team_leader', 'total_members',
+  'team_members', 'funded_by', 'funding_amount', 'currency', 'project_link', 'image', 'created_at', 'updated_at',
+];
+
+export const projectsQuery = () => JSON.stringify({
+  structuredQuery: { from: [{ collectionId: 'projects' }], select: { fields: PROJECT_FIELDS.map((fieldPath) => ({ fieldPath })) } },
+});
 
 export const newsQuery = (includeDrafts) => JSON.stringify({
   structuredQuery: {
@@ -28,7 +37,7 @@ const decode = (v) => {
 const decodeFields = (fields = {}) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, decode(v)]));
 
 export async function readNews(response) {
-  if (!response.ok) throw new Error(`News request failed (${response.status})`);
+  if (!response.ok) throw new Error(`The list could not be loaded (${response.status})`);
   return (await response.json())
     .filter((row) => row.document)
     .map(({ document }) => ({ ...decodeFields(document.fields), id: document.name.split('/').pop() }))

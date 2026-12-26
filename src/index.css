@@ -24,8 +24,6 @@
   .label { @apply mb-1.5 block text-sm font-medium text-gray-800; }
   .chip { @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold; }
   .text-link { @apply inline-flex items-center gap-1 font-semibold text-primary-600 underline-offset-4 hover:text-primary-800 hover:underline; }
-  .tab { @apply min-h-[44px] rounded-lg px-4 text-sm font-semibold text-gray-700 transition-colors hover:bg-primary-50; }
-  .tab[aria-pressed='true'] { @apply bg-primary-600 text-white; }
 }
 
 /* Phone menu: three bars that fold into a cross, and tiles that tip into place. */

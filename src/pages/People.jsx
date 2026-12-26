@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { Briefcase, ExternalLink, GraduationCap, Handshake, Mail, UserCheck, UserRound, Users } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Briefcase, ExternalLink, GraduationCap, Handshake, Mail, Search, UserCheck, UserRound, Users, UsersRound } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
 import { listData, personData } from '@/data/seo';
 import { BRAND_ICONS } from '@/data/brandIcons';
 import { CardContainer, CardItem } from '@/components/ui/3d-card';
-import { Empty, Img, Loaded, PageHeader, Reveal } from '@/components/common';
+import { Empty, FilterPanel, Img, Loaded, PageHeader, Reveal } from '@/components/common';
 import Modal from '@/components/Modal';
 import PublicationList, { newestPublication } from '@/components/PublicationList';
 import { isAuthor } from '@/lib/authors';
@@ -116,45 +116,48 @@ const Person = ({ person, onProfile, eager }) => {
   );
 };
 
-/** Everyone on one page, group by group. "?group=alumni" opens the page at that group. */
+const TABS = [{ id: 'all', name: 'All Members', icon: UsersRound }, ...CATEGORIES];
+const matches = (p, words) => {
+  const text = [p.name, p.title, p.department, p.current_position, ...[].concat(p.research_interests || [])].filter(Boolean).join(' ').toLowerCase();
+  return words.every((w) => text.includes(w));
+};
+
+/** Opens with everyone, group by group. The buttons ("?group=alumni") show one group, and the search works inside whatever is chosen. */
 export default function People() {
   const state = useCollection('people');
   const [params, setParams] = useSearchParams();
-  const { key } = useLocation();
+  const [search, setSearch] = useState('');
   const [profile, setProfile] = useState(null);
+  const tab = CATEGORIES.some((c) => c.id === params.get('group')) ? params.get('group') : 'all';
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const inGroup = (id) => state.items.filter((p) => p.category === id);
+  const count = (id) => (id === 'all' ? CATEGORIES.reduce((n, c) => n + inGroup(c.id).length, 0) : inGroup(id).length);
   const groups = CATEGORIES
-    .map((c) => ({ ...c, people: state.items.filter((p) => p.category === c.id).sort(byDisplayOrder) }))
+    .filter((c) => tab === 'all' || c.id === tab)
+    .map((c) => ({ ...c, people: inGroup(c.id).filter((p) => matches(p, words)).sort(byDisplayOrder) }))
     .filter((c) => c.people.length);
-  const target = params.get('group');
-  const ready = groups.length > 0;
-  useEffect(() => {
-    if (!ready || !target) return undefined;
-    // Next frame: a page change first scrolls to the top.
-    const frame = requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }));
-    return () => cancelAnimationFrame(frame);
-  }, [key, ready, target]);
+  const chosen = TABS.find((t) => t.id === tab);
   return (
     <>
       {profile && <Profile person={profile} onClose={() => setProfile(null)} />}
       <PageHeader title="People" model="people" seo={state.items.length ? { data: listData(state.items.map((p) => personData(p, window.location.origin))) } : undefined} />
-      <div className="shell py-14">
-        <Loaded state={state} loadingText="Loading team members..." isEmpty={!ready} empty={(
-          <Empty icon={Users} title="Members will be listed here">
+      <FilterPanel tabs={TABS.map((t) => ({ ...t, count: state.loading ? undefined : count(t.id) }))} tab={tab} onTab={(id) => setParams(id === 'all' ? {} : { group: id }, { replace: true })}
+        search={search} onSearch={setSearch} placeholder="Search by name or research interest" />
+      <div className="shell py-12">
+        <Loaded state={state} loadingText="Loading team members..." isEmpty={!groups.length} empty={words.length ? (
+          <Empty icon={Search} title="Nobody matches your search">
+            <p>Try a different word{tab !== 'all' && ', or look in all members'}.</p>
+            <button type="button" className="btn-primary" onClick={() => { setSearch(''); setParams({}, { replace: true }); }}>Show all members</button>
+          </Empty>
+        ) : (
+          <Empty icon={chosen.icon} title={`${tab === 'all' ? 'Members' : chosen.name} will be listed here`}>
             <p>Would you like to work with us on sustainable energy and smart grid research? Write to us.</p>
             <Link to="/contact" className="btn-primary">Contact us</Link>
           </Empty>
         )}>
-          <nav aria-label="Groups" className={cn('mb-14 grid gap-2.5 sm:flex sm:flex-wrap sm:justify-center', groups.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
-            {groups.map(({ id, name, icon: Icon, people }) => (
-              <button key={id} type="button" onClick={() => setParams({ group: id }, { replace: true, preventScrollReset: true })} className="flex min-h-[44px] flex-col items-center gap-2 rounded-2xl bg-primary-50 px-1 py-4 text-[clamp(0.7rem,3.6vw,0.875rem)] font-semibold text-primary-800 transition duration-200 hover:-translate-y-0.5 hover:bg-primary-100 active:scale-95 sm:flex-row sm:rounded-full sm:px-5 sm:py-2 sm:text-base">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary-950 text-sun-400 sm:h-auto sm:w-auto sm:bg-transparent sm:text-current"><Icon className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden="true" /></span>
-                <span className="whitespace-nowrap">{name}</span><span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-primary-700">{people.length}</span>
-              </button>
-            ))}
-          </nav>
           <div className="space-y-20">
             {groups.map(({ id, name, icon: Icon, people }, g) => (
-              <section key={id} id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28">
+              <section key={id} aria-labelledby={`${id}-title`}>
                 <div className="mb-10 flex items-center gap-4">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary-950 text-sun-400"><Icon className="h-6 w-6" aria-hidden="true" /></span>
                   <h2 id={`${id}-title`} className="text-3xl font-bold sm:text-4xl">{name}</h2>

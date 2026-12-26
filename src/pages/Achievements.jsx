@@ -1,24 +1,30 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, Banknote, Users } from 'lucide-react';
+import { Award, Banknote, Search, Trophy, Users } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
 import { CardContainer } from '@/components/ui/3d-card';
-import { Empty, FeaturedBadge, Loaded, PageHeader, Reveal, Tabs } from '@/components/common';
+import { Empty, FeaturedBadge, FilterPanel, Loaded, PageHeader, Reveal } from '@/components/common';
 
-const TABS = [{ id: 'all', name: 'All Achievements' }, { id: 'award', name: 'Awards' }, { id: 'funding', name: 'Funding' }, { id: 'recognition', name: 'Recognition' }];
 const ICONS = { award: Award, funding: Banknote, recognition: Users };
+const TABS = [{ id: 'all', name: 'All Achievements', icon: Trophy }, { id: 'award', name: 'Awards', icon: Award }, { id: 'funding', name: 'Funding', icon: Banknote }, { id: 'recognition', name: 'Recognition', icon: Users }];
 
 export default function Achievements() {
   const state = useCollection('achievements');
   const [tab, setTab] = useState('all');
-  const items = state.items.filter((a) => tab === 'all' || a.category === tab)
+  const [search, setSearch] = useState('');
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const inTab = (id) => state.items.filter((a) => id === 'all' || a.category === id);
+  const found = (a) => { const text = [a.name, a.description, a.organization, a.recipient, a.year].filter(Boolean).join(' ').toLowerCase(); return words.every((w) => text.includes(w)); };
+  const items = inTab(tab).filter(found)
     .sort((a, b) => Number(b.is_featured || 0) - Number(a.is_featured || 0) || (Number(b.year) || 0) - (Number(a.year) || 0));
   return (
     <>
       <PageHeader title="Achievements" model="achievements" />
-      <section className="shell py-14">
-        <div className="mb-10 flex justify-center"><Tabs label="Category" items={TABS} value={tab} onChange={setTab} /></div>
-        <Loaded state={state} loadingText="Loading achievements..." isEmpty={!items.length} empty={(
+      <FilterPanel tabs={TABS.map((t) => ({ ...t, count: state.loading ? undefined : inTab(t.id).length }))} tab={tab} onTab={setTab} search={search} onSearch={setSearch} placeholder="Search by title, organization or year" />
+      <section className="shell py-12">
+        <Loaded state={state} loadingText="Loading achievements..." isEmpty={!items.length} empty={words.length ? (
+          <Empty icon={Search} title="Nothing matches your search"><p>Try a different word.</p><button type="button" className="btn-primary" onClick={() => { setSearch(''); setTab('all'); }}>View All Achievements</button></Empty>
+        ) : (
           <Empty icon={Award} title="No Achievements Found">
             <p>{tab === 'all' ? 'Our achievements database is being updated. Stay tuned as we prepare to showcase our significant achievements and milestones.' : `No ${tab} achievements available at the moment. Try switching to a different category.`}</p>
             {tab === 'all' ? <Link to="/publications" className="btn-primary">See our publications</Link> : <button className="btn-primary" onClick={() => setTab('all')}>View All Achievements</button>}

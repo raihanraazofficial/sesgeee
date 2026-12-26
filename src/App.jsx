@@ -19,6 +19,7 @@ const ResearchAreas = page(() => import('./pages/ResearchAreas'));
 const ResearchAreaDetail = page(() => import('./pages/ResearchAreaDetail'));
 const Publications = page(() => import('./pages/Publications'));
 const Projects = page(() => import('./pages/Projects'));
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const Achievements = page(() => import('./pages/Achievements'));
 const News = page(() => import('./pages/News'));
 const NewsDetail = lazy(() => import('./pages/NewsDetail'));
@@ -93,6 +94,7 @@ export default function App() {
                     <Route path="research/:areaId" element={<ResearchAreaDetail />} />
                     <Route path="publications" element={<Publications />} />
                     <Route path="projects" element={<Projects />} />
+                    <Route path="projects/:slug" element={<ProjectDetail />} />
                     <Route path="achievements" element={<Achievements />} />
                     <Route path="news" element={<News />} />
                     <Route path="news/:slug" element={<NewsDetail />} />

@@ -31,6 +31,7 @@ export const NEWS_CATEGORIES = { news: 'News', events: 'Events', upcoming_events
 const short = (id) => id.slice(0, 6);
 export const newsUrl = (item) => `/news/${short(item.id)}`;
 export const noteUrl = (item) => `/notes/${short(item.id)}`;
+export const projectUrl = (item) => `/projects/${short(item.id)}`;
 
 /** Finds the item for a link. Older links (/events/some-long-title-{id}) keep working. */
 export const findByLink = (items, link) => {
@@ -59,7 +60,7 @@ export const newCertificateId = ({ student_id, course_title, cohort }, items) =>
   const id = studentId(student_id);
   if (id.length < 5 || id.length > 20) throw new Error(`"${student_id}" is not a usable ID`);
   const own = items.filter((c) => c.student_id === id);
-  if (own.some((c) => courseKey(c) === courseKey({ course_title, cohort }))) throw new Error(`${id} already has a certificate for "${course_title}"`);
+  if (own.some((c) => courseKey(c) === courseKey({ course_title, cohort }))) throw new Error(`BRACU ID ${id} already has a certificate for "${[course_title, cohort].filter(Boolean).join(', ')}". Edit that one, or change the ID, course or cohort.`);
   const taken = new Set(own.map((c) => c.id));
   const slot = certificateSlots(id).find((s) => !taken.has(s));
   if (!slot) throw new Error(`${id} already has ${MAX_CERTIFICATES} certificates`);

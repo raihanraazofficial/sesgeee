@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Search } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
-import { areaUrl, cn, newsUrl } from '@/lib/utils';
+import { areaUrl, cn, newsUrl, projectUrl } from '@/lib/utils';
 import Modal from './Modal';
 
 const PAGES = [['People', '/people'], ['Research Areas', '/research'], ['Publications', '/publications'], ['Projects', '/projects'], ['Achievements', '/achievements'], ['News & Events', '/news'], ['Photo Gallery', '/gallery'], ['Verify a certificate', '/verify'], ['Contact', '/contact']]
@@ -22,7 +22,7 @@ function Results({ onClose }) {
     ...areas.map((a) => ({ kind: 'Research area', title: a.title, to: areaUrl(a), text: words(a.description, a.key_applications) })),
     ...people.map((p) => ({ kind: 'Person', title: p.name, to: `/people?group=${p.category}`, text: words(p.title, p.research_interests, p.bio) })),
     ...publications.map((p) => ({ kind: 'Publication', title: p.title, to: `/publications?q=${encodeURIComponent(p.title)}`, text: words(p.authors, p.keywords, p.journal_name, p.conference_name, p.book_title) })),
-    ...projects.map((p) => ({ kind: 'Project', title: p.name, to: `/projects?q=${encodeURIComponent(p.name)}`, text: words(p.description, p.research_area) })),
+    ...projects.map((p) => ({ kind: 'Project', title: p.name, to: projectUrl(p), text: words(p.description, p.research_area) })),
     ...news.filter((n) => n.status === 'published').map((n) => ({ kind: 'News', title: n.title, to: newsUrl(n), text: words(n.excerpt, n.tags, n.author) })),
   ], [people, areas, publications, projects, news]);
 

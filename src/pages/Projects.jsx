@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Calendar, CheckCircle, ClipboardList, Clock, ExternalLink, FolderOpen } from 'lucide-react';
+import { ArrowRight, Calendar, CheckCircle, ClipboardList, Clock, FolderOpen } from 'lucide-react';
 import { useCollection, useData } from '@/contexts/DataContext';
 import { CardContainer } from '@/components/ui/3d-card';
 import { Empty, FilterPanel, Img, Loaded, PageHeader, Reveal } from '@/components/common';
 import { Select } from '@/components/ui/select';
-import { cn, formatDay } from '@/lib/utils';
+import { cn, formatDay, projectUrl } from '@/lib/utils';
 
 const TABS = [{ id: 'all', name: 'All Projects' }, { id: 'ongoing', name: 'Ongoing' }, { id: 'completed', name: 'Completed' }];
 const FORMATS = {
@@ -72,21 +72,21 @@ export default function Projects() {
               return (
                 <Reveal key={p.id} delay={(i % 3) * 0.07}>
                   <CardContainer containerClassName="h-full" strength={6}>
-                    <article className="card flex h-full flex-col overflow-hidden">
-                      <div className="relative h-48 bg-primary-100">
-                        {p.image ? <Img src={p.image} alt="" className="h-full w-full object-cover" /> : <FolderOpen className="absolute inset-0 m-auto h-14 w-14 text-primary-300" aria-hidden="true" />}
+                    <Link to={projectUrl(p)} className="card group flex h-full flex-col overflow-hidden transition-shadow duration-300 hover:shadow-lift">
+                      <div className="relative h-48 overflow-hidden bg-primary-100">
+                        {p.image ? <Img src={p.image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <FolderOpen className="absolute inset-0 m-auto h-14 w-14 text-primary-300" aria-hidden="true" />}
                         <span className={cn('chip absolute right-3 top-3 px-2.5 py-1 capitalize', done ? 'bg-primary-600 text-white' : 'bg-sun-400 text-primary-950')}><StatusIcon className="h-4 w-4" />{p.status || 'Unknown'}</span>
                       </div>
                       <div className="flex flex-1 flex-col p-5">
-                        <h3 className="text-lg font-bold leading-snug">{p.name || 'Untitled Project'}</h3>
-                        <p className="mt-3 leading-relaxed text-gray-600">{p.description || 'No description available for this research project.'}</p>
+                        <h3 className="text-lg font-bold leading-snug group-hover:text-primary-600">{p.name || 'Untitled Project'}</h3>
+                        <p className="mt-3 line-clamp-5 leading-relaxed text-gray-600">{p.description || 'No description available for this research project.'}</p>
                         <div className="mt-auto pt-5">
                           {p.team_leader && <p className="mb-1.5 text-sm text-gray-600">Led by {p.team_leader}</p>}
                           <p className="flex items-center gap-2 border-t border-gray-200 pt-4 text-sm font-medium"><Calendar className="h-4 w-4 text-primary-500" />{projectDate(p, settings)}</p>
-                          {p.project_link && <a href={p.project_link} target="_blank" rel="noopener noreferrer" className="btn-primary mt-4 w-full">View Project Details<ExternalLink className="h-4 w-4" /></a>}
+                          <span className="btn-primary mt-4 w-full group-hover:bg-primary-800">View Project Details<ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></span>
                         </div>
                       </div>
-                    </article>
+                    </Link>
                   </CardContainer>
                 </Reveal>
               );

@@ -70,24 +70,16 @@ export const PageHeader = ({ title, model = 'hub', seo, children }) => {
   );
 };
 
-export const Tabs = ({ items, value, onChange, label }) => (
-  <div role="group" aria-label={label} className="grid w-full grid-cols-2 gap-1 rounded-xl border border-gray-200 bg-white p-1 sm:flex sm:w-auto sm:flex-wrap">
-    {items.map((item) => (
-      <button key={item.id} type="button" className="tab" aria-pressed={value === item.id} onClick={() => onChange(item.id)}>
-        {item.name}{item.count != null && <span className="ml-1.5 opacity-75">{item.count}</span>}
-      </button>
-    ))}
-  </div>
-);
-
 /** Search, category and sorting in one panel that overlaps the page header. */
 export const FilterPanel = ({ tabs, tab, onTab, search, onSearch, placeholder, children, onClear }) => (
   <section aria-label="Filters" className="shell relative z-10 -mt-12">
     <div className="enter rounded-3xl bg-white p-4 shadow-lift sm:p-6">
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Category">
-        {tabs.map((t) => (
-          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => onTab(t.id)} className="group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary-50 px-5 font-semibold text-primary-800 transition duration-200 hover:-translate-y-0.5 hover:bg-primary-100 aria-pressed:bg-primary-600 aria-pressed:text-white aria-pressed:shadow-card">
-            {t.name}{t.count != null && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-primary-700 group-aria-pressed:bg-sun-400 group-aria-pressed:text-primary-950">{t.count}</span>}
+      {/* Even tiles on phones, a row of pills on larger screens */}
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="group" aria-label="Category">
+        {tabs.map(({ id, name, count, icon: Icon }) => (
+          <button key={id} type="button" aria-pressed={tab === id} onClick={() => onTab(id)} className={cn('group flex min-h-[48px] items-center gap-1.5 rounded-2xl bg-primary-50 px-2.5 text-[clamp(0.7rem,3.6vw,0.95rem)] font-semibold text-primary-800 transition duration-200 hover:bg-primary-100 active:scale-[0.98] aria-pressed:bg-primary-600 aria-pressed:text-white aria-pressed:shadow-card sm:min-h-[44px] sm:gap-2 sm:rounded-full sm:px-5 sm:text-base sm:hover:-translate-y-0.5', tabs.length % 2 && 'first:col-span-2 first:justify-center')}>
+            {Icon && <Icon className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />}<span className="min-w-0 text-left leading-tight">{name}</span>
+            {count != null && <span className={cn('ml-auto rounded-full bg-white px-1.5 py-0.5 text-xs font-bold tabular-nums text-primary-700 group-aria-pressed:bg-sun-400 group-aria-pressed:text-primary-950 sm:ml-0 sm:px-2', tabs.length % 2 && 'group-first:ml-0')}>{count}</span>}
           </button>
         ))}
         {onClear && <button type="button" className="inline-flex min-h-[44px] items-center gap-1.5 px-3 font-semibold text-gray-700 hover:text-primary-700" onClick={onClear}><X className="h-4 w-4" />Clear filters</button>}

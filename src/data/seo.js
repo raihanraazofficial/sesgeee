@@ -27,6 +27,9 @@ export const articleData = (item, url, origin) => ({
   image: absolute(origin, item.image || item.featured_image), datePublished: item.published_date || undefined, dateModified: item.updated_at || undefined,
   author: item.author ? { '@type': 'Person', name: item.author } : undefined, publisher: ORGANIZATION, mainEntityOfPage: url, keywords: item.tags?.join(', ') || undefined,
 });
+export const projectData = (p, url, origin) => ({
+  '@context': 'https://schema.org', '@type': 'ResearchProject', name: p.name, description: p.description || undefined, url, image: absolute(origin, p.image), foundingDate: p.start_date?.slice(0, 10), dissolutionDate: (p.status === 'completed' && p.end_date?.slice(0, 10)) || undefined, parentOrganization: ORGANIZATION,
+});
 export const personData = (p, origin) => ({
   '@type': 'Person', name: p.name, jobTitle: p.title || undefined, image: absolute(origin, p.image), url: p.website || undefined, worksFor: p.category === 'alumni' ? undefined : ORGANIZATION, alumniOf: p.category === 'alumni' ? ORGANIZATION : undefined,
   sameAs: Object.values(p.social_links || {}).filter((l) => /^https?:\/\/(?!(www\.)?gmail\.com)/.test(l || '')),
