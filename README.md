@@ -68,7 +68,7 @@ VITE_USE_EMULATOR=1 npm run dev    # use the site and admin panel without touchi
 
 ## Google Search Console
 
-`public/google11d274744ee4f344.html` proves ownership of the address. Do not delete it.
+`public/google11d274744ee4f344.html` (Google) and `public/BingSiteAuth.xml` (Bing) prove ownership of the address. Do not delete them.
 
 ## Bing and AI assistants
 
