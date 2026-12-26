@@ -1,0 +1,96 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, useScroll, useSpring } from 'motion/react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import ArticleActions from './ArticleActions';
+import ArticleContent, { prepare } from './ArticleContent';
+import { cn } from '@/lib/utils';
+import { Img, Reveal } from './common';
+
+function Contents({ headings }) {
+  const [current, setCurrent] = useState(headings[0]?.id);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setCurrent(e.target.id)), { rootMargin: '-15% 0px -70% 0px' });
+    headings.forEach(({ id }) => { const el = document.getElementById(id); if (el) observer.observe(el); });
+    return () => observer.disconnect();
+  }, [headings]);
+  return (
+    <nav aria-label="In this article">
+      <h2 className="mb-3 text-base font-bold">In this article</h2>
+      <ul className="space-y-0.5 text-[0.95rem]">{headings.map((h) => (
+        <li key={h.id}><a href={`#${h.id}`} aria-current={current === h.id ? 'location' : undefined} className="block rounded-lg px-3 py-2 leading-snug text-gray-600 transition-colors hover:text-primary-700 aria-[current]:bg-primary-600 aria-[current]:font-semibold aria-[current]:text-white">{h.text}</a></li>
+      ))}</ul>
+    </nav>
+  );
+}
+
+/** 'wide' photos span the page, 'tall' ones sit beside the title. Either way the whole picture shows, edge to edge. */
+const useShape = (src) => {
+  const [shape, setShape] = useState(null);
+  useEffect(() => {
+    setShape(null);
+    if (!src) return undefined;
+    const img = new Image();
+    img.onload = () => setShape(img.naturalWidth / img.naturalHeight >= 1.25 ? 'wide' : 'tall');
+    img.src = src;
+    return () => { img.onload = null; };
+  }, [src]);
+  return shape;
+};
+
+/** Reading page for news and notes. */
+export default function ArticleLayout({ item, image, imageAlt, back, badges, meta, related, relatedTitle, children }) {
+  const shape = useShape(image);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 30 });
+  const { html, headings } = useMemo(() => prepare(item.content), [item.content]);
+  return (
+    <div className="article-page bg-white pt-20">
+      <div className="hidden items-center justify-between border-b-2 border-primary-600 pb-3 print:flex">
+        <img src="/bracu-logo.png" alt="" className="h-16" /><p className="text-center font-heading text-sm font-bold leading-snug text-primary-950">Sustainable Energy and Smart Grid Research Group<br /><span className="font-medium">BSRM School of Engineering, BRAC University</span></p><img src="/bsrm-logo.png" alt="" className="h-9" />
+      </div>
+      <motion.div aria-hidden="true" className="no-print fixed inset-x-0 top-20 z-40 h-1 origin-left bg-sun-400" style={{ scaleX: progress }} />
+      <header className="bg-primary-950 text-white print:bg-white">
+        <div className={cn('mx-auto max-w-6xl px-4 pt-8 sm:px-6', shape === 'wide' ? 'pb-32 sm:pb-56' : 'pb-14', shape === 'tall' && 'grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-center')}>
+          <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}>
+            <Link to={back.to} className="no-print inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-primary-200 hover:text-sun-400"><ArrowLeft className="h-4 w-4" />{back.label}</Link>
+            <div className="mb-4 mt-6 flex flex-wrap gap-2">{badges}</div>
+            <h1 className="max-w-4xl text-3xl font-bold leading-[1.14] text-white sm:text-[2.7rem] print:text-black">{item.title}</h1>
+            <div className="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-primary-100 print:text-black">{meta}</div>
+          </motion.div>
+          {shape === 'tall' && <motion.img src={image} alt={imageAlt || ''} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }} className="article-cover-tall h-auto w-full rounded-2xl shadow-lift" />}
+        </div>
+      </header>
+      {shape === 'wide' && (
+        <div className="article-cover mx-auto -mt-24 max-w-6xl px-4 sm:-mt-44 sm:px-6">
+          <motion.img src={image} alt={imageAlt || ''} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }} className="h-auto w-full rounded-3xl shadow-lift" />
+        </div>
+      )}
+      <div className="article-body mx-auto grid max-w-6xl gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_260px] xl:gap-16">
+        <div className="min-w-0">
+          {item.excerpt && <p className="mb-9 font-heading text-xl font-medium leading-relaxed text-primary-800 sm:text-[1.4rem]">{item.excerpt}</p>}
+          <ArticleContent html={html} />
+          {item.tags?.length > 0 && <p className="mt-10 flex flex-wrap gap-2">{item.tags.map((t) => <span key={t} className="chip bg-primary-50 px-3 py-1.5 text-primary-800">{t}</span>)}</p>}
+          <div className="mt-12"><ArticleActions item={item} /></div>
+          <p className="mt-8 hidden border-t border-gray-400 pt-3 text-xs print:block">{window.location.origin}{window.location.pathname}<br />Sustainable Energy and Smart Grid Research Group, Department of EEE, BRAC University. sesg.eee@bracu.ac.bd</p>
+          {children}
+        </div>
+        {headings.length > 1 && <aside className="no-print hidden lg:block"><div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto"><Contents headings={headings} /></div></aside>}
+      </div>
+      {related.length > 0 && (
+        <section className="no-print bg-gray-50 py-16">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <h2 className="mb-8 text-2xl font-bold">{relatedTitle}</h2>
+            <div className="grid gap-7 md:grid-cols-3">{related.map((r, i) => (
+              <Reveal key={r.id} delay={i * 0.08}><Link to={r.to} className="group block">
+                <div className="h-52 overflow-hidden rounded-2xl bg-primary-100"><Img src={r.image} alt="" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" /></div>
+                <p className="mt-4 text-sm text-gray-600">{r.detail}</p>
+                <h3 className="mt-1 text-lg font-bold leading-snug group-hover:text-primary-600">{r.title}</h3>
+                <span className="mt-2 inline-flex items-center gap-1 font-semibold text-primary-600">Read<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+              </Link></Reveal>))}</div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

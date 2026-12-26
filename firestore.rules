@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // An admin is a signed-in user who has a document at admins/{their uid}.
+    // That collection can only be edited from the Firebase console.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Public content
+    match /people/{id}         { allow read: if true; allow write: if isAdmin(); }
+    match /publications/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /projects/{id}       { allow read: if true; allow write: if isAdmin(); }
+    match /achievements/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /settings/{id}       { allow read: if true; allow write: if isAdmin(); }
+    match /research_areas/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /photo_gallery/{id}  { allow read: if true; allow write: if isAdmin(); }
+
+    match /positions/{id}      { allow read: if true; allow write: if isAdmin(); }
+    match /home_slides/{id}    { allow read: if true; allow write: if isAdmin(); }
+
+    // Drafts are visible to admins only
+    match /news/{id}  { allow read: if resource.data.status == 'published' || isAdmin(); allow write: if isAdmin(); }
+    match /notes/{id} { allow read: if resource.data.status == 'published' || isAdmin(); allow write: if isAdmin(); }
+
+    // Documents are named {BRACU ID}-1, -2 ... so anyone who has an ID can open that
+    // person's certificates. Only admins can list the whole register.
+    match /certificates/{id} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /comments/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['note_id', 'name', 'text', 'created_at', 'updated_at'])
+        && request.resource.data.note_id is string && request.resource.data.note_id.size() <= 128
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+        && request.resource.data.created_at == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    // Everything else, including the old "users" collection, stays closed.
+  }
+}

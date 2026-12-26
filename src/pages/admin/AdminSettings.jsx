@@ -1,0 +1,63 @@
+import React, { useEffect, useState } from 'react';
+import { Download, ExternalLink, KeyRound } from 'lucide-react';
+import { toast } from 'react-toastify';
+import { useAuth } from '@/contexts/AuthContext';
+import { useData } from '@/contexts/DataContext';
+import { download } from '@/lib/utils';
+import { projectDate } from '../Projects';
+
+const SAMPLE = { status: 'completed', start_date: '2024-01-15T00:00:00.000Z', end_date: '2024-12-20T00:00:00.000Z' };
+const Section = ({ title, children }) => <section className="card space-y-4 p-5 sm:p-7"><h2 className="text-xl font-bold">{title}</h2>{children}</section>;
+
+export default function AdminSettings() {
+  const { settings, saveSettings, exportAll } = useData();
+  const { user, resetPassword } = useAuth();
+  const [calendar, setCalendar] = useState('');
+  const [display, setDisplay] = useState({});
+  const [busy, setBusy] = useState('');
+  useEffect(() => {
+    setCalendar(settings.google_calendar_url || '');
+    setDisplay({ project_date_display: settings.project_date_display, project_date_format: settings.project_date_format });
+  }, [settings]);
+
+  const run = (name, action, done) => async (e) => {
+    e?.preventDefault();
+    setBusy(name);
+    try { await action(); toast.success(done); } catch (error) { toast.error(error.message || 'That did not work. Please try again.'); } finally { setBusy(''); }
+  };
+  // Google offers a whole <iframe> tag, so accept that as well as the bare link.
+  const calendarUrl = (calendar.match(/src="([^"]+)"/)?.[1] || calendar).replace(/&amp;/g, '&').trim();
+  const calendarOk = /^https:\/\/calendar\.google\.com\/calendar\/(u\/\d+\/)?embed\?/.test(calendarUrl);
+
+  return (
+    <div className="space-y-7">
+      <h1 className="text-3xl font-bold">Settings</h1>
+      <Section title="Events calendar">
+        <form className="space-y-4" onSubmit={run('calendar', () => saveSettings({ google_calendar_url: calendarUrl }), 'Calendar saved')}>
+          <label className="block"><span className="label">Google Calendar embed link</span><input className="field" value={calendar} onChange={(e) => setCalendar(e.target.value)} />
+            <span className="mt-1.5 block text-sm text-gray-600">In Google Calendar: Settings, choose the calendar, Integrate calendar, then copy the embed code.</span></label>
+          {calendar && !calendarOk && <p role="alert" className="text-sm text-red-700">This is not a Google Calendar embed link.</p>}
+          <div className="flex flex-wrap gap-2"><button className="btn-primary" disabled={!calendarOk || busy === 'calendar'}>Save calendar</button>{calendarOk && <a className="btn-secondary" href={calendarUrl} target="_blank" rel="noopener noreferrer">Test it<ExternalLink className="h-4 w-4" /></a>}</div>
+        </form>
+      </Section>
+      <Section title="Project dates">
+        <form className="space-y-4" onSubmit={run('dates', () => saveSettings(display), 'Project dates saved')}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label><span className="label">Show</span><select className="field" value={display.project_date_display} onChange={(e) => setDisplay({ ...display, project_date_display: e.target.value })}><option value="dateRange">Start and end date</option><option value="year">Year only</option></select></label>
+            {display.project_date_display !== 'year' && <label><span className="label">Date format</span><select className="field" value={display.project_date_format} onChange={(e) => setDisplay({ ...display, project_date_format: e.target.value })}><option value="monthYear">Month and year</option><option value="fullDate">Full date</option><option value="shortDate">Short date</option></select></label>}
+          </div>
+          <p className="text-sm">Example: <strong>{projectDate(SAMPLE, display)}</strong></p>
+          <button className="btn-primary" disabled={busy === 'dates'}>Save project dates</button>
+        </form>
+      </Section>
+      <Section title="Backup">
+        <p>Download everything in the database as one file. Do this before large changes.</p>
+        <button className="btn-secondary" disabled={busy === 'backup'} onClick={run('backup', async () => download(`backup-sesg-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await exportAll(), null, 1), 'application/json'), 'Backup downloaded')}><Download className="h-4 w-4" />{busy === 'backup' ? 'Collecting...' : 'Download backup'}</button>
+      </Section>
+      <Section title="Your account">
+        <p>Signed in as <strong className="break-all">{user.email}</strong></p>
+        <button className="btn-secondary" disabled={busy === 'password'} onClick={run('password', async () => { const r = await resetPassword(user.email); if (!r.success) throw new Error(r.error); }, 'Check your email for the link')}><KeyRound className="h-4 w-4" />Email me a password change link</button>
+      </Section>
+    </div>
+  );
+}
