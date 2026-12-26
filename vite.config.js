@@ -27,6 +27,7 @@ const earlyNews = {
 export default defineConfig({
   plugins: [react(), stylesheetInBackground, earlyNews],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
+  worker: { format: 'es', plugins: () => [react()] },
   build: {
     chunkSizeWarningLimit: 900,
     rollupOptions: {

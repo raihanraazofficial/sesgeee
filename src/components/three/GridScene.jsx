@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useCursor } from '@react-three/drei';
-import { useReducedMotion } from 'motion/react';
 import * as THREE from 'three';
+import { host } from './host';
 import { Current, Floor, Hub, MODELS, Platform, Wireless } from './models';
 
 // The SESG logo as a working model: a hub with seven platforms around it.
@@ -44,9 +43,9 @@ function Piece({ position, delay, onOpen, children }) {
   const ref = useRef();
   const lift = useRef(0);
   const age = useAge();
-  const still = useReducedMotion();
+  const { still } = host;
   const [hover, setHover] = useState(false);
-  useCursor(hover);
+  useEffect(() => { if (!hover) return undefined; host.cursor(true); return () => host.cursor(false); }, [hover]);
   useFrame(({ clock }, dt) => {
     if (!ref.current) return;
     const t = still ? 1 : THREE.MathUtils.clamp((age(clock) - delay) / 1.1, 0, 1);
@@ -86,7 +85,7 @@ function Cables() {
 function Rig({ children }) {
   const group = useRef();
   const { size } = useThree();
-  const still = useReducedMotion();
+  const { still } = host;
   const age = useAge();
   const look = useRef({ x: 0, y: 0 });
   useFrame(({ clock, pointer, camera }, dt) => {

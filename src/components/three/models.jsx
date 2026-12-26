@@ -60,10 +60,12 @@ const HexRing = ({ r, width = 0.035, ...rest }) => {
   return <mesh geometry={geometry} {...rest}>{rest.children}</mesh>;
 };
 
+const FONT = new URL('/fonts/archivo-700.ttf', globalThis.location.origin).href; // in full: the letters are measured in yet another thread, which has no address of its own
+
 /** Name lying on the deck. Suspends on its own, so a slow font never holds back the model. */
 const DeckLabel = ({ children, active, position }) => (
   <Suspense fallback={null}>
-    <Text font="/fonts/archivo-700.ttf" fontSize={Math.min(0.25, 2.4 / children.length)} position={position} rotation={[-Math.PI / 2 + 0.22, 0, 0]} anchorX="center" anchorY="middle">
+    <Text font={FONT} fontSize={Math.min(0.25, 2.4 / children.length)} position={position} rotation={[-Math.PI / 2 + 0.22, 0, 0]} anchorX="center" anchorY="middle">
       {children}<meshBasicMaterial color={active ? COLORS.yellow : '#ffffff'} toneMapped={false} />
     </Text>
   </Suspense>

@@ -6,6 +6,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { DataProvider } from './contexts/DataContext';
 import usePageTitle from './lib/usePageTitle';
 import usePageViews from './lib/analytics';
+import { onFirstUse } from './lib/firstUse';
 import Layout from './components/Layout';
 import { Loading } from './components/common';
 import Home from './pages/Home';
@@ -42,6 +43,22 @@ function ScrollToTop() {
     return () => { clearTimeout(timer); queue.length = 0; };
   }, []);
   usePageViews();
+  // Sections below the screen are laid out late (".later" in index.css). Once somebody uses the page they are prepared one by one
+  // in the browser's spare moments, so that scrolling down never has to wait for one.
+  useEffect(() => {
+    if (!window.requestIdleCallback) return undefined;
+    let idle;
+    const prepare = () => {
+      const next = document.querySelector('.later:not([data-prepared])');
+      if (!next) return;
+      next.dataset.prepared = '';
+      next.style.contentVisibility = 'visible';
+      idle = window.requestIdleCallback(prepare);
+    };
+    let timer;
+    const cancel = onFirstUse(() => { timer = setTimeout(() => { idle = window.requestIdleCallback(prepare); }, 300); });
+    return () => { cancel(); clearTimeout(timer); if (idle) window.cancelIdleCallback(idle); };
+  }, [pathname]);
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
   return null;
 }
