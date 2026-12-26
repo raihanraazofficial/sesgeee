@@ -24,8 +24,19 @@ const earlyNews = {
   },
 };
 
+// Tells the page where the 3D engine is, so that Backdrop.jsx can download it ahead of time without running it.
+const engineAddress = {
+  name: 'engine-address',
+  enforce: 'post',
+  apply: 'build',
+  transformIndexHtml(html, { bundle }) {
+    const engine = Object.values(bundle || {}).find((file) => file.type === 'chunk' && file.name === 'World');
+    return engine ? html.replace('</head>', `  <script>window.engineAddress = '/${engine.fileName}';</script>\n  </head>`) : html;
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), stylesheetInBackground, earlyNews],
+  plugins: [react(), stylesheetInBackground, earlyNews, engineAddress],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
   build: {
     chunkSizeWarningLimit: 900,

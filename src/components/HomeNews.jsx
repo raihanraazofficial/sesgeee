@@ -56,7 +56,7 @@ export default function HomeNews() {
   const list = news.filter((n) => n !== lead).slice(0, 3);
   const events = news.filter((n) => n !== lead && !list.includes(n) && n.category !== 'news');
   return (
-    <section className="overflow-hidden bg-primary-950 py-20 text-white" style={{ backgroundImage: HEX, backgroundPosition: 'center top' }}>
+    <section className="later overflow-hidden bg-primary-950 py-20 text-white" style={{ backgroundImage: HEX, backgroundPosition: 'center top' }}>
       <div className="shell">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-3xl font-bold text-white sm:text-4xl">News &amp; Events</h2>

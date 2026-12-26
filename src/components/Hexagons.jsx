@@ -22,7 +22,7 @@ const BOTTOM = [['bottom-24 w-52 bg-primary-600/[0.08] sm:w-80', '-left-24 sm:-l
 
 /** A light section with hexagons behind its content. `flip` starts on the left instead of the right, so that neighbouring sections alternate. */
 export const HexBand = ({ as: Tag = 'div', flip, className, children, ...rest }) => (
-  <Tag className={cn('relative isolate overflow-clip', className)} {...rest}>
+  <Tag className={cn('later relative isolate overflow-clip', className)} {...rest}>
     {[...TOP, ...BOTTOM].map(([shape, right, left]) => <span key={shape} aria-hidden="true" className={cn('pointer-events-none absolute -z-10 aspect-[1.14] print:hidden', shape, flip ? left : right)} style={HEX} />)}
     {children}
   </Tag>

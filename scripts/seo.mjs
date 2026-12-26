@@ -69,10 +69,12 @@ for (const page of pages) {
     page.data && `<script type="application/ld+json" id="page-data">${JSON.stringify(page.data).replace(/</g, '\\u003c')}</script>`,
   ].filter(Boolean).join('\n    ');
   // A still picture of the header shows first. Announced here, it arrives with the page instead of after the scripts.
-  const model = page.model || (page.path === '/' && 'grid') || (/^\/[a-z]+$/.test(page.path) && page.path.slice(1));
+  const model = page.model || (/^\/[a-z]+$/.test(page.path) && page.path.slice(1));
   const poster = model && existsSync(`${out}/posters/${model}.webp`) ? `<link rel="preload" as="image" href="/posters/${model}.webp" fetchpriority="high" media="(max-width: 1023px)" /><link rel="preload" as="image" href="/posters/wide/${model}.webp" fetchpriority="high" media="(min-width: 1024px)" />` : '';
   const html = template
     .replace(/<!-- poster -->.*?<!-- \/poster -->/s, () => poster)
+    // The picture and the title are part of the page itself, in the place where React draws them a moment later.
+    .replace(/<!-- shell -->.*?<!-- \/shell -->/s, (all) => (poster ? `<div id="shell" class="page"><div class="shell-bar"></div><div class="shell-band"><picture><source media="(min-width: 1024px)" srcset="/posters/wide/${model}.webp" /><img src="/posters/${model}.webp" alt="" fetchpriority="high" /></picture><p>${attr(page.title)}</p></div></div>` : all))
     .replace(/<title>.*?<\/title>/s, () => `<title>${attr(title)}</title>`)
     .replace(/\s*<!-- seo -->.*?<!-- \/seo -->/s, () => `\n    ${head}`)
     .replace(/<!-- text -->.*?<!-- \/text -->/s, () => `<noscript><style>#shell{display:none}#page-text{max-width:48rem;margin:2rem auto;padding:0 1rem;font:1rem/1.6 system-ui,sans-serif}</style></noscript>

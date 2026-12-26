@@ -7,6 +7,15 @@ const World = lazy(() => import('./World'));
 // Only asks whether the browser knows WebGL 2. Opening a test context here would freeze the page for a moment.
 const canRender = () => typeof WebGL2RenderingContext !== 'undefined' && !navigator.connection?.saveData && !(navigator.deviceMemory <= 1);
 
+/** Downloads the engine quietly once the page is complete. Nothing runs yet, so it costs the page no time, and the first touch starts the scene almost at once. */
+const fetchEngine = () => {
+  const slow = /2g|3g/.test(navigator.connection?.effectiveType || '');
+  if (!window.engineAddress || slow || document.querySelector('link[data-engine]')) return;
+  const link = Object.assign(document.createElement('link'), { rel: 'prefetch', as: 'script', href: window.engineAddress });
+  link.dataset.engine = '';
+  document.head.append(link);
+};
+
 /**
  * The dark band behind page headers. The 3D engine loads after the page itself is ready, so text
  * and photos never wait for it. Data-saver connections and devices without WebGL get a still picture.
@@ -29,14 +38,15 @@ export default function Backdrop() {
       // first touch, scroll or movement of the mouse, once that rests, so that starting it never makes the page stutter. Below the header there is nothing to start.
       if (mode === 'waiting') { setInstant(true); setMode('poster'); return undefined; }
       let rest;
+      const ahead = setTimeout(fetchEngine, 2500);
       const start = () => { if (window.scrollY < 380) { stop(); live(); } else rest = null; };
-      const onScroll = () => { clearTimeout(rest); rest = setTimeout(start, 450); };
-      const onUse = () => { if (!rest) rest = setTimeout(start, 350); };
+      const onScroll = () => { clearTimeout(rest); rest = setTimeout(start, 250); };
+      const onUse = () => { if (!rest) rest = setTimeout(start, 120); };
       const uses = ['pointermove', 'pointerdown', 'touchstart', 'keydown'];
       const stop = () => { window.removeEventListener('scroll', onScroll); uses.forEach((e) => window.removeEventListener(e, onUse)); };
       window.addEventListener('scroll', onScroll, { passive: true });
       uses.forEach((e) => window.addEventListener(e, onUse, { passive: true }));
-      return () => { clearTimeout(rest); stop(); cancel(); };
+      return () => { clearTimeout(ahead); clearTimeout(rest); stop(); cancel(); };
     }
     const timer = setTimeout(live, 350); // after the text has made its entrance
     return () => { clearTimeout(timer); cancel(); };

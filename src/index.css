@@ -34,6 +34,10 @@
 .menu-tile { animation: tile 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--i) * 0.035s) both; }
 @keyframes tile { from { opacity: 0; transform: rotateX(-35deg) translate3d(0, 26px, 0); } }
 
+/* Long pages: a section far below the screen is not laid out until the visitor comes near it. The browser remembers its real height afterwards. */
+.later { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+@media print { .later { content-visibility: visible; } }
+
 /* Entrances. Only opacity and transform change, so the graphics card can run them on its own. */
 .reveal { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity 0.6s ease-out, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .reveal.seen { opacity: 1; transform: none; }

@@ -141,7 +141,7 @@ export default function Home() {
         </ul>
       </div></HexBand>
 
-      <section className="relative isolate overflow-hidden bg-primary-950 py-20">
+      <section className="later relative isolate overflow-hidden bg-primary-950 py-20">
         <Hexagons behind />
         <div className="shell grid gap-10 lg:grid-cols-[1fr_2fr]">
           <h2 className="text-3xl font-bold text-white sm:text-4xl">Objectives</h2>
