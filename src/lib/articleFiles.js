@@ -89,7 +89,9 @@ export async function makePdf({ item, html, cover, photos, date, url }) {
   const place = async (src, { tallest = 82, width = WIDTH, x = LEFT, top } = {}) => {
     const p = await picture(src);
     if (!p) return 0;
-    const scale = Math.min(width / p.width, tallest / p.height), w = p.width * scale, h = p.height * scale;
+    // Rather a somewhat smaller photo than a page that ends half empty
+    const left = BOTTOM - y - 12, most = top === undefined && left >= 52 ? Math.min(tallest, left) : tallest;
+    const scale = Math.min(width / p.width, most / p.height), w = p.width * scale, h = p.height * scale;
     if (top === undefined) room(h + 12); // with its caption
     pdf.addImage(p.data, 'JPEG', x + (width - w) / 2, top ?? y, w, h, src.slice(0, 40) + src.length, 'FAST');
     if (top === undefined) y += h + 5;
@@ -99,11 +101,13 @@ export async function makePdf({ item, html, cover, photos, date, url }) {
   // Letterhead
   const [bracu, bsrm, sesg] = await Promise.all([picture('/bracu-logo.png'), picture('/bsrm-logo.png'), picture('/logo512.png')]);
   const logo = (p, x, h) => { if (p) pdf.addImage(p.data, 'JPEG', x, y + (15 - h) / 2, (p.width / p.height) * h, h); };
-  logo(bracu, LEFT, 15); logo(bsrm, LEFT + 24, 11);
-  pdf.setTextColor(...NAVY); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11);
+  logo(bracu, LEFT, 15);
+  pdf.setTextColor(...NAVY); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9.5);
   const name = ['Sustainable Energy and', 'Smart Grid Research Group'], nameAt = LEFT + WIDTH - Math.max(...name.map((l) => pdf.getTextWidth(l)));
-  pdf.text(name[0], nameAt, y + 6.6); pdf.text(name[1], nameAt, y + 11.4);
-  logo(sesg, nameAt - 17, 14);
+  pdf.text(name[0], nameAt, y + 6.8); pdf.text(name[1], nameAt, y + 11);
+  logo(sesg, nameAt - 15, 13);
+  // In the middle of the space between the other two
+  if (bracu && bsrm) logo(bsrm, (LEFT + (bracu.width / bracu.height) * 15 + nameAt - 15 - (bsrm.width / bsrm.height) * 11) / 2, 11);
   y += 18; pdf.setFillColor(...BLUE); pdf.rect(LEFT, y, WIDTH, 0.7, 'F'); pdf.setFillColor(...SUN); pdf.rect(LEFT, y, 30, 0.7, 'F'); y += 7;
 
   write([{ text: item.title, bold: true }], { size: 19, colour: NAVY, line: 1.22, gap: 2 });
