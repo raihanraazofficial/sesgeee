@@ -101,6 +101,7 @@ const NEWS_FIELDS = [
   { name: 'published_date', label: 'Published date', type: 'datetime' }, { name: 'status', label: 'Status', type: 'select', initial: 'published', options: STATUS },
   { name: 'excerpt', label: 'Short summary', type: 'textarea', rows: 3 }, { name: 'content', label: 'Content', type: 'richtext', required: true },
   { name: 'image', label: 'Cover image', type: 'image' }, { name: 'image_alt', label: 'Cover image description' },
+  { name: 'card_image', label: 'Card photo', type: 'image', hint: 'Optional. A wide photo for the cards in lists, for when the cover is a tall poster. Empty: the cover is used.' },
   { name: 'tags', label: 'Tags', type: 'list', hint: 'Separate with commas.' }, { name: 'seo_keywords', label: 'SEO keywords' },
   { name: 'google_calendar_link', label: 'Google Calendar link', type: 'url', show: isEvent }, { name: 'is_featured', label: 'Featured', type: 'checkbox' },
 ];

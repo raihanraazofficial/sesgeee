@@ -37,7 +37,7 @@ export default function NewsDetail() {
   const minutes = Math.max(1, Math.round(toPlainText(item.content).split(/\s+/).length / 200));
   const related = news
     .filter((n) => n.id !== item.id && n.status === 'published' && (n.category === item.category || n.tags?.some((t) => item.tags?.includes(t))))
-    .slice(0, 3).map((n) => ({ id: n.id, to: newsUrl(n), image: n.image, title: n.title, detail: formatDate(n.published_date) }));
+    .slice(0, 3).map((n) => ({ id: n.id, to: newsUrl(n), image: n.card_image || n.image, title: n.title, detail: formatDate(n.published_date) }));
   return (
     <ArticleLayout
       item={item} image={item.image} imageAlt={item.image_alt || item.title} back={{ to: '/news', label: 'Back to News' }} related={related} relatedTitle="Related Articles"

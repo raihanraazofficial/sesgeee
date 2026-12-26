@@ -66,7 +66,7 @@ export default function HomeNews() {
           <Reveal>
             <CardContainer strength={5}>
               <Link to={newsUrl(lead)} className="group block">
-                <div className="aspect-[16/10] overflow-hidden rounded-2xl bg-primary-900"><Img src={lead.image} alt={lead.image_alt || ''} className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" /></div>
+                <div className="aspect-[16/10] overflow-hidden rounded-2xl bg-primary-900"><Img src={lead.card_image || lead.image} alt={lead.image_alt || ''} className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" /></div>
                 <CardItem translateZ={30} className="pt-5"><Meta item={lead} /><h3 className="mt-3 text-2xl font-bold leading-tight text-white transition-colors group-hover:text-sun-400 sm:text-3xl">{lead.title}</h3></CardItem>
               </Link>
             </CardContainer>
@@ -76,7 +76,7 @@ export default function HomeNews() {
               <li key={item.id}><Reveal delay={0.08 + i * 0.08}>
                 <Link to={newsUrl(item)} className={`group flex items-start gap-5 pb-7 ${i ? 'pt-7' : ''}`}>
                   <div className="min-w-0 flex-1"><Meta item={item} /><h3 className="mt-2.5 line-clamp-3 text-lg font-bold leading-snug text-white transition-colors group-hover:text-sun-400 sm:text-xl">{item.title}</h3></div>
-                  <div className="h-24 w-28 shrink-0 overflow-hidden rounded-xl bg-primary-900 sm:h-28 sm:w-44"><Img src={item.image} alt="" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-110" /></div>
+                  <div className="h-24 w-28 shrink-0 overflow-hidden rounded-xl bg-primary-900 sm:h-28 sm:w-44"><Img src={item.card_image || item.image} alt="" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-110" /></div>
                 </Link>
               </Reveal></li>
             ))}

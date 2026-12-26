@@ -124,7 +124,7 @@ export const NewsCard = ({ item }) => (
   <CardContainer containerClassName="h-full" strength={7}>
     <Link to={newsUrl(item)} className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-card transition-shadow duration-300 hover:shadow-lift">
       <div className="relative">
-        <div className="h-56 overflow-hidden rounded-t-3xl bg-primary-100"><Img src={item.image} alt={item.image_alt || ''} className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" /></div>
+        <div className="h-56 overflow-hidden rounded-t-3xl bg-primary-100"><Img src={item.card_image || item.image} alt={item.image_alt || ''} className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" /></div>
         <Badges item={item} />
         {item.published_date && (
           <span aria-hidden="true" className="absolute -bottom-7 right-5 grid h-[4.6rem] w-[5.3rem] place-content-center bg-primary-950 text-center transition-colors duration-300 group-hover:bg-primary-600" style={HEX}>
@@ -146,7 +146,7 @@ export const NewsCard = ({ item }) => (
 const LeadStory = ({ item, wide }) => (
   <CardContainer containerClassName="h-full" strength={3}>
     <Link to={newsUrl(item)} className={cn('group flex h-full flex-col overflow-hidden rounded-3xl bg-primary-950 shadow-lift', wide && 'lg:flex-row')}>
-      <div className="relative min-h-0 flex-1 overflow-hidden"><Img size={1200} src={item.image} alt={item.image_alt || ''} loading="eager" className="aspect-[5/3] h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" /><Badges item={item} className="left-auto right-4" /></div>
+      <div className="relative min-h-0 flex-1 overflow-hidden"><Img size={1200} src={item.card_image || item.image} alt={item.image_alt || ''} loading="eager" className="aspect-[5/3] h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" /><Badges item={item} className="left-auto right-4" /></div>
       <CardItem translateZ={24} className={cn('relative isolate overflow-hidden p-6 text-primary-100 sm:p-9', wide && 'flex flex-col justify-center lg:w-[42%]')}>
         <span aria-hidden="true" className="absolute -bottom-24 -right-16 -z-10 aspect-[1.14] w-60 bg-primary-600/40 transition-transform duration-700 group-hover:scale-125" style={HEX} />
         <p className="text-sm"><Credit item={item} /></p>
@@ -162,7 +162,7 @@ const LeadStory = ({ item, wide }) => (
 const SideStory = ({ item }) => (
   <CardContainer containerClassName="h-full" strength={5}>
     <Link to={newsUrl(item)} className="group flex h-full min-h-[13rem] overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-primary-950/5 transition-shadow duration-300 hover:shadow-lift">
-      <div className="relative w-[36%] shrink-0 overflow-hidden bg-primary-100"><Img size={400} src={item.image} alt={item.image_alt || ''} className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" /></div>
+      <div className="relative w-[36%] shrink-0 overflow-hidden bg-primary-100"><Img size={400} src={item.card_image || item.image} alt={item.image_alt || ''} className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" /></div>
       <CardItem translateZ={22} className="flex min-w-0 flex-1 flex-col p-4 sm:p-6">
         <div className="mb-2.5 flex flex-wrap gap-1.5"><FeaturedBadge /><span className="chip bg-primary-950 text-white">{NEWS_CATEGORIES[item.category] || 'News'}</span></div>
         <h3 className="line-clamp-6 font-bold leading-snug transition-colors group-hover:text-primary-600 sm:text-xl">{item.title}</h3>

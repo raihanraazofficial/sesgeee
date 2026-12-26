@@ -2,7 +2,7 @@
 // Shared by the page (src/data/store.js) and the early request that vite.config.js adds to index.html.
 const FIELDS = [
   'title', 'excerpt', 'author', 'published_date', 'category', 'is_featured', 'image',
-  'image_alt', 'tags', 'status', 'google_calendar_link', 'created_at', 'updated_at',
+  'image_alt', 'card_image', 'tags', 'status', 'google_calendar_link', 'created_at', 'updated_at',
 ];
 
 const LIGHT = {
