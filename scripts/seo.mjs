@@ -1,6 +1,6 @@
 // Runs after "vite build". Writes sitemap.xml and robots.txt, and gives every page its own HTML file with the
 // right title, description and preview, because Facebook, WhatsApp and LinkedIn do not run the site's JavaScript.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { achievementData, articleData, fullTitle, listData, PAGES, personData, projectData, publicationData, summary, trail } from '../src/data/seo.js';
 import { citation, esc, pageText } from './page-text.mjs';
 import { DEFAULT_SETTINGS, OBJECTIVES, RESEARCH_AREAS, STARTER_NOTES } from '../src/data/defaults.js';
@@ -13,29 +13,51 @@ const base = `https://firestore.googleapis.com/v1/projects/${project}/databases/
 
 const decode = (v) => ('arrayValue' in v ? (v.arrayValue.values || []).map(decode) : 'mapValue' in v ? fields(v.mapValue.fields) : 'integerValue' in v ? Number(v.integerValue) : 'nullValue' in v ? null : Object.values(v)[0]);
 const fields = (f = {}) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, decode(v)]));
-const load = async (collectionId, names, publishedOnly) => {
+const load = async (collectionId) => {
   const response = await fetch(`${base}:runQuery`, {
-    method: 'POST', signal: AbortSignal.timeout(20000),
+    method: 'POST', signal: AbortSignal.timeout(30000),
     body: JSON.stringify({ structuredQuery: {
-      from: [{ collectionId }], select: { fields: names.map((fieldPath) => ({ fieldPath })) },
-      ...(publishedOnly && { where: { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'published' } } } }),
+      from: [{ collectionId }],
+      ...(['news', 'notes'].includes(collectionId) && { where: { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'published' } } } }),
     } }),
   });
   if (!response.ok) throw new Error(`${collectionId}: ${response.status}`);
   return (await response.json()).filter((r) => r.document).map(({ document: d }) => ({ ...fields(d.fields), id: d.name.split('/').pop() }));
 };
-// The site must still deploy when the database is out of reach; it only loses the per-article previews.
-const safely = (promise, fallback = []) => promise.catch((error) => { console.warn(`seo: skipped ${error.message}`); return fallback; });
 
-const [news, notesSaved, people, publications, areasSaved, projects, achievements] = await Promise.all([
-  safely(load('news', ['title', 'excerpt', 'author', 'published_date', 'updated_at', 'image', 'tags', 'status', 'content'], true)),
-  safely(load('notes', ['title', 'excerpt', 'author', 'subject', 'published_date', 'updated_at', 'featured_image', 'tags', 'status', 'content'], true)),
-  safely(load('people', ['name', 'title', 'category', 'website', 'image', 'social_links', 'department', 'bio', 'display_order'])),
-  safely(load('publications', ['title', 'authors', 'year', 'link', 'journal_name', 'conference_name', 'book_title', 'volume', 'issue', 'pages'])),
-  safely(load('research_areas', ['title', 'description', 'image', 'detailed_description', 'research_overview', 'research_objectives', 'key_applications'])),
-  safely(load('projects', ['name', 'status', 'description', 'start_date', 'end_date', 'research_area', 'team_leader', 'funded_by', 'image', 'content', 'updated_at'])),
-  safely(load('achievements', ['name', 'description', 'year', 'category', 'organization', 'recipient', 'image', 'content', 'updated_at'])),
-]);
+// A copy of the public content goes into /data. The site shows it when the database does not answer (src/data/publicStore.js).
+// Long stories get a file each, and their list leaves the story out.
+const STORIES = ['news', 'notes', 'projects', 'achievements'];
+const saveCopy = (name, items) => {
+  mkdirSync(`${out}/data/${name}`, { recursive: true });
+  if (STORIES.includes(name)) items.forEach((item) => writeFileSync(`${out}/data/${name}/${item.id}.json`, JSON.stringify(item)));
+  const list = name === 'news' ? [...items].sort((a, b) => new Date(b.published_date || 0) - new Date(a.published_date || 0)) : items;
+  writeFileSync(`${out}/data/${name}.json`, JSON.stringify(STORIES.includes(name) && name !== 'notes' ? list.map(({ content, ...item }) => item) : list));
+};
+// When the database is out of reach during a deploy, the copy of the previous deploy is carried over.
+const earlierCopy = async (name) => {
+  const get = async (path) => {
+    if (existsSync(`${out}/data/${path}.json`)) return JSON.parse(readFileSync(`${out}/data/${path}.json`, 'utf8'));
+    const response = await fetch(`${origin}/data/${path}.json`, { signal: AbortSignal.timeout(30000) });
+    if (!response.ok) throw new Error(`no earlier copy (${response.status})`);
+    return response.json();
+  };
+  const items = await get(name);
+  return STORIES.includes(name) ? Promise.all(items.map((item) => get(`${name}/${item.id}`))) : items;
+};
+const content = async (name) => {
+  let items;
+  try { items = await load(name); } catch (error) {
+    console.warn(`seo: database, ${error.message}`);
+    try { items = await earlierCopy(name); console.warn(`seo: ${name} taken from the previous deploy`); } catch (problem) { console.warn(`seo: skipped ${name}, ${problem.message}`); return []; }
+  }
+  saveCopy(name, items);
+  return items;
+};
+
+const [news, notesSaved, people, publications, areasSaved, projects, achievements] = await Promise.all(
+  ['news', 'notes', 'people', 'publications', 'research_areas', 'projects', 'achievements', 'photo_gallery', 'home_slides', 'settings'].map(content),
+);
 const notes = notesSaved.length ? notesSaved : STARTER_NOTES;
 const areas = areasSaved.length ? areasSaved : RESEARCH_AREAS;
 const slugify = (text) => (text || '').toLowerCase().replace(/&|\band\b/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');

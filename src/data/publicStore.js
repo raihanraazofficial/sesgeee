@@ -14,7 +14,24 @@ const everything = (type) => JSON.stringify({ structuredQuery: {
 
 const readSettings = async () => ({ ...DEFAULT_SETTINGS, ...(await readRows(await query(everything('settings'))))[0] });
 
-export async function read(type) {
+// Every deploy also saves a copy of the public content in /data (scripts/seo.mjs). It is shown when the database
+// does not answer, for example after the free daily limit has been used up, so visitors never meet an empty site.
+const saved = async (path) => {
+  const response = await fetch(`/data/${path}.json`, { signal: AbortSignal.timeout?.(20000) });
+  if (!response.ok) throw new Error(`No saved copy (${response.status})`);
+  return response.json();
+};
+async function readSaved(type) {
+  const items = await saved(nameOf(type));
+  if (type === 'settings') return { ...DEFAULT_SETTINGS, ...items[0] };
+  if (items.length || !BUILT_IN[type]) return items;
+  return (await saved('settings'))[0]?.[`${type}_seeded`] ? [] : BUILT_IN[type];
+}
+const orSaved = async (live, copy) => { try { return await live(); } catch (error) { return copy().catch(() => { throw error; }); } };
+
+export const read = (type) => orSaved(() => readLive(type), () => readSaved(type));
+
+async function readLive(type) {
   if (type === 'news') return readNews(await query(newsQuery(false)));
   if (hasLightList(type)) return readRows(await query(lightQuery(type)));
   if (type === 'settings') return readSettings();
@@ -35,4 +52,4 @@ export async function fetchItems(type, ids) {
   return (await response.json()).filter((row) => row.found).map(({ found }) => ({ ...decodeFields(found.fields), id: found.name.split('/').pop() }));
 }
 
-export const fetchItem = async (type, id) => (await fetchItems(type, [id]))[0] || null;
+export const fetchItem = (type, id) => orSaved(async () => (await fetchItems(type, [id]))[0] || null, () => saved(`${nameOf(type)}/${id}`));
