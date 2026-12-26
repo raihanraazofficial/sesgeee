@@ -87,7 +87,7 @@ export default function App() {
           <DataProvider>
             <BrowserRouter>
               <ScrollToTop />
-              <ToastContainer position="top-right" autoClose={5000} />
+              <ToastContainer position="top-center" autoClose={3500} />
               <Suspense fallback={<div className="min-h-screen pt-24"><Loading /></div>}>
                 <Routes>
                   <Route path="/admin/login" element={<AdminLogin />} />
