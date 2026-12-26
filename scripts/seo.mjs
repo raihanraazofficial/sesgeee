@@ -3,6 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { achievementData, articleData, fullTitle, listData, PAGES, personData, projectData, publicationData, summary, trail } from '../src/data/seo.js';
 import { citation, esc, pageText } from './page-text.mjs';
+import { pictureSize } from './picture-size.mjs';
 import { DEFAULT_SETTINGS, OBJECTIVES, RESEARCH_AREAS, STARTER_NOTES } from '../src/data/defaults.js';
 
 const out = process.argv[2] || 'dist';
@@ -70,12 +71,33 @@ const pages = Object.entries(PAGES).map(([path, p]) => ({ path, ...p }));
 pages.find((p) => p.path === '/people').data = people.length ? listData(people.map((p) => personData(p, origin))) : undefined;
 pages.find((p) => p.path === '/publications').data = publications.length ? listData(publications.map(publicationData)) : undefined;
 areas.forEach((a) => pages.push({ path: areaPath(a), title: a.title, description: `${a.description || ''} Research by SESG, BRAC University.`.trim(), image: a.image }));
-achievements.forEach((a) => { const path = pathOf('achievements', a); pages.push({ path, title: a.name, description: a.description, image: a.image, type: 'article', modified: a.updated_at, data: achievementData(a, origin + path, origin) }); });
-projects.forEach((p) => { const path = pathOf('projects', p); pages.push({ path, title: p.name, description: p.description, image: p.image, type: 'article', modified: p.updated_at, data: projectData(p, origin + path, origin) }); });
+achievements.forEach((a) => { const path = pathOf('achievements', a); pages.push({ path, title: a.name, description: a.description, image: a.image, story: ['achievements', a], type: 'article', modified: a.updated_at, data: achievementData(a, origin + path, origin) }); });
+projects.forEach((p) => { const path = pathOf('projects', p); pages.push({ path, title: p.name, description: p.description, image: p.image, story: ['projects', p], type: 'article', modified: p.updated_at, data: projectData(p, origin + path, origin) }); });
 [...news.map((n) => ['news', n]), ...notes.map((n) => ['notes', n])].forEach(([section, item]) => {
   const path = pathOf(section, item);
-  pages.push({ path, title: item.title, description: item.excerpt, image: item.image || item.featured_image, type: 'article', modified: item.updated_at || item.published_date, data: articleData(item, origin + path, origin) });
+  pages.push({ path, title: item.title, description: item.excerpt, image: item.image || item.featured_image, story: [section, item], type: 'article', modified: item.updated_at || item.published_date, data: articleData(item, origin + path, origin) });
 });
+
+// The cover of an article: its size, so that its place is kept free, and the same smaller copies that the page asks for (src/lib/utils.js).
+const hosts = JSON.parse(readFileSync('vercel.json', 'utf8')).images.remotePatterns.map((p) => p.hostname);
+const smaller = (src, width) => {
+  if (width <= 800 && /^\/(areas|banners|events-photos|photos)\/[\w-]+\.webp$/.test(src)) return src.replace(/^\/([\w-]+)\//, '/$1/small/');
+  return /^https:/.test(src) && process.env.VERCEL && hosts.includes(new URL(src).hostname) ? `/_vercel/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : src;
+};
+const measure = async (src) => {
+  try {
+    if (src.startsWith('/')) return pictureSize(readFileSync(`${out}${src}`));
+    const response = await fetch(src, { signal: AbortSignal.timeout(8000) });
+    return response.ok ? pictureSize(Buffer.from(await response.arrayBuffer())) : null;
+  } catch { return null; }
+};
+await Promise.all(pages.filter((p) => p.story && p.image && !p.image.startsWith('data:')).map(async (p) => { p.size = await measure(p.image); }));
+/** What the page itself should know before any request: the article without its text, and the size of its cover. */
+const storyHead = ({ story: [type, { content, ...item }], image, size }) => [
+  size && `<link rel="preload" as="image" href="${attr(smaller(image, 800))}" media="(max-width: 639px)" fetchpriority="high" />`,
+  size && `<link rel="preload" as="image" href="${attr(smaller(image, 1200))}" media="(min-width: 640px)" fetchpriority="high" />`,
+  `<script>window.story = ${JSON.stringify({ type, item: Object.fromEntries(Object.entries(item).filter(([, v]) => !String(v).startsWith('data:'))), cover: size ? { src: image, width: size[0], height: size[1] } : null }).replace(/</g, '\\u003c')}; window.story.answer = fetch(${JSON.stringify(`${base}:batchGet`)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ documents: [`${base.slice(base.indexOf('projects/'))}/${type}/${item.id}`] }))} }).catch(function () {});</script>`,
+].filter(Boolean).join('\n    ');
 
 const attr = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\s+/g, ' ').trim();
 const template = readFileSync(`${out}/index.html`, 'utf8');
@@ -88,6 +110,7 @@ for (const page of pages) {
     `<meta property="og:site_name" content="Sustainable Energy and Smart Grid Research Group" />`, `<meta property="og:title" content="${attr(title)}" />`, `<meta property="og:description" content="${description}" />`,
     `<meta property="og:type" content="${page.type || 'website'}" />`, `<meta property="og:url" content="${attr(url)}" />`, `<meta property="og:image" content="${attr(image)}" />`, `<meta name="twitter:card" content="summary_large_image" />`,
     path && `<script type="application/ld+json" id="page-trail">${JSON.stringify(path).replace(/</g, '\\u003c')}</script>`,
+    page.story && page.story[1].id && storyHead(page),
     page.data && `<script type="application/ld+json" id="page-data">${JSON.stringify(page.data).replace(/</g, '\\u003c')}</script>`,
   ].filter(Boolean).join('\n    ');
   const html = template

@@ -53,7 +53,10 @@ export async function readLive(type) {
 /** The items that exist, in one request. */
 export async function fetchItems(type, ids) {
   const root = REST_BASE.slice(REST_BASE.indexOf('projects/'));
-  const response = await fetch(`${REST_BASE}:batchGet`, {
+  // The page of an article has already asked for it (scripts/seo.mjs).
+  const early = window.story?.answer && window.story.type === type && ids.length === 1 && ids[0] === window.story.item.id ? window.story.answer : null;
+  if (early) window.story.answer = null;
+  const response = (await early) || await fetch(`${REST_BASE}:batchGet`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout?.(20000),
     body: JSON.stringify({ documents: ids.map((id) => `${root}/${nameOf(type)}/${id}`) }),
   });

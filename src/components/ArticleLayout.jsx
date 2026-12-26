@@ -7,7 +7,7 @@ import ArticleActions from './ArticleActions';
 import ArticleContent, { prepare } from './ArticleContent';
 import PhotoStrip from './PhotoStrip';
 import { resized, CONTACT_EMAIL, cn } from '@/lib/utils';
-import { Img, Reveal } from './common';
+import { Img, Loading, Reveal } from './common';
 
 function Contents({ headings }) {
   const [current, setCurrent] = useState(headings[0]?.id);
@@ -28,23 +28,26 @@ function Contents({ headings }) {
 
 /** 'wide' photos span the page, 'tall' ones sit beside the title. Either way the whole picture shows, edge to edge. */
 const useShape = (src) => {
-  const [found, setFound] = useState({}); // { shape, url }
+  const small = resized(src, window.innerWidth < 640 ? 800 : 1200);
+  const known = window.story?.cover?.src === src && src ? window.story.cover : null; // measured when the site was built
+  const describe = (width, height, url) => ({ shape: width / height >= 1.25 ? 'wide' : 'tall', url, width, height });
+  const [found, setFound] = useState(() => (known ? describe(known.width, known.height, small) : {})); // { shape, url, width, height }
   useEffect(() => {
-    setFound({});
+    if (!known) setFound({});
     if (!src) return undefined;
     const img = new Image();
-    const small = resized(src, window.innerWidth < 640 ? 800 : 1200);
-    img.onload = () => setFound({ shape: img.naturalWidth / img.naturalHeight >= 1.25 ? 'wide' : 'tall', url: img.src });
+    img.onload = () => { if (!known || img.dataset.original) setFound(describe(img.naturalWidth, img.naturalHeight, img.src)); };
     img.onerror = () => { if (small !== src && !img.dataset.original) { img.dataset.original = 'yes'; img.src = src; } };
     img.src = small;
     return () => { img.onload = null; img.onerror = null; };
-  }, [src]);
+  }, [src]); // eslint-disable-line react-hooks/exhaustive-deps
   return found;
 };
 
 /** Reading page for news, notes and projects. `facts` sits above the text. */
-export default function ArticleLayout({ item, image, imageAlt, back, badges, meta, related, relatedTitle, facts, what, strip = true, children }) {
-  const { shape, url } = useShape(image);
+export default function ArticleLayout({ item, image, imageAlt, back, badges, meta, related, relatedTitle, facts, what, strip = true, waiting, children }) {
+  const { shape, url, width, height } = useShape(image);
+  const [first] = useState(() => Boolean(window.story?.cover && window.story.cover.src === image)); // shown at once, without fading in
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 30 });
   const { html, headings, photos: inText } = useMemo(() => prepare(item.content, { strip }), [item.content, strip]);
@@ -65,22 +68,22 @@ export default function ArticleLayout({ item, image, imageAlt, back, badges, met
             <h1 className="max-w-4xl text-3xl font-bold leading-[1.14] text-white sm:text-[2.7rem] print:text-black">{item.title}</h1>
             <div className="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-primary-100 print:text-black">{meta}</div>
           </motion.div>
-          {shape === 'tall' && <motion.img src={url} alt={imageAlt || ''} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }} className="article-cover-tall h-auto w-full rounded-2xl shadow-lift" />}
+          {shape === 'tall' && <motion.img src={url} width={width} height={height} fetchpriority="high" alt={imageAlt || ''} initial={{ opacity: first ? 1 : 0, y: first ? 0 : 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }} className="article-cover-tall h-auto w-full rounded-2xl shadow-lift" />}
         </div>
       </header>
       {shape === 'wide' && (
         <div className="article-cover relative z-10 mx-auto -mt-24 max-w-6xl px-4 sm:-mt-44 sm:px-6">
-          <motion.img src={url} alt={imageAlt || ''} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }} className="h-auto w-full rounded-3xl shadow-lift" />
+          <motion.img src={url} width={width} height={height} fetchpriority="high" alt={imageAlt || ''} initial={{ opacity: first ? 1 : 0, y: first ? 0 : 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }} className="h-auto w-full rounded-3xl shadow-lift" />
         </div>
       )}
       <div className="article-body mx-auto grid max-w-6xl gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_260px] xl:gap-16">
         <div className="min-w-0">
           {facts}
           {item.excerpt && <p className="mb-9 font-heading text-xl font-medium leading-relaxed text-primary-800 sm:text-[1.4rem]">{item.excerpt}</p>}
-          <ArticleContent html={html} />
-          {photos.length > 1 && <PhotoStrip photos={photos} />}
+          {waiting ? <div className="min-h-screen"><Loading text="Loading the text..." /></div> : <ArticleContent html={html} />}
+          {!waiting && photos.length > 1 && <PhotoStrip photos={photos} />}
           {item.tags?.length > 0 && <p className="mt-10 flex flex-wrap gap-2">{item.tags.map((t) => <span key={t} className="chip bg-primary-50 px-3 py-1.5 text-primary-800">{t}</span>)}</p>}
-          <div className="mt-12"><ArticleActions item={item} what={what} html={html} cover={image} photos={photos} /></div>
+          <div className={cn('mt-12', waiting && 'invisible')}><ArticleActions item={item} what={what} html={html} cover={image} photos={photos} /></div>
           <p className="mt-8 hidden border-t border-gray-400 pt-3 text-xs print:block">{window.location.origin}{window.location.pathname}<br />Sustainable Energy and Smart Grid Research Group, Department of EEE, BRAC University. {CONTACT_EMAIL}</p>
           {children}
         </div>
