@@ -4,11 +4,11 @@ import * as THREE from 'three';
 import { Floor, MODELS, Platform } from './models';
 import { PAGE_MODELS } from './pageModels';
 
-function Turntable({ model, instant }) {
+function Turntable({ model }) {
   const ref = useRef();
   const wide = useThree((s) => s.size.width >= 1024);
   const Model = PAGE_MODELS[model] || MODELS[model] || MODELS.hub;
-  const grow = useRef(instant ? 1 : 0);
+  const grow = useRef(0);
   useFrame(({ clock, pointer }, dt) => {
     if (!ref.current) return;
     grow.current = THREE.MathUtils.damp(grow.current, 1, 5, Math.min(dt, 0.05));
@@ -25,11 +25,11 @@ function Turntable({ model, instant }) {
 }
 
 /** One platform from the home page model, slowly turning. Used in page headers. */
-export default function ModelScene({ model = 'hub', instant }) {
+export default function ModelScene({ model = 'hub' }) {
   useFrame(({ camera }) => {
     camera.fov = 32;
     camera.position.set(0, 3, 6.6);
     camera.lookAt(0, 0, 0);
   });
-  return <Turntable key={model} model={model} instant={instant} />;
+  return <Turntable key={model} model={model} />;
 }

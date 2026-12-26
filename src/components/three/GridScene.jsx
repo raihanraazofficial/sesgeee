@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useCursor } from '@react-three/drei';
 import { useReducedMotion } from 'motion/react';
@@ -25,14 +25,12 @@ const MAST = [NODES[0].position[0] - 0.28, 2.05, NODES[0].position[2] - 0.36];
 const RECEIVERS = NODES.slice(1).map(({ position: [x, , z] }) => [x, 0.75, z]);
 
 const easeOut = (t) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; // slight overshoot
-const Instant = createContext(false);
 /**
  * Seconds this scene has been moving. Counted frame by frame, because the shared clock
  * restarts from zero whenever drawing pauses (scrolled away) and resumes.
  */
 const useAge = () => {
-  const instant = useContext(Instant);
-  const age = useRef(instant ? 30 : 0);
+  const age = useRef(0);
   const last = useRef(null);
   return (clock) => {
     const now = clock.elapsedTime;
@@ -80,7 +78,7 @@ function Cables() {
   }, []);
   const ref = useRef();
   const age = useAge();
-  useFrame(({ clock }) => { if (ref.current) ref.current.visible = age(clock) > 1.9; });
+  useFrame(({ clock }) => { if (ref.current) ref.current.visible = age(clock) > 1.1; });
   return <group ref={ref}>{curves.map((curve, i) => <Current key={i} curve={curve} offset={i * 0.29} speed={i < NODES.length ? 0.45 : 0.32} radius={i < NODES.length ? 0.045 : 0.03} />)}
     {RECEIVERS.map((to, i) => <Wireless key={`w${i}`} from={MAST} to={to} delay={i * 0.23} />)}</group>;
 }
@@ -109,21 +107,28 @@ function Rig({ children }) {
   return <group ref={group}>{children}</group>;
 }
 
-export default function GridScene({ areas, onOpen, instant }) {
+export default function GridScene({ areas, onOpen }) {
   const known = new Set(areas.map((a) => a.id));
+  // The pieces arrive one after another, so they are also built one after another. Building all of them at once would freeze a phone for half a second.
+  const [built, setBuilt] = useState(0);
+  useEffect(() => {
+    if (built > NODES.length) return undefined;
+    const timer = setTimeout(() => setBuilt(built + 1), 100);
+    return () => clearTimeout(timer);
+  }, [built]);
   return (
-      <Instant.Provider value={Boolean(instant)}><Rig>
+      <Rig>
         <Piece position={[0, 0, 0]} delay={0.1} onOpen={() => onOpen('1')}>{(hover) => <Hub active={hover} label="Smart Grid" />}</Piece>
-        {NODES.filter((n) => known.has(n.area)).map((node) => {
+        {NODES.slice(0, built).filter((n) => known.has(n.area)).map((node) => {
           const Model = MODELS[node.model];
           return (
-            <Piece key={node.model} position={node.position} delay={0.4 + node.i * 0.16} onOpen={() => onOpen(node.area)}>
+            <Piece key={node.model} position={node.position} delay={0.3 + node.i * 0.06} onOpen={() => onOpen(node.area)}>
               {(hover) => (<><Platform active={hover} label={node.label} /><group position={[0, 0, -0.26]}><Model /></group></>)}
             </Piece>
           );
         })}
-        <Cables />
+        {built > NODES.length && <Cables />}
         <Floor />
-      </Rig></Instant.Provider>
+      </Rig>
   );
 }

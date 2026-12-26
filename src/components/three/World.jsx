@@ -32,18 +32,23 @@ function Warmup({ onReady }) {
   useEffect(() => {
     // Shaders depend on where they draw. Because of the glow effect that is an off-screen buffer, not the canvas.
     const buffer = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
-    gl.setRenderTarget(buffer);
-    const materials = [...gl.compile(scene.getObjectByName('keeper'), camera, scene)];
-    gl.setRenderTarget(null);
-    buffer.dispose();
+    const samples = [...scene.getObjectByName('keeper').children];
+    const materials = [];
     // Own check instead of compileAsync, which never finishes if the page changes while it waits.
     const deadline = performance.now() + 2500;
     const timer = setInterval(() => {
+      const sample = samples.shift(); // one at a time: all together would freeze a phone for a fifth of a second
+      if (sample) {
+        gl.setRenderTarget(buffer);
+        materials.push(...gl.compile(sample, camera, scene));
+        gl.setRenderTarget(null);
+        return;
+      }
       if (performance.now() < deadline && materials.some((m) => gl.properties.get(m).currentProgram?.isReady() === false)) return;
       clearInterval(timer);
       onReady();
-    }, 30);
-    return () => clearInterval(timer);
+    }, 24);
+    return () => { clearInterval(timer); buffer.dispose(); };
   }, []); // eslint-disable-line
   return null;
 }
@@ -68,16 +73,16 @@ function Pace({ visible }) {
 }
 
 /** The site's one canvas, with the shared night lighting. Nothing is drawn while it is off screen. */
-export default function World({ view, instant, paused, onFail, className }) {
+export default function World({ view, paused, onFail, className }) {
   const box = useRef(null);
   const visible = useRef(true);
   // Starting everything at once would freeze a phone for a moment, so it happens in steps with a pause between:
-  // 1 canvas and shaders, 2 the model, 3 effects, 4 visible and moving.
-  const [step, setStep] = useState(1);
+  // 0 canvas, 1 surroundings and shaders, 2 the model, 3 effects, 4 visible and moving.
+  const [step, setStep] = useState(0);
   const ready = step >= 4;
   useEffect(() => {
-    if (step < 2 || step > 3) return undefined;
-    const timer = setTimeout(() => setStep(step + 1), 90);
+    if (step === 1 || step > 3) return undefined; // the shaders say themselves when they are done
+    const timer = setTimeout(() => setStep(step + 1), step ? 90 : 40);
     return () => clearTimeout(timer);
   }, [step]);
   const still = useReducedMotion();
@@ -109,7 +114,7 @@ export default function World({ view, instant, paused, onFail, className }) {
           frameloop={running ? 'demand' : 'never'}
           resize={{ scroll: false }} // otherwise the canvas measures and redraws itself on every scroll step
           gl={{ antialias: false, powerPreference: 'high-performance' }}
-          onCreated={({ gl }) => { gl.debug.checkShaderErrors = import.meta.env.DEV; gl.domElement.addEventListener('webglcontextlost', () => setTimeout(() => { if (box.current) { setStep(1); setRun((n) => n + 1); } }, 400), { once: true }); }}
+          onCreated={({ gl }) => { gl.debug.checkShaderErrors = import.meta.env.DEV; gl.domElement.addEventListener('webglcontextlost', () => setTimeout(() => { if (box.current) { setStep(0); setRun((n) => n + 1); } }, 400), { once: true }); }}
           style={{ touchAction: 'pan-y' }}
         >
           <color attach="background" args={[COLORS.night]} />
@@ -119,16 +124,16 @@ export default function World({ view, instant, paused, onFail, className }) {
             shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8}
           />
           <directionalLight position={[-7, 4, -6]} intensity={1.6} color="#5f7dff" />
-          <Environment resolution={64}>
+          {step >= 1 && <Environment resolution={64}>
             <Lightformer intensity={1.6} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} color="#8fa2ff" />
             <Lightformer intensity={2.2} position={[6, 2, 4]} rotation-y={-Math.PI / 3} scale={[3, 6, 1]} />
-          </Environment>
+          </Environment>}
           {!slow && <PerformanceMonitor bounds={() => [22, 1000]} onDecline={() => { if (settled.current && visible.current) setSlow(true); }} />}
           <Keeper />
           {running && !still && <Pace visible={visible} />}
-          {step >= 2 && (grid ? <GridScene areas={view.areas} onOpen={view.onOpen} instant={instant} /> : <ModelScene model={view.model} instant={instant} />)}
+          {step >= 2 && (grid ? <GridScene areas={view.areas} onOpen={view.onOpen} /> : <ModelScene model={view.model} />)}
           <Offset x={grid ? 0.19 : 0.24} y={0.2} />
-          <Warmup key={run} onReady={() => setStep(2)} />
+          {step >= 1 && <Warmup key={run} onReady={() => setStep(2)} />}
           {step >= 3 && <EffectComposer multisampling={4}>
             <Bloom mipmapBlur intensity={0.85} luminanceThreshold={0.95} luminanceSmoothing={0.15} radius={0.7} />
           </EffectComposer>}

@@ -6,7 +6,6 @@
     <link rel="icon" href="/icon96.png" type="image/png" sizes="96x96" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#2b3c96" />
-    <!-- poster --><!-- /poster -->
     <!-- seo -->
     <meta name="description" content="Sustainable Energy and Smart Grid Research Group (SESG), BRAC University." />
     <!-- /seo -->
@@ -28,15 +27,13 @@
       body { margin: 0; }
       .shell-bar { height: 80px; border-bottom: 1px solid #e5e7eb; box-sizing: border-box; background: #fff; }
       .shell-band { position: relative; height: 350px; background: #0b1233; }
-      #first-poster { position: absolute; top: 80px; left: 0; width: 100%; height: 740px; object-fit: cover; background: #0b1233; }
       #root { position: relative; }
-      .shell-band img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
       .page .shell-band { height: 400px; } .page .shell-band p { display: block; box-sizing: border-box; max-width: 80rem; margin: 0 auto; padding: 32px 16px 0; font: 700 2.25rem/1.08 'Archivo Variable', system-ui, sans-serif; font-stretch: 112%; }
       .home .shell-band { height: 740px; box-sizing: border-box; padding: 48px 16px 0; }
       .shell-band p { position: relative; display: none; margin: 0; max-width: 34rem; color: #fff; font: 800 2.5rem/1.03 'Archivo Variable', system-ui, sans-serif; font-stretch: 112%; letter-spacing: -0.015em; text-wrap: balance; }
       .home .shell-band p { display: block; } .shell-band b { font-weight: 800; color: #ffcd34; }
       @media (min-width: 640px) { .page .shell-band p { padding: 32px 24px 0; font-size: 3rem; } .home .shell-band { padding: 48px 24px 0; } .shell-band p { font-size: 3.75rem; } }
-      @media (min-width: 1024px) { .shell-band img { object-position: 74% 50%; } .home .shell-band img { object-position: 69% 50%; } .page .shell-band { height: 350px; display: flex; align-items: center; } .page .shell-band p { width: 100%; max-width: 80rem; padding: 0 32px; font-size: 3.75rem; } .home .shell-band { height: max(560px, calc(100svh - 80px)); display: flex; align-items: center; padding: 0 40px 72px; } .shell-band p { max-width: 42%; font-size: 3.4rem; } }
+      @media (min-width: 1024px) { .page .shell-band { height: 350px; display: flex; align-items: center; } .page .shell-band p { width: 100%; max-width: 80rem; padding: 0 32px; font-size: 3.75rem; } .home .shell-band { height: max(560px, calc(100svh - 80px)); display: flex; align-items: center; padding: 0 40px 72px; } .shell-band p { max-width: 42%; font-size: 3.4rem; } }
     </style>
     <title>SESG Research - Sustainable Energy & Smart Grid Research</title>
   </head>
@@ -49,14 +46,6 @@
         if (path.startsWith('/admin')) { shell.remove(); return; }
         if (path !== '/') return;
         shell.className = 'home';
-        // Phones: the picture of the 3D scene arrives together with the title.
-        if (matchMedia('(max-width: 767px), (pointer: coarse)').matches) {
-          // It stays in place behind the page until the moving scene covers it (see Backdrop.jsx).
-          var img = new Image(); img.id = 'first-poster'; img.fetchPriority = 'high'; img.alt = ''; img.src = '/posters/grid.webp';
-          document.body.prepend(img); shell.lastElementChild.style.background = 'none';
-        } else if (matchMedia('(min-width: 1024px)').matches) {
-          var wide = new Image(); wide.fetchPriority = 'high'; wide.alt = ''; wide.src = '/posters/wide/grid.webp'; shell.lastElementChild.prepend(wide);
-        }
       })();
     </script>
     <script type="module" src="/src/main.jsx"></script>
