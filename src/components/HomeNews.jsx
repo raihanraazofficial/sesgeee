@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
 import { CardContainer, CardItem } from './ui/3d-card';
-import { Img, Loading, Reveal } from './common';
+import { Img, Reveal } from './common';
 import { formatDate, NEWS_CATEGORIES, newsUrl } from '@/lib/utils';
 
 const LONG = { year: 'numeric', month: 'long', day: 'numeric' };
@@ -42,7 +42,15 @@ function EventRow({ items }) {
 export default function HomeNews() {
   const { items, loading, failed } = useCollection('news');
   const news = items.filter((n) => n.status === 'published');
-  if (loading) return <Loading text="Loading latest news..." />;
+  if (loading) {
+    return (
+      <section aria-busy="true" aria-label="Loading news" className="mt-20 bg-primary-950 py-20"><div className="shell animate-pulse">
+        <h2 className="mb-10 text-3xl font-bold text-white sm:text-4xl">News &amp; Events</h2>
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-12"><div><div className="aspect-[16/10] rounded-2xl bg-white/10" /><div className="mt-5 h-7 w-4/5 rounded bg-white/10" /></div>
+          <div className="space-y-7">{[0, 1, 2].map((i) => <div key={i} className="flex gap-5"><div className="flex-1 space-y-3"><div className="h-4 w-1/3 rounded bg-white/10" /><div className="h-6 rounded bg-white/10" /></div><div className="h-24 w-28 rounded-xl bg-white/10 sm:w-44" /></div>)}</div></div>
+      </div></section>
+    );
+  }
   if (failed || !news.length) return null;
   const lead = news.find((n) => n.is_featured) || news[0];
   const list = news.filter((n) => n !== lead).slice(0, 3);

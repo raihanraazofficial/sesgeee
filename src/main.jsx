@@ -4,6 +4,15 @@ import '@fontsource-variable/public-sans';
 import './index.css';
 import App from './App';
 
+// A tab left open during an update asks for files that no longer exist. Load the new version, once.
+window.addEventListener('vite:preloadError', (event) => {
+  const last = Number(sessionStorage.getItem('reloaded-at') || 0);
+  if (Date.now() - last < 60_000) return;
+  event.preventDefault();
+  sessionStorage.setItem('reloaded-at', Date.now());
+  window.location.reload();
+});
+
 // One frame's pause lets the browser paint the first view in index.html before React takes over.
 const start = () => ReactDOM.createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
 const styles = document.getElementById('styles'); // only in the built site, see vite.config.js

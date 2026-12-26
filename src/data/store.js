@@ -4,16 +4,11 @@ import {
 } from 'firebase/firestore';
 import { auth, db, REST_BASE } from '../firebase';
 import { DEFAULT_SETTINGS, GALLERY, HOME_SLIDES, RESEARCH_AREAS, STARTER_NOTES } from './defaults';
+import { newsQuery, readNews } from './newsQuery';
 
 const COLLECTIONS = { researchAreas: 'research_areas', photoGallery: 'photo_gallery', homeSlides: 'home_slides' };
 const BUILT_IN = { notes: STARTER_NOTES, researchAreas: RESEARCH_AREAS, photoGallery: GALLERY, homeSlides: HOME_SLIDES };
 const nameOf = (type) => COLLECTIONS[type] || type;
-
-// News bodies hold pasted photos and reach almost 1 MB each, so lists ask for these fields only.
-const NEWS_LIST_FIELDS = [
-  'title', 'excerpt', 'author', 'published_date', 'category', 'is_featured', 'image',
-  'image_alt', 'tags', 'status', 'google_calendar_link', 'created_at', 'updated_at',
-];
 
 const TIMEOUT = 20000;
 const withTimeout = (promise, message) => {
@@ -32,38 +27,13 @@ const fromDoc = (snapshot) => ({
   id: snapshot.id, // always the real document id, never a stale copy stored in the data
 });
 
-const decode = (v) => {
-  if ('stringValue' in v) return v.stringValue;
-  if ('booleanValue' in v) return v.booleanValue;
-  if ('integerValue' in v) return Number(v.integerValue);
-  if ('doubleValue' in v) return v.doubleValue;
-  if ('timestampValue' in v) return v.timestampValue;
-  if ('arrayValue' in v) return (v.arrayValue.values || []).map(decode);
-  if ('mapValue' in v) return decodeFields(v.mapValue.fields);
-  return null;
-};
-const decodeFields = (fields = {}) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, decode(v)]));
-
 async function listNews(includeDrafts) {
   const token = includeDrafts ? await auth.currentUser?.getIdToken() : null;
-  const response = await fetch(`${REST_BASE}:runQuery`, {
+  return readNews(await fetch(`${REST_BASE}:runQuery`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
-    body: JSON.stringify({
-      structuredQuery: {
-        from: [{ collectionId: 'news' }],
-        select: { fields: NEWS_LIST_FIELDS.map((fieldPath) => ({ fieldPath })) },
-        ...(!includeDrafts && {
-          where: { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'published' } } },
-        }),
-      },
-    }),
-  });
-  if (!response.ok) throw new Error(`News request failed (${response.status})`);
-  return (await response.json())
-    .filter((row) => row.document)
-    .map(({ document }) => ({ ...decodeFields(document.fields), id: document.name.split('/').pop() }))
-    .sort((a, b) => new Date(b.published_date || 0) - new Date(a.published_date || 0));
+    body: newsQuery(includeDrafts),
+  }));
 }
 
 async function readSettings() {
