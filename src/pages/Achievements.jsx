@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Award, Banknote, Search, Trophy, Users } from 'lucide-react';
+import { HexBand } from '@/components/Hexagons';
 import { useCollection } from '@/contexts/DataContext';
 import { CardContainer } from '@/components/ui/3d-card';
 import { Empty, FeaturedBadge, FilterPanel, Loaded, PageHeader, Reveal } from '@/components/common';
@@ -21,7 +22,7 @@ export default function Achievements() {
     <>
       <PageHeader title="Achievements" model="achievements" />
       <FilterPanel tabs={TABS.map((t) => ({ ...t, count: state.loading ? undefined : inTab(t.id).length }))} tab={tab} onTab={setTab} search={search} onSearch={setSearch} placeholder="Search by title, organization or year" />
-      <section className="shell py-12">
+      <HexBand><section className="shell py-12">
         <Loaded state={state} loadingText="Loading achievements..." isEmpty={!items.length} empty={words.length ? (
           <Empty icon={Search} title="Nothing matches your search"><p>Try a different word.</p><button type="button" className="btn-primary" onClick={() => { setSearch(''); setTab('all'); }}>View All Achievements</button></Empty>
         ) : (
@@ -50,7 +51,7 @@ export default function Achievements() {
             })}
           </div>
         </Loaded>
-      </section>
+      </section></HexBand>
     </>
   );
 }

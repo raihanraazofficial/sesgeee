@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Briefcase, ExternalLink, GraduationCap, Handshake, Mail, Search, UserCheck, UserRound, Users, UsersRound } from 'lucide-react';
+import { HexBand } from '@/components/Hexagons';
 import { useCollection } from '@/contexts/DataContext';
 import { listData, personData } from '@/data/seo';
 import { BRAND_ICONS } from '@/data/brandIcons';
@@ -143,7 +144,7 @@ export default function People() {
       <PageHeader title="People" model="people" seo={state.items.length ? { data: listData(state.items.map((p) => personData(p, window.location.origin))) } : undefined} />
       <FilterPanel tabs={TABS.map((t) => ({ ...t, count: state.loading ? undefined : count(t.id) }))} tab={tab} onTab={(id) => setParams(id === 'all' ? {} : { group: id }, { replace: true })}
         search={search} onSearch={setSearch} placeholder="Search by name or research interest" />
-      <div className="shell py-12">
+      <HexBand><div className="shell py-12">
         <Loaded state={state} loadingText="Loading team members..." isEmpty={!groups.length} empty={words.length ? (
           <Empty icon={Search} title="Nobody matches your search">
             <p>Try a different word{tab !== 'all' && ', or look in all members'}.</p>
@@ -168,7 +169,7 @@ export default function People() {
             ))}
           </div>
         </Loaded>
-      </div>
+      </div></HexBand>
     </>
   );
 }

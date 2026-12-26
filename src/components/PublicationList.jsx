@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ExternalLink, Quote } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useCollection, useData } from '@/contexts/DataContext';
@@ -60,8 +60,16 @@ function CiteDialog({ pub, onClose }) {
   );
 }
 
-export default function PublicationList({ items, numbers }) {
+/** J.1 is the newest journal article, J.2 the one before it. The same order as the Publications page when nothing is filtered. */
+const numbered = (all) => {
+  const counts = {};
+  return Object.fromEntries([...all].sort(newestPublication).map((p) => { counts[p.publication_type] = (counts[p.publication_type] || 0) + 1; return [p.id, counts[p.publication_type]]; }));
+};
+
+export default function PublicationList({ items, numbers: given }) {
   const [citing, setCiting] = useState(null);
+  const { publications } = useData();
+  const numbers = useMemo(() => given || numbered(publications), [given, publications]);
   useCollection('people'); // names to highlight
   return (
     <>
@@ -72,7 +80,7 @@ export default function PublicationList({ items, numbers }) {
             <li key={pub.id}><Reveal delay={Math.min(i, 3) * 0.06}>
               <article className="group rounded-3xl border border-gray-100 bg-white p-5 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:flex sm:gap-6 sm:p-7">
                 <div className="mb-4 flex items-center gap-3 sm:mb-0 sm:w-[5.2rem] sm:shrink-0 sm:flex-col sm:gap-2">
-                  <span title={type.name} className={cn('grid h-14 w-16 shrink-0 place-items-center font-heading text-sm font-bold transition-transform duration-300 group-hover:scale-105 sm:h-[4.4rem] sm:w-[5.1rem] sm:text-base', type.style)} style={HEX}>{numbers ? `${type.prefix}.${numbers[pub.id]}` : type.prefix}</span>
+                  <span title={type.name} className={cn('grid h-14 w-16 shrink-0 place-items-center font-heading text-sm font-bold transition-transform duration-300 group-hover:scale-105 sm:h-[4.4rem] sm:w-[5.1rem] sm:text-base', type.style)} style={HEX}>{numbers[pub.id] ? `${type.prefix}.${numbers[pub.id]}` : type.prefix}</span>
                   <span className="font-heading text-lg font-bold tabular-nums text-primary-950">{pub.year}</span>
                   <span className="ml-auto text-right text-sm font-medium text-gray-600 sm:hidden">{type.name}</span>
                 </div>

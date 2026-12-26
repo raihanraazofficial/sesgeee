@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
 import { useScene } from '@/components/three/view';
-import Hexagons from '@/components/Hexagons';
+import Hexagons, { HexBand } from '@/components/Hexagons';
 import { OBJECTIVES } from '@/data/defaults';
 import HomeNews from '@/components/HomeNews';
 import { HeroButton, HeroTitle } from '@/components/HeroTitle';
@@ -79,10 +79,10 @@ function LatestPublications() {
   const { items } = useCollection('publications');
   if (!items.length) return null;
   return (
-    <section className="shell pt-20">
+    <HexBand as="section" flip className="pb-10"><div className="shell pt-20">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><h2 className="text-3xl font-bold sm:text-4xl">Latest Publications</h2><Link to="/publications" className="btn-more group">All publications<ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1.5" /></Link></div>
       <PublicationList items={[...items].sort(newestPublication).slice(0, 4)} />
-    </section>
+    </div></HexBand>
   );
 }
 
@@ -107,14 +107,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="about" className="shell grid items-center gap-12 py-20 lg:grid-cols-2">
+      <HexBand as="section" flip id="about"><div className="shell grid items-center gap-12 py-20 lg:grid-cols-2">
         <Reveal className="space-y-5 text-lg leading-relaxed">
           <h2 className="text-3xl font-bold sm:text-4xl">About Us</h2>
           <p>The Sustainable Energy and Smart Grid Research Group (SESG) is committed to advancing research and innovation in sustainable energy systems and intelligent grid technologies. Our work spans across renewable energy integration, energy storage solutions, power system optimization, and AI-driven approaches for smart energy management. We also explore grid resilience, energy policy, and sustainable infrastructure to address the pressing challenges of energy transition and climate change.</p>
           <p>Through interdisciplinary collaboration, cutting-edge tools, and real-world applications, SESG aims to develop cleaner, smarter, and more efficient energy systems that contribute to a sustainable future. By fostering innovation, capacity building, and knowledge sharing, we strive to empower the next generation of researchers, engineers, and policymakers to shape the future of global energy systems.</p>
         </Reveal>
         <Carousel />
-      </section>
+      </div></HexBand>
 
       <section className="relative isolate overflow-hidden bg-primary-950 py-20">
         <Hexagons behind />
@@ -128,7 +128,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="research" className="bg-gray-50 py-20">
+      <HexBand as="section" id="research" className="bg-gray-50 py-20">
         <div className="shell">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-3xl font-bold sm:text-4xl">Research Areas</h2>
@@ -138,7 +138,7 @@ export default function Home() {
             {lead.map((area, i) => <Reveal key={area.id} delay={(i % 4) * 0.07} className={i === 0 ? 'sm:col-span-2' : ''}><AreaCard area={area} wide={i === 0} /></Reveal>)}
           </div>
         </div>
-      </section>
+      </HexBand>
 
       <LatestPublications />
       <HomeNews />

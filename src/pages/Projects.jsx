@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Calendar, CheckCircle, ClipboardList, Clock, FolderOpen } from 'lucide-react';
+import { HexBand } from '@/components/Hexagons';
 import { useCollection, useData } from '@/contexts/DataContext';
 import { CardContainer } from '@/components/ui/3d-card';
 import { Empty, FilterPanel, Img, Loaded, PageHeader, Reveal } from '@/components/common';
@@ -58,7 +59,7 @@ export default function Projects() {
         onClear={search || tab !== 'all' ? () => { setSearch(''); setTab('all'); } : null}>
         <Select label="Sort by" value={sort} onChange={setSort} options={Object.entries(SORTS).map(([k, [name]]) => [k, name])} />
       </FilterPanel>
-      <section className="shell py-14">
+      <HexBand><section className="shell py-14">
         <Loaded state={state} loadingText="Loading projects..." isEmpty={!projects.length} empty={(
           <Empty icon={ClipboardList} title="No Projects Found">
             <p>{search || tab !== 'all' ? 'No projects match. Try another search or status.' : 'We are currently working on exciting new research projects. Check back soon for updates on our latest initiatives.'}</p>
@@ -94,7 +95,7 @@ export default function Projects() {
             })}
           </div>
         </Loaded>
-      </section>
+      </section></HexBand>
     </>
   );
 }

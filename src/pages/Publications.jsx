@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Download, Search } from 'lucide-react';
+import { HexBand } from '@/components/Hexagons';
 import { useCollection } from '@/contexts/DataContext';
 import { Empty, FilterPanel, Loaded, PageHeader, Pagination } from '@/components/common';
 import { Select } from '@/components/ui/select';
@@ -59,7 +60,7 @@ export default function Publications() {
         <Select label="Research area" value={filters.area} onChange={(v) => set('area', v)} active={filters.area !== 'all'} options={[['all', 'All areas'], ...areas.map((a) => [a.title, a.title])]} />
         <Select label="Sort by" value={sort} onChange={(v) => { setSort(v); setPage(1); }} options={[['year-desc', 'Newest first'], ['year-asc', 'Oldest first'], ['title-asc', 'Title, A to Z'], ['title-desc', 'Title, Z to A'], ['citations-desc', 'Most cited'], ['citations-asc', 'Least cited']]} />
       </FilterPanel>
-      <section id="results" className="shell scroll-mt-20 py-10">
+      <HexBand><section id="results" className="shell scroll-mt-20 py-10">
         <Loaded state={state} loadingText="Loading publications..." isEmpty={!results.length} empty={(
           <Empty icon={Search} title={filtering ? 'No Publications Found' : 'No Publications Available'}>
             <p>{filtering ? 'Try adjusting your search criteria or filters to find more publications.' : 'Our publication database is being updated. Meanwhile, please contact us for specific publication requests.'}</p>
@@ -72,7 +73,7 @@ export default function Publications() {
           <PublicationList items={shown} numbers={numbers} />
           <Pagination page={page} pages={pages} onChange={setPage} />
         </Loaded>
-      </section>
+      </section></HexBand>
     </>
   );
 }

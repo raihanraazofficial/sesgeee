@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Calendar, ExternalLink } from 'lucide-react';
+import { HexBand } from '@/components/Hexagons';
 import { useCollection, useData } from '@/contexts/DataContext';
 import { Empty, FilterPanel, LazyFrame, LeadStory, Loaded, NewsCard, PageHeader, Pagination, Reveal } from '@/components/common';
 import { Select } from '@/components/ui/select';
@@ -13,7 +14,7 @@ const SORTS = {
   oldest: ['Oldest first', (a, b) => date(a) - date(b)],
   title: ['Title, A to Z', (a, b) => (a.title || '').localeCompare(b.title || '')],
 };
-const PER_PAGE = 9;
+const PER_PAGE = 6;
 
 export default function News() {
   const state = useCollection('news');
@@ -44,7 +45,7 @@ export default function News() {
         onClear={search || tab !== 'all' ? () => { change(setSearch)(''); setTab('all'); } : null}>
         <Select label="Sort by" value={sort} onChange={change(setSort)} options={Object.entries(SORTS).map(([k, [name]]) => [k, name])} />
       </FilterPanel>
-      <section className="shell py-14">
+      <HexBand><section className="shell py-14">
         <Loaded state={state} loadingText="Loading news & events..." isEmpty={!featured.length && !rest.length} empty={(
           <Empty icon={Calendar} title="No news or events found">
             <p>Try adjusting your search terms or filters.</p>
@@ -72,7 +73,7 @@ export default function News() {
             <LazyFrame src={calendar} title="Upcoming Events Calendar" className="h-[440px] w-full rounded-2xl border border-gray-200" />
           </section>
         )}
-      </section>
+      </section></HexBand>
     </>
   );
 }

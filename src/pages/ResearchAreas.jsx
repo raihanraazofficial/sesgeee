@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { HexBand } from '@/components/Hexagons';
 import { useCollection } from '@/contexts/DataContext';
 import { CardContainer, CardItem } from '@/components/ui/3d-card';
 import { areaUrl, byOrder, cn } from '@/lib/utils';
@@ -37,9 +38,9 @@ export default function ResearchAreas() {
   return (
     <>
       <PageHeader title="Research Areas" model="research" />
-      <section className="shell space-y-14 overflow-x-clip py-16 lg:space-y-20 lg:py-20">
+      <HexBand><section className="shell space-y-14 overflow-x-clip py-16 lg:space-y-20 lg:py-20">
         {[...areas].sort(byOrder).map((area, i) => <Reveal key={area.id}><Area area={area} flip={i % 2 === 1} eager={i === 0} /></Reveal>)}
-      </section>
+      </section></HexBand>
     </>
   );
 }
