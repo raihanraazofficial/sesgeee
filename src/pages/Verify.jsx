@@ -115,7 +115,7 @@ export default function Verify() {
     <div className="bg-gray-50">
       <PageHeader title="Verify a Certificate" model="verify" seo={{ hidden: Boolean(id) }}><p>Enter a BRACU ID to see the course certificates SESG has issued to that person.</p></PageHeader>
       <section className="relative z-10 mx-auto min-h-[420px] max-w-4xl px-4 pb-20 sm:px-6">
-        <form onSubmit={submit} className="enter -mt-14 rounded-3xl bg-white p-5 shadow-lift sm:p-8">
+        <form onSubmit={submit} className="enter relative z-10 -mt-14 rounded-3xl bg-white p-5 shadow-lift sm:p-8">
           <label className="mb-3 block font-heading text-xl font-bold text-primary-950" htmlFor="certificate">BRACU ID</label>
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1"><IdCard className="pointer-events-none absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2 text-primary-500" aria-hidden="true" />

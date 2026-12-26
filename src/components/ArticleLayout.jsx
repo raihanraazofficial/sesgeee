@@ -65,7 +65,7 @@ export default function ArticleLayout({ item, image, imageAlt, back, badges, met
         </div>
       </header>
       {shape === 'wide' && (
-        <div className="article-cover mx-auto -mt-24 max-w-6xl px-4 sm:-mt-44 sm:px-6">
+        <div className="article-cover relative z-10 mx-auto -mt-24 max-w-6xl px-4 sm:-mt-44 sm:px-6">
           <motion.img src={url} alt={imageAlt || ''} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }} className="h-auto w-full rounded-3xl shadow-lift" />
         </div>
       )}
