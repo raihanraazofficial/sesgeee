@@ -80,7 +80,7 @@ export function AuthProvider({ children }) {
         setUser(signedIn);
         return { success: true };
       } catch (error) {
-        return { success: false, error: error.code === 'auth/invalid-credential' ? 'The email or current password is not right.' : MESSAGES[error.code] || 'The password could not be changed. Please try again.' };
+        return { success: false, error: ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(error.code) ? 'The email or current password is not right.' : MESSAGES[error.code] || 'The password could not be changed. Please try again.' };
       } finally {
         signingIn.current = false;
         setLoading(false);
