@@ -48,10 +48,29 @@ function Warmup({ onReady }) {
   return null;
 }
 
+/** Draws about 60 pictures a second however fast the screen is, 30 while the page scrolls and none off screen. Kept out of React's state, because drawing the canvas component again takes long enough to feel while scrolling. */
+function Pace({ visible }) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    let frame, drawn = 0, scrolled = -1000;
+    const onScroll = () => { scrolled = performance.now(); };
+    const tick = (now) => {
+      frame = requestAnimationFrame(tick);
+      if (!visible.current || now - drawn < (now - scrolled < 200 ? 29 : 14)) return;
+      drawn = now;
+      invalidate();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    frame = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', onScroll); };
+  }, [invalidate, visible]);
+  return null;
+}
+
 /** The site's one canvas, with the shared night lighting. Nothing is drawn while it is off screen. */
 export default function World({ view, instant, paused, onFail, className }) {
   const box = useRef(null);
-  const [visible, setVisible] = useState(true);
+  const visible = useRef(true);
   // Starting everything at once would freeze a phone for a moment, so it happens in steps with a pause between:
   // 1 canvas and shaders, 2 the model, 3 effects, 4 visible and moving.
   const [step, setStep] = useState(1);
@@ -67,26 +86,28 @@ export default function World({ view, instant, paused, onFail, className }) {
   // later would make the picture blink.
   const [mobile] = useState(phone);
   const [slow, setSlow] = useState(false); // only lowers the resolution
-  const [settled, setSettled] = useState(false);
+  const settled = useRef(false);
   useEffect(() => {
     if (!ready) return undefined;
-    const timer = setTimeout(() => setSettled(true), 5000); // ignore the busy first seconds
+    const timer = setTimeout(() => { settled.current = true; }, 5000); // ignore the busy first seconds
     return () => clearTimeout(timer);
   }, [ready]);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '80px' });
+    const observer = new IntersectionObserver(([entry]) => { visible.current = entry.isIntersecting; }, { rootMargin: '80px' });
     observer.observe(box.current);
     return () => observer.disconnect();
   }, []);
 
   const grid = view.kind === 'grid';
+  const running = ready && !paused;
   return (
     <div ref={box} className={`${className} transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
       <Guard onFail={onFail}>
         <Canvas
           key={run} flat shadows={!mobile} dpr={mobile ? [1, slow ? 1.5 : 2] : slow ? 1 : [1, 1.5]} camera={{ fov: 34, near: 2, far: 80 }}
-          frameloop={!ready || paused || !visible ? 'never' : still ? 'demand' : 'always'}
+          frameloop={running ? 'demand' : 'never'}
+          resize={{ scroll: false }} // otherwise the canvas measures and redraws itself on every scroll step
           gl={{ antialias: false, powerPreference: 'high-performance' }}
           onCreated={({ gl }) => { gl.debug.checkShaderErrors = import.meta.env.DEV; gl.domElement.addEventListener('webglcontextlost', () => setTimeout(() => { if (box.current) { setStep(1); setRun((n) => n + 1); } }, 400), { once: true }); }}
           style={{ touchAction: 'pan-y' }}
@@ -102,8 +123,9 @@ export default function World({ view, instant, paused, onFail, className }) {
             <Lightformer intensity={1.6} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} color="#8fa2ff" />
             <Lightformer intensity={2.2} position={[6, 2, 4]} rotation-y={-Math.PI / 3} scale={[3, 6, 1]} />
           </Environment>
-          {settled && !slow && <PerformanceMonitor bounds={() => [26, 1000]} onDecline={() => setSlow(true)} />}
+          {!slow && <PerformanceMonitor bounds={() => [22, 1000]} onDecline={() => { if (settled.current && visible.current) setSlow(true); }} />}
           <Keeper />
+          {running && !still && <Pace visible={visible} />}
           {step >= 2 && (grid ? <GridScene areas={view.areas} onOpen={view.onOpen} instant={instant} /> : <ModelScene model={view.model} instant={instant} />)}
           <Offset x={grid ? 0.19 : 0.24} y={0.2} />
           <Warmup key={run} onReady={() => setStep(2)} />

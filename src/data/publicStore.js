@@ -3,7 +3,7 @@
 import { REST_BASE } from '../firebaseConfig';
 import { BUILT_IN, nameOf } from './collections';
 import { DEFAULT_SETTINGS } from './defaults';
-import { decodeFields, newsQuery, projectsQuery, readNews, readRows } from './newsQuery';
+import { decodeFields, hasLightList, lightQuery, newsQuery, readNews, readRows } from './newsQuery';
 
 const query = (body) => fetch(`${REST_BASE}:runQuery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout?.(20000) });
 const everything = (type) => JSON.stringify({ structuredQuery: {
@@ -16,7 +16,7 @@ const readSettings = async () => ({ ...DEFAULT_SETTINGS, ...(await readRows(awai
 
 export async function read(type) {
   if (type === 'news') return readNews(await query(newsQuery(false)));
-  if (type === 'projects') return readRows(await query(projectsQuery()));
+  if (hasLightList(type)) return readRows(await query(lightQuery(type)));
   if (type === 'settings') return readSettings();
   const items = await readRows(await query(everything(type)));
   if (items.length || !BUILT_IN[type]) return items;

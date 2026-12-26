@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BadgeCheck, CalendarDays, CalendarRange, DatabaseBackup, Download, ExternalLink, Settings, UserRound } from 'lucide-react';
+import { BadgeCheck, CalendarDays, CalendarRange, DatabaseBackup, Download, ExternalLink, Mail, Settings, UserRound } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/contexts/AuthContext';
 import { SelectField } from '@/components/ui/select';
@@ -19,9 +19,11 @@ export default function AdminSettings() {
   const [display, setDisplay] = useState({});
   const [issuers, setIssuers] = useState('');
   const [instructors, setInstructors] = useState('');
+  const [contacts, setContacts] = useState('');
   const [busy, setBusy] = useState('');
   useEffect(() => {
     setCalendar(settings.google_calendar_url || '');
+    setContacts(settings.contact_emails.join('\n'));
     setInstructors(settings.certificate_instructors);
     setIssuers(settings.certificate_issuers.join('\n'));
     setDisplay({ project_date_display: settings.project_date_display, project_date_format: settings.project_date_format });
@@ -36,11 +38,13 @@ export default function AdminSettings() {
   const calendarUrl = (calendar.match(/src="([^"]+)"/)?.[1] || calendar).replace(/&amp;/g, '&').trim();
   const calendarOk = /^https:\/\/calendar\.google\.com\/calendar\/(u\/\d+\/)?embed\?/.test(calendarUrl);
 
+  const contactLines = contacts.split('\n').map((l) => l.trim()).filter(Boolean);
+  const contactsOk = contactLines.length > 0 && contactLines.every((l) => /^[^;]+;\s*[^\s;@]+@[^\s;@]+\.[^\s;@]+$/.test(l));
   const issuerLines = issuers.split('\n').map((l) => l.trim()).filter(Boolean);
 
   return (
     <div className="space-y-7">
-      <PageBanner Icon={Settings} title="Settings" detail="Calendar, project dates, certificates, backup and your account" />
+      <PageBanner Icon={Settings} title="Settings" detail="Calendar, project dates, contact, certificates, backup and your account" />
       <div className="grid items-start gap-6 xl:grid-cols-2">
       <Section title="Events calendar" Icon={CalendarDays}>
         <form className="space-y-4" onSubmit={run('calendar', () => saveSettings({ google_calendar_url: calendarUrl }), 'Calendar saved')}>
@@ -58,6 +62,14 @@ export default function AdminSettings() {
           </div>
           <p className="text-sm">Example: <strong>{projectDate(SAMPLE, display)}</strong></p>
           <button className="btn-primary" disabled={busy === 'dates'}>Save project dates</button>
+        </form>
+      </Section>
+      <Section title="Contact page" Icon={Mail}>
+        <form className="space-y-4" onSubmit={run('contacts', () => saveSettings({ contact_emails: contactLines }), 'Contact emails saved')}>
+          <label className="block"><span className="label">Emails shown on the Contact page</span><textarea rows={3} className="field" value={contacts} onChange={(e) => setContacts(e.target.value)} />
+            <span className="mt-1.5 block text-sm text-gray-600">One person per line: name, a semicolon, then the email address.</span></label>
+          {contacts && !contactsOk && <p role="alert" className="text-sm text-red-700">Each line needs a name, a semicolon and an email address.</p>}
+          <button className="btn-primary" disabled={!contactsOk || busy === 'contacts'}>Save contact emails</button>
         </form>
       </Section>
       <Section title="Certificates" Icon={BadgeCheck}>

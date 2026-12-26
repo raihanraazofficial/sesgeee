@@ -1,7 +1,7 @@
 // Runs after "vite build". Writes sitemap.xml and robots.txt, and gives every page its own HTML file with the
 // right title, description and preview, because Facebook, WhatsApp and LinkedIn do not run the site's JavaScript.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { articleData, fullTitle, listData, PAGES, personData, projectData, publicationData, summary, trail } from '../src/data/seo.js';
+import { achievementData, articleData, fullTitle, listData, PAGES, personData, projectData, publicationData, summary, trail } from '../src/data/seo.js';
 import { citation, esc, pageText } from './page-text.mjs';
 import { DEFAULT_SETTINGS, OBJECTIVES, RESEARCH_AREAS, STARTER_NOTES } from '../src/data/defaults.js';
 
@@ -34,7 +34,7 @@ const [news, notesSaved, people, publications, areasSaved, projects, achievement
   safely(load('publications', ['title', 'authors', 'year', 'link', 'journal_name', 'conference_name', 'book_title', 'volume', 'issue', 'pages'])),
   safely(load('research_areas', ['title', 'description', 'image', 'detailed_description', 'research_overview', 'research_objectives', 'key_applications'])),
   safely(load('projects', ['name', 'status', 'description', 'start_date', 'end_date', 'research_area', 'team_leader', 'funded_by', 'image', 'content', 'updated_at'])),
-  safely(load('achievements', ['name', 'description', 'year'])),
+  safely(load('achievements', ['name', 'description', 'year', 'category', 'organization', 'recipient', 'image', 'content', 'updated_at'])),
 ]);
 const notes = notesSaved.length ? notesSaved : STARTER_NOTES;
 const areas = areasSaved.length ? areasSaved : RESEARCH_AREAS;
@@ -48,6 +48,7 @@ const pages = Object.entries(PAGES).map(([path, p]) => ({ path, ...p }));
 pages.find((p) => p.path === '/people').data = people.length ? listData(people.map((p) => personData(p, origin))) : undefined;
 pages.find((p) => p.path === '/publications').data = publications.length ? listData(publications.map(publicationData)) : undefined;
 areas.forEach((a) => pages.push({ path: areaPath(a), title: a.title, description: `${a.description || ''} Research by SESG, BRAC University.`.trim(), image: a.image }));
+achievements.forEach((a) => { const path = pathOf('achievements', a); pages.push({ path, title: a.name, description: a.description, image: a.image, type: 'article', modified: a.updated_at, data: achievementData(a, origin + path, origin) }); });
 projects.forEach((p) => { const path = pathOf('projects', p); pages.push({ path, title: p.name, description: p.description, image: p.image, type: 'article', modified: p.updated_at, data: projectData(p, origin + path, origin) }); });
 [...news.map((n) => ['news', n]), ...notes.map((n) => ['notes', n])].forEach(([section, item]) => {
   const path = pathOf(section, item);

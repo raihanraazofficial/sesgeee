@@ -5,7 +5,7 @@ import {
 import { auth, db, REST_BASE } from '../firebase';
 import { DEFAULT_SETTINGS } from './defaults';
 import { BUILT_IN, nameOf } from './collections';
-import { newsQuery, projectsQuery, readNews } from './newsQuery';
+import { hasLightList, lightQuery, newsQuery, readNews, readRows } from './newsQuery';
 
 
 const TIMEOUT = 20000;
@@ -34,7 +34,7 @@ async function listNews(includeDrafts) {
   }));
 }
 
-const listProjects = async () => readNews(await fetch(`${REST_BASE}:runQuery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: projectsQuery() }));
+const listLight = async (type) => readRows(await fetch(`${REST_BASE}:runQuery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: lightQuery(type) }));
 
 async function readSettings() {
   const snapshot = await reading(getDocs(collection(db, 'settings')));
@@ -67,7 +67,7 @@ async function ensureSeeded(type) {
 
 export const read = async (type, { includeDrafts = false } = {}) => {
   if (type === 'news') return reading(listNews(includeDrafts));
-  if (type === 'projects') return reading(listProjects());
+  if (hasLightList(type)) return reading(listLight(type));
   if (type === 'settings') return readSettings();
   return list(type, includeDrafts);
 };

@@ -1,17 +1,20 @@
-// News and project articles can hold pasted photos and reach almost 1 MB each, so lists ask for these fields only.
+// News, project and achievement articles can hold pasted photos and reach almost 1 MB each, so lists ask for these fields only.
 // Shared by the page (src/data/store.js) and the early request that vite.config.js adds to index.html.
 const FIELDS = [
   'title', 'excerpt', 'author', 'published_date', 'category', 'is_featured', 'image',
   'image_alt', 'tags', 'status', 'google_calendar_link', 'created_at', 'updated_at',
 ];
 
-const PROJECT_FIELDS = [
-  'name', 'description', 'status', 'research_area', 'start_date', 'end_date', 'year', 'team_leader', 'total_members',
-  'team_members', 'funded_by', 'funding_amount', 'currency', 'project_link', 'image', 'created_at', 'updated_at',
-];
+const LIGHT = {
+  achievements: ['name', 'description', 'category', 'year', 'organization', 'recipient', 'amount', 'link', 'image', 'is_featured', 'created_at', 'updated_at'],
+  projects: ['name', 'description', 'status', 'research_area', 'start_date', 'end_date', 'year', 'team_leader', 'total_members',
+  'team_members', 'funded_by', 'funding_amount', 'currency', 'project_link', 'image', 'created_at', 'updated_at'],
+};
 
-export const projectsQuery = () => JSON.stringify({
-  structuredQuery: { from: [{ collectionId: 'projects' }], select: { fields: PROJECT_FIELDS.map((fieldPath) => ({ fieldPath })) } },
+export const hasLightList = (type) => type in LIGHT;
+/** A whole list without the long stories. */
+export const lightQuery = (type) => JSON.stringify({
+  structuredQuery: { from: [{ collectionId: type }], select: { fields: LIGHT[type].map((fieldPath) => ({ fieldPath })) } },
 });
 
 export const newsQuery = (includeDrafts) => JSON.stringify({

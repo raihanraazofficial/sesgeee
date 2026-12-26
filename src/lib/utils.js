@@ -32,6 +32,7 @@ const short = (id) => id.slice(0, 6);
 export const newsUrl = (item) => `/news/${short(item.id)}`;
 export const noteUrl = (item) => `/notes/${short(item.id)}`;
 export const projectUrl = (item) => `/projects/${short(item.id)}`;
+export const achievementUrl = (item) => `/achievements/${short(item.id)}`;
 
 /** Finds the item for a link. Older links (/events/some-long-title-{id}) keep working. */
 export const findByLink = (items, link) => {
@@ -128,7 +129,8 @@ const RESIZED_HOSTS = ['images.unsplash.com', 'images.pexels.com', 'i.postimg.cc
 const onVercel = () => import.meta.env.PROD && !['localhost', '127.0.0.1'].includes(window.location.hostname);
 /** Address of a smaller copy (400, 800 or 1200 pixels wide), or the original address where that is not available. */
 export const resized = (src, width) => {
-  if (width <= 800 && /^\/areas\/[\w-]+\.webp$/.test(src || '')) return src.replace('/areas/', '/areas/small/'); // 640 px copies kept with the site
+  // Smaller copies kept with the site. A missing one is no problem: Img then takes the original.
+  if (width <= 800 && /^\/(areas|banners|events-photos|photos)\/[\w-]+\.webp$/.test(src || '')) return src.replace(/^\/([\w-]+)\//, '/$1/small/');
   if (!width || !/^https:/.test(src || '') || !onVercel()) return src;
   try { return RESIZED_HOSTS.includes(new URL(src).hostname) ? `/_vercel/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : src; } catch { return src; }
 };

@@ -21,6 +21,7 @@ const Publications = page(() => import('./pages/Publications'));
 const Projects = page(() => import('./pages/Projects'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const Achievements = page(() => import('./pages/Achievements'));
+const AchievementDetail = lazy(() => import('./pages/AchievementDetail'));
 const News = page(() => import('./pages/News'));
 const NewsDetail = lazy(() => import('./pages/NewsDetail'));
 const Contact = page(() => import('./pages/Contact'));
@@ -96,6 +97,7 @@ export default function App() {
                     <Route path="projects" element={<Projects />} />
                     <Route path="projects/:slug" element={<ProjectDetail />} />
                     <Route path="achievements" element={<Achievements />} />
+                    <Route path="achievements/:slug" element={<AchievementDetail />} />
                     <Route path="news" element={<News />} />
                     <Route path="news/:slug" element={<NewsDetail />} />
                     <Route path="events/:slug" element={<NewsDetail />} />

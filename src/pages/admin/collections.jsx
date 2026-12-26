@@ -3,7 +3,7 @@ import { Award, BookOpen, Calendar, ExternalLink, FileText, FolderOpen, GalleryH
 import { useCollection, useData } from '@/contexts/DataContext';
 import CrudPage, { Row } from '@/components/admin/CrudPage';
 import { CategoryBadge, FeaturedBadge } from '@/components/common';
-import { areaUrl, byOrder, cn, formatDate, newsUrl, noteUrl, projectUrl } from '@/lib/utils';
+import { achievementUrl, areaUrl, byOrder, cn, formatDate, newsUrl, noteUrl, projectUrl } from '@/lib/utils';
 import { byDisplayOrder } from '../People';
 import { projectDate } from '../Projects';
 import { Citation } from '@/components/PublicationList';
@@ -83,14 +83,15 @@ export const AdminProjects = () => {
 
 const ACHIEVEMENT_TABS = [{ id: 'award', name: 'Awards' }, { id: 'funding', name: 'Funding' }, { id: 'recognition', name: 'Recognition' }];
 const ACHIEVEMENT_FIELDS = [
-  { name: 'name', label: 'Name', required: true, wide: true }, { name: 'description', label: 'Description', type: 'textarea', required: true },
+  { name: 'name', label: 'Name', required: true, wide: true }, { name: 'description', label: 'Short description', type: 'textarea', required: true, hint: 'Shown on the card and at the top of its page.' },
+  { name: 'content', label: 'Full story', type: 'richtext', hint: 'Optional. Headings, photos, tables and links, written like a news article.' },
   { name: 'category', label: 'Category', type: 'select', initial: 'award', options: [['award', 'Award'], ['funding', 'Funding'], ['recognition', 'Recognition']] },
   { name: 'year', label: 'Year', type: 'number', required: true, initial: thisYear }, { name: 'organization', label: 'Organization' }, { name: 'recipient', label: 'Recipient' },
-  { name: 'amount', label: 'Amount' }, { name: 'is_featured', label: 'Featured', type: 'checkbox' },
+  { name: 'amount', label: 'Amount' }, { name: 'link', label: 'Link', type: 'url' }, { name: 'image', label: 'Photo', type: 'image' }, { name: 'is_featured', label: 'Featured', type: 'checkbox' },
 ];
 export const AdminAchievements = () => (
-  <CrudPage type="achievements" Icon={Award} title="Achievements" noun="Achievement" fields={ACHIEVEMENT_FIELDS} tabs={ACHIEVEMENT_TABS} searchIn={['name', 'description', 'recipient']} sort={(a, b) => (b.year || 0) - (a.year || 0)}
-    render={(a) => <Row title={a.name} badges={a.is_featured && <FeaturedBadge />}>{a.year}, {a.description}</Row>} />
+  <CrudPage type="achievements" Icon={Award} title="Achievements" noun="Achievement" loadFull fields={ACHIEVEMENT_FIELDS} tabs={ACHIEVEMENT_TABS} searchIn={['name', 'description', 'recipient']} sort={(a, b) => (b.year || 0) - (a.year || 0)}
+    render={(a) => <Row image={a.image || ''} title={a.name} badges={a.is_featured && <FeaturedBadge />}>{a.year}, {a.description}</Row>} rowActions={(a) => <View href={achievementUrl(a)} />} />
 );
 
 const isEvent = (f) => f.category !== 'news';

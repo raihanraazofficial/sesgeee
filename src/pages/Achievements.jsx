@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, Banknote, Search, Trophy, Users } from 'lucide-react';
+import { ArrowRight, Award, Banknote, Search, Trophy, Users } from 'lucide-react';
+import { achievementUrl } from '@/lib/utils';
 import { HexBand } from '@/components/Hexagons';
 import { useCollection } from '@/contexts/DataContext';
 import { CardContainer } from '@/components/ui/3d-card';
-import { Empty, FeaturedBadge, FilterPanel, Loaded, PageHeader, Reveal } from '@/components/common';
+import { Empty, FeaturedBadge, FilterPanel, Img, Loaded, PageHeader, Reveal } from '@/components/common';
 
+const HEX = { clipPath: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)' };
 const ICONS = { award: Award, funding: Banknote, recognition: Users };
 const TABS = [{ id: 'all', name: 'All Achievements', icon: Trophy }, { id: 'award', name: 'Awards', icon: Award }, { id: 'funding', name: 'Funding', icon: Banknote }, { id: 'recognition', name: 'Recognition', icon: Users }];
 
@@ -36,15 +38,19 @@ export default function Achievements() {
             {items.map((a) => {
               const Icon = ICONS[a.category] || Award;
               return (
-                <Reveal key={a.id}>
+                <Reveal key={a.id} className="h-full">
                   <CardContainer containerClassName="h-full">
-                    <article className="card h-full p-6">
-                      <div className="flex items-start justify-between"><span className="grid h-12 w-12 place-items-center rounded-xl bg-primary-600 text-sun-400"><Icon className="h-6 w-6" /></span>{a.is_featured && <FeaturedBadge />}</div>
-                      <h3 className="mt-4 text-lg font-bold">{a.name}</h3>
-                      <p className="mt-2 leading-relaxed text-gray-600">{a.description}</p>
-                      <p className="mt-4 text-sm text-gray-600"><span className="font-semibold capitalize text-primary-700">{a.category}</span>, {a.year}</p>
-                      {[['Organization', a.organization], ['Recipient', a.recipient], ['Amount', a.amount]].filter(([, v]) => v).map(([k, v]) => <p key={k} className="text-sm text-gray-600">{k}: {v}</p>)}
-                    </article>
+                    <Link to={achievementUrl(a)} className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-card transition-shadow duration-300 hover:shadow-lift">
+                      {a.image && <div className="h-52 overflow-hidden bg-primary-100"><Img src={a.image} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /></div>}
+                      <div className="flex flex-1 flex-col p-6 sm:p-7">
+                        <div className="flex items-start justify-between"><span className="grid h-14 w-16 place-items-center bg-primary-950 text-sun-400" style={HEX}><Icon className="h-6 w-6" aria-hidden="true" /></span>{a.is_featured && <FeaturedBadge />}</div>
+                        <p className="mt-4 text-sm text-gray-600"><span className="font-semibold capitalize text-primary-700">{a.category}</span>, {a.year}</p>
+                        <h3 className="mt-1.5 text-xl font-bold leading-snug transition-colors group-hover:text-primary-600">{a.name}</h3>
+                        <p className="mt-2 line-clamp-4 leading-relaxed text-gray-600">{a.description}</p>
+                        {[['Organization', a.organization], ['Recipient', a.recipient], ['Amount', a.amount]].filter(([, v]) => v).map(([k, v]) => <p key={k} className="mt-2 text-sm text-gray-600">{k}: <span className="font-medium text-primary-950">{v}</span></p>)}
+                        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 font-semibold text-primary-600">Read more<ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" /></span>
+                      </div>
+                    </Link>
                   </CardContainer>
                 </Reveal>
               );

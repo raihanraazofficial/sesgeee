@@ -49,6 +49,9 @@ export const articleData = (item, url, origin) => ({
 export const projectData = (p, url, origin) => ({
   '@context': 'https://schema.org', '@type': 'ResearchProject', name: p.name, description: p.description || undefined, url, image: absolute(origin, p.image), foundingDate: p.start_date?.slice(0, 10), dissolutionDate: (p.status === 'completed' && p.end_date?.slice(0, 10)) || undefined, parentOrganization: ORGANIZATION,
 });
+export const achievementData = (a, url, origin) => ({
+  '@context': 'https://schema.org', '@type': 'Article', headline: a.name, description: a.description || undefined, url, image: absolute(origin, a.image), datePublished: a.year ? String(a.year) : undefined, author: ORGANIZATION, publisher: ORGANIZATION,
+});
 export const personData = (p, origin) => ({
   '@type': 'Person', name: p.name, jobTitle: p.title || undefined, image: absolute(origin, p.image), url: p.website || undefined, worksFor: p.category === 'alumni' ? undefined : ORGANIZATION, alumniOf: p.category === 'alumni' ? ORGANIZATION : undefined,
   sameAs: Object.values(p.social_links || {}).filter((l) => /^https?:\/\/(?!(www\.)?gmail\.com)/.test(l || '')),
