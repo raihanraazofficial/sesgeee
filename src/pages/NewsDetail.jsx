@@ -54,7 +54,7 @@ export default function NewsDetail() {
       meta={<>
         <span className="flex items-center gap-2"><User className="h-4 w-4" />{item.author}</span>
         <span className="flex items-center gap-2"><Calendar className="h-4 w-4" />{formatDate(item.published_date, { year: 'numeric', month: 'long', day: 'numeric' })}</span>
-        <span className="flex items-center gap-2"><Clock className="h-4 w-4" />{waiting ? '...' : `${minutes} min read`}</span>
+        <span className="flex items-center gap-2"><Clock className="h-4 w-4" /><span className={waiting ? 'invisible' : undefined}>{minutes} min read</span></span>
       </>}
     >
       {item.google_calendar_link && <a href={item.google_calendar_link} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-8"><Calendar className="h-4 w-4" />Open event calendar</a>}

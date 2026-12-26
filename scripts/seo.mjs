@@ -94,10 +94,19 @@ const measure = async (src) => {
 await Promise.all(pages.filter((p) => p.story && p.image && !p.image.startsWith('data:')).map(async (p) => { p.size = await measure(p.image); }));
 /** What the page itself should know before any request: the article without its text, and the size of its cover. */
 const storyHead = ({ story: [type, { content, ...item }], image, size }) => [
+  STORY_STYLE,
   size && `<link rel="preload" as="image" href="${attr(smaller(image, 800))}" media="(max-width: 639px)" fetchpriority="high" />`,
   size && `<link rel="preload" as="image" href="${attr(smaller(image, 1200))}" media="(min-width: 640px)" fetchpriority="high" />`,
   `<script>window.story = ${JSON.stringify({ type, item: Object.fromEntries(Object.entries(item).filter(([, v]) => !String(v).startsWith('data:'))), cover: size ? { src: image, width: size[0], height: size[1] } : null }).replace(/</g, '\\u003c')}; window.story.answer = fetch(${JSON.stringify(`${base}:batchGet`)}, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ documents: [`${base.slice(base.indexOf('projects/'))}/${type}/${item.id}`] }))} }).catch(function () {});</script>`,
 ].filter(Boolean).join('\n    ');
+
+// The first view of an article as plain HTML: the same title and cover, in the same places as in src/components/ArticleLayout.jsx.
+const STORY_STYLE = `<style>.story .shell-band { height: auto; min-height: 300px; } .story .shell-in { max-width: 72rem; margin: 0 auto; padding: 142px 16px 56px; box-sizing: border-box; } .story .shell-band p { display: block; max-width: 56rem; font: 700 1.875rem/1.14 'Archivo Variable', system-ui, sans-serif; font-stretch: 112%; } .story img { display: block; width: 100%; height: auto; border-radius: 1.5rem; } .story .wide .shell-in { padding-bottom: 200px; } .story .shell-cover { position: relative; max-width: 72rem; margin: -96px auto 0; padding: 0 16px; box-sizing: border-box; } .story .tall img { margin-top: 112px; border-radius: 1rem; } @media (min-width: 640px) { .story .shell-in { padding: 142px 24px 56px; } .story .shell-band p { font-size: 2.7rem; } .story .wide .shell-in { padding-bottom: 272px; } .story .shell-cover { margin-top: -176px; padding: 0 24px; } } @media (min-width: 1024px) { .story .tall .shell-in { display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; align-items: center; padding-top: 32px; } .story .tall img { margin: 0; } }</style>`;
+const storyShell = ({ title, image, size }) => {
+  const cover = size && `<picture><source media="(max-width: 639px)" srcset="${attr(smaller(image, 800))}" /><img src="${attr(smaller(image, 1200))}" width="${size[0]}" height="${size[1]}" alt="" fetchpriority="high" /></picture>`;
+  const wide = size && size[0] / size[1] >= 1.25;
+  return `<div id="shell" class="story"><div class="shell-bar"></div><div class="shell-band ${wide ? 'wide' : size ? 'tall' : ''}"><div class="shell-in"><p>${attr(title)}</p>${size && !wide ? cover : ''}</div></div>${wide ? `<div class="shell-cover">${cover}</div>` : ''}</div>`;
+};
 
 const attr = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\s+/g, ' ').trim();
 const template = readFileSync(`${out}/index.html`, 'utf8');
@@ -115,7 +124,7 @@ for (const page of pages) {
   ].filter(Boolean).join('\n    ');
   const html = template
     // The title is part of the page itself, in the place where React draws it a moment later.
-    .replace(/<!-- shell -->.*?<!-- \/shell -->/s, (all) => (/^\/[a-z]+$/.test(page.path) || page.path.startsWith('/research/') ? `<div id="shell" class="page"><div class="shell-bar"></div><div class="shell-band"><p>${attr(page.title)}</p></div></div>` : all))
+    .replace(/<!-- shell -->.*?<!-- \/shell -->/s, (all) => (page.story?.[1].id ? storyShell(page) : /^\/[a-z]+$/.test(page.path) || page.path.startsWith('/research/') ? `<div id="shell" class="page"><div class="shell-bar"></div><div class="shell-band"><p>${attr(page.title)}</p></div></div>` : all))
     .replace(/<title>.*?<\/title>/s, () => `<title>${attr(title)}</title>`)
     .replace(/\s*<!-- seo -->.*?<!-- \/seo -->/s, () => `\n    ${head}`)
     .replace(/<!-- text -->.*?<!-- \/text -->/s, () => `<noscript><style>#shell{display:none}#page-text{max-width:48rem;margin:2rem auto;padding:0 1rem;font:1rem/1.6 system-ui,sans-serif}</style></noscript>
