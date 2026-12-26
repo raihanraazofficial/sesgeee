@@ -71,7 +71,7 @@ export const PageHeader = ({ title, model = 'hub', seo, children }) => {
 };
 
 export const Tabs = ({ items, value, onChange, label }) => (
-  <div role="group" aria-label={label} className="flex flex-wrap gap-1 rounded-xl border border-gray-200 bg-white p-1">
+  <div role="group" aria-label={label} className="grid w-full grid-cols-2 gap-1 rounded-xl border border-gray-200 bg-white p-1 sm:flex sm:w-auto sm:flex-wrap">
     {items.map((item) => (
       <button key={item.id} type="button" className="tab" aria-pressed={value === item.id} onClick={() => onChange(item.id)}>
         {item.name}{item.count != null && <span className="ml-1.5 opacity-75">{item.count}</span>}

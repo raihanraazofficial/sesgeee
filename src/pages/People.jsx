@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Briefcase, ExternalLink, GraduationCap, Handshake, Mail, UserCheck, UserRound, Users } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
 import { listData, personData } from '@/data/seo';
 import { BRAND_ICONS } from '@/data/brandIcons';
 import { CardContainer, CardItem } from '@/components/ui/3d-card';
-import { Empty, Img, Loaded, PageHeader, Reveal, Tabs } from '@/components/common';
+import { Empty, Img, Loaded, PageHeader, Reveal } from '@/components/common';
 import Modal from '@/components/Modal';
 import PublicationList, { newestPublication } from '@/components/PublicationList';
 import { isAuthor } from '@/lib/authors';
@@ -95,7 +95,7 @@ const Person = ({ person, onProfile, eager }) => {
         <div className="aspect-[4/4.6] overflow-hidden rounded-t-2xl bg-primary-100"><Photo person={person} loading={eager ? 'eager' : 'lazy'} className="transition-transform duration-700 group-hover:scale-[1.05]" /></div>
         <CardItem translateZ={52} className="relative -mt-16 mr-6">
           <div className="rounded-r-xl bg-primary-950 px-6 py-5 shadow-lift">
-            <h2 className="text-xl font-bold leading-snug text-white">{person.name}</h2>
+            <h3 className="text-xl font-bold leading-snug text-white">{person.name}</h3>
             <p className="mt-1 font-semibold text-sun-400">{person.title}</p>
             <p className="mt-0.5 text-sm text-primary-200">{person.department}</p>
           </div>
@@ -116,34 +116,56 @@ const Person = ({ person, onProfile, eager }) => {
   );
 };
 
+/** Everyone on one page, group by group. "?group=alumni" opens the page at that group. */
 export default function People() {
   const state = useCollection('people');
   const [params, setParams] = useSearchParams();
-  const tab = CATEGORIES.some((c) => c.id === params.get('group')) ? params.get('group') : 'advisors';
-  const setTab = (group) => setParams({ group }, { replace: true });
-  const category = CATEGORIES.find((c) => c.id === tab);
-  const people = state.items.filter((p) => p.category === tab).sort(byDisplayOrder);
+  const { key } = useLocation();
   const [profile, setProfile] = useState(null);
+  const groups = CATEGORIES
+    .map((c) => ({ ...c, people: state.items.filter((p) => p.category === c.id).sort(byDisplayOrder) }))
+    .filter((c) => c.people.length);
+  const target = params.get('group');
+  const ready = groups.length > 0;
+  useEffect(() => {
+    if (!ready || !target) return undefined;
+    // Next frame: a page change first scrolls to the top.
+    const frame = requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }));
+    return () => cancelAnimationFrame(frame);
+  }, [key, ready, target]);
   return (
     <>
       {profile && <Profile person={profile} onClose={() => setProfile(null)} />}
       <PageHeader title="People" model="people" seo={state.items.length ? { data: listData(state.items.map((p) => personData(p, window.location.origin))) } : undefined} />
-      <section className="shell py-14">
-        <div className="mb-10 flex justify-center"><Tabs label="Group" items={CATEGORIES} value={tab} onChange={setTab} /></div>
-        <Loaded state={state} loadingText="Loading team members..." isEmpty={!people.length} empty={tab === 'alumni' ? (
-          <Empty icon={GraduationCap} title="Alumni will be listed here">
-            <p>Did you work with SESG before? Write to us with your years in the group and where you are now, and we will add you.</p>
-            <Link to="/contact" className="btn-primary">Contact us</Link>
-          </Empty>
-        ) : (
-          <Empty icon={category.icon} title="No Members Found in this Category">
-            <p>We are seeking members for our {category.name.toLowerCase()} team. Join us to contribute to cutting-edge research in sustainable energy and smart grid technologies.</p>
+      <div className="shell py-14">
+        <Loaded state={state} loadingText="Loading team members..." isEmpty={!ready} empty={(
+          <Empty icon={Users} title="Members will be listed here">
+            <p>Would you like to work with us on sustainable energy and smart grid research? Write to us.</p>
             <Link to="/contact" className="btn-primary">Contact us</Link>
           </Empty>
         )}>
-          <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{people.map((p, i) => <Reveal className="h-full" key={p.id} delay={(i % 3) * 0.07}><Person person={p} onProfile={setProfile} eager={i < 3} /></Reveal>)}</div>
+          <nav aria-label="Groups" className={cn('mb-14 grid gap-2.5 sm:flex sm:flex-wrap sm:justify-center', groups.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
+            {groups.map(({ id, name, icon: Icon, people }) => (
+              <button key={id} type="button" onClick={() => setParams({ group: id }, { replace: true, preventScrollReset: true })} className="flex min-h-[44px] flex-col items-center gap-2 rounded-2xl bg-primary-50 px-1 py-4 text-[clamp(0.7rem,3.6vw,0.875rem)] font-semibold text-primary-800 transition duration-200 hover:-translate-y-0.5 hover:bg-primary-100 active:scale-95 sm:flex-row sm:rounded-full sm:px-5 sm:py-2 sm:text-base">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary-950 text-sun-400 sm:h-auto sm:w-auto sm:bg-transparent sm:text-current"><Icon className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden="true" /></span>
+                <span className="whitespace-nowrap">{name}</span><span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-primary-700">{people.length}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="space-y-20">
+            {groups.map(({ id, name, icon: Icon, people }, g) => (
+              <section key={id} id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28">
+                <div className="mb-10 flex items-center gap-4">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary-950 text-sun-400"><Icon className="h-6 w-6" aria-hidden="true" /></span>
+                  <h2 id={`${id}-title`} className="text-3xl font-bold sm:text-4xl">{name}</h2>
+                  <span className="h-px flex-1 bg-gray-200" aria-hidden="true" />
+                </div>
+                <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{people.map((p, i) => <Reveal className="h-full" key={p.id} delay={(i % 3) * 0.07}><Person person={p} onProfile={setProfile} eager={g === 0 && i < 3} /></Reveal>)}</div>
+              </section>
+            ))}
+          </div>
         </Loaded>
-      </section>
+      </div>
     </>
   );
 }

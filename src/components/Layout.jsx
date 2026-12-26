@@ -95,7 +95,7 @@ function Footer() {
   return (
     <footer className="relative isolate overflow-hidden border-t-4 border-sun-400 bg-primary-950 text-primary-100"><Hexagons behind />
       <div className="shell grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1.3fr_1.3fr]">
-        <div className="w-fit self-start text-center">
+        <div className="mx-auto w-fit self-start text-center sm:mx-0">
           <img src={settings.logo_on_dark} alt="" className="mx-auto h-28 w-28 object-contain" />
           <p className="mt-4 font-heading font-semibold leading-snug text-white">Sustainable Energy &amp;<br />Smart Grid Research Group</p>
         </div>
