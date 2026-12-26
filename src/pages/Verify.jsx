@@ -86,7 +86,7 @@ function Certificate({ certificate: c, issuers, index }) {
 export default function Verify() {
   const { number = '' } = useParams();
   const navigate = useNavigate();
-  const { fetchItem, settings } = useData();
+  const { fetchItems, settings } = useData();
   const id = studentId(number);
   const [input, setInput] = useState(number);
   const [{ state, certificates }, setResult] = useState({ state: 'idle' });
@@ -95,12 +95,12 @@ export default function Verify() {
     if (!id) { setResult({ state: 'idle' }); return undefined; }
     let current = true;
     setResult({ state: 'loading' });
-    Promise.all(certificateSlots(id).map((slot) => fetchItem('certificates', slot)))
-      .then((slots) => slots.filter(Boolean).sort((a, b) => new Date(b.issue_date || 0) - new Date(a.issue_date || 0)))
+    fetchItems('certificates', certificateSlots(id))
+      .then((slots) => slots.sort((a, b) => new Date(b.issue_date || 0) - new Date(a.issue_date || 0)))
       .then((found) => current && setResult(found.length ? { state: 'found', certificates: found } : { state: 'missing' }))
       .catch(() => current && setResult({ state: 'failed' }));
     return () => { current = false; };
-  }, [fetchItem, id]);
+  }, [fetchItems, id]);
   useEffect(() => { setInput(number); return check(); }, [check, number]);
 
   const submit = (e) => {

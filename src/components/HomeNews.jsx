@@ -44,7 +44,7 @@ export default function HomeNews() {
   const news = items.filter((n) => n.status === 'published');
   if (loading) {
     return (
-      <section aria-busy="true" aria-label="Loading news" className="mt-20 bg-primary-950 py-20"><div className="shell animate-pulse">
+      <section aria-busy="true" aria-label="Loading news" className="bg-primary-950 py-20"><div className="shell animate-pulse">
         <h2 className="mb-10 text-3xl font-bold text-white sm:text-4xl">News &amp; Events</h2>
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-12"><div><div className="aspect-[16/10] rounded-2xl bg-white/10" /><div className="mt-5 h-7 w-4/5 rounded bg-white/10" /></div>
           <div className="space-y-7">{[0, 1, 2].map((i) => <div key={i} className="flex gap-5"><div className="flex-1 space-y-3"><div className="h-4 w-1/3 rounded bg-white/10" /><div className="h-6 rounded bg-white/10" /></div><div className="h-24 w-28 rounded-xl bg-white/10 sm:w-44" /></div>)}</div></div>
@@ -56,7 +56,7 @@ export default function HomeNews() {
   const list = news.filter((n) => n !== lead).slice(0, 3);
   const events = news.filter((n) => n !== lead && !list.includes(n) && n.category !== 'news');
   return (
-    <section className="mt-20 overflow-hidden bg-primary-950 py-20 text-white" style={{ backgroundImage: HEX, backgroundPosition: 'center top' }}>
+    <section className="overflow-hidden bg-primary-950 py-20 text-white" style={{ backgroundImage: HEX, backgroundPosition: 'center top' }}>
       <div className="shell">
         <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-3xl font-bold text-white sm:text-4xl">News &amp; Events</h2>

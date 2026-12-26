@@ -32,6 +32,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
+          tslib: ['tslib'], // also used by the dropdowns; kept out of the Firebase file, or every page with a dropdown would download Firebase
           firebase: ['firebase/app', 'firebase/firestore', 'firebase/auth'],
           react: ['react', 'react-dom', 'react-router-dom'],
         },

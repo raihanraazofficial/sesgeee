@@ -34,14 +34,18 @@ const decode = (v) => {
   if ('mapValue' in v) return decodeFields(v.mapValue.fields);
   return null;
 };
-const decodeFields = (fields = {}) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, decode(v)]));
+export const decodeFields = (fields = {}) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, decode(v)]));
 
-export async function readNews(response) {
+/** Rows of a query as plain items, in the order the database gives them. */
+export async function readRows(response) {
   if (!response.ok) throw new Error(`The list could not be loaded (${response.status})`);
   return (await response.json())
     .filter((row) => row.document)
-    .map(({ document }) => ({ ...decodeFields(document.fields), id: document.name.split('/').pop() }))
-    .sort((a, b) => new Date(b.published_date || 0) - new Date(a.published_date || 0));
+    .map(({ document }) => ({ ...decodeFields(document.fields), id: document.name.split('/').pop() }));
+}
+
+export async function readNews(response) {
+  return (await readRows(response)).sort((a, b) => new Date(b.published_date || 0) - new Date(a.published_date || 0));
 }
 
 /** Answer to the request index.html already made, or null. Needs no Firebase code, so it is the fastest way to the news. */

@@ -1,7 +1,7 @@
 // Runs after "vite build". Writes sitemap.xml and robots.txt, and gives every page its own HTML file with the
 // right title, description and preview, because Facebook, WhatsApp and LinkedIn do not run the site's JavaScript.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { articleData, fullTitle, listData, PAGES, personData, projectData, publicationData } from '../src/data/seo.js';
+import { articleData, fullTitle, listData, PAGES, personData, projectData, publicationData, summary, trail } from '../src/data/seo.js';
 import { citation, esc, pageText } from './page-text.mjs';
 import { DEFAULT_SETTINGS, OBJECTIVES, RESEARCH_AREAS, STARTER_NOTES } from '../src/data/defaults.js';
 
@@ -58,12 +58,13 @@ const attr = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;
 const template = readFileSync(`${out}/index.html`, 'utf8');
 for (const page of pages) {
   const url = origin + (page.path === '/' ? '/' : page.path);
-  const title = fullTitle(page.title), description = attr(page.description || PAGES['/'].description).slice(0, 300);
+  const title = fullTitle(page.title), description = attr(summary(page.description || PAGES['/'].description)), path = trail(page.path, page.title, origin);
   const image = page.image && !page.image.startsWith('data:') ? new URL(page.image, origin).href : `${origin}/og.jpg`;
   const head = [
     `<meta name="description" content="${description}" />`, `<link rel="canonical" href="${attr(url)}" />`,
     `<meta property="og:site_name" content="Sustainable Energy and Smart Grid Research Group" />`, `<meta property="og:title" content="${attr(title)}" />`, `<meta property="og:description" content="${description}" />`,
     `<meta property="og:type" content="${page.type || 'website'}" />`, `<meta property="og:url" content="${attr(url)}" />`, `<meta property="og:image" content="${attr(image)}" />`, `<meta name="twitter:card" content="summary_large_image" />`,
+    path && `<script type="application/ld+json" id="page-trail">${JSON.stringify(path).replace(/</g, '\\u003c')}</script>`,
     page.data && `<script type="application/ld+json" id="page-data">${JSON.stringify(page.data).replace(/</g, '\\u003c')}</script>`,
   ].filter(Boolean).join('\n    ');
   const html = template

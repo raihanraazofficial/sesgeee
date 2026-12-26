@@ -1,11 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_SETTINGS, HOME_SLIDES, RESEARCH_AREAS } from '../data/defaults';
 import { takeEarlyNews } from '../data/newsQuery';
+import * as publicStore from '../data/publicStore';
 
 const DataContext = createContext(null);
 
-// Firebase is large, so it is fetched separately and never holds up the first view of a page.
+// Visitors read without Firebase. Its code is only fetched in the admin panel and when somebody writes a comment.
 const store = () => import('../data/store');
+const inAdmin = () => window.location.pathname.startsWith('/admin');
 
 const EMPTY = { people: [], publications: [], projects: [], achievements: [], news: [], notes: [], certificates: [], comments: [], photoGallery: [], homeSlides: HOME_SLIDES };
 
@@ -14,7 +16,7 @@ const EMPTY = { people: [], publications: [], projects: [], achievements: [], ne
 const REMEMBERED = ['news', 'people', 'publications', 'projects', 'achievements'];
 const recall = () => {
   const found = {};
-  if (window.location.pathname.startsWith('/admin')) return found;
+  if (inAdmin()) return found;
   REMEMBERED.forEach((type) => {
     try { const items = JSON.parse(localStorage.getItem(`sesg:${type}`)); if (Array.isArray(items) && items.length) found[type] = items; } catch { /* storage blocked or damaged */ }
   });
@@ -35,7 +37,7 @@ export function DataProvider({ children }) {
     setStatus((s) => ({ ...s, [type]: s[type] === 'ready' ? 'ready' : 'loading' }));
     try {
       const early = type === 'news' && !options?.includeDrafts ? await takeEarlyNews() : null;
-      const items = early || await (await store()).read(type, options);
+      const items = early || await (inAdmin() || options?.includeDrafts ? (await store()).read(type, options) : publicStore.read(type));
       setData((d) => ({ ...d, [type]: items }));
       if (!options?.includeDrafts) remember(type, items);
       setStatus((s) => ({ ...s, [type]: 'ready' }));
@@ -49,7 +51,9 @@ export function DataProvider({ children }) {
 
   const actions = useMemo(() => ({
     // Each action loads the database module the first time it is needed.
-    ...Object.fromEntries(['fetchItem', 'createItem', 'updateItem', 'deleteItem', 'createMany', 'exportAll'].map((name) => [name, async (...args) => (await store())[name](...args)])),
+    ...Object.fromEntries(['createItem', 'updateItem', 'deleteItem', 'createMany', 'exportAll'].map((name) => [name, async (...args) => (await store())[name](...args)])),
+    fetchItem: async (type, id) => (inAdmin() ? await store() : publicStore).fetchItem(type, id),
+    fetchItems: publicStore.fetchItems,
     saveSettings: async (values) => { await (await store()).saveSettings(values); await fetchData('settings'); },
   }), [fetchData]);
 

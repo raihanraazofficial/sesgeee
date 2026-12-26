@@ -1,12 +1,12 @@
 // Titles and descriptions for search engines and link previews. Used by the pages and by scripts/seo.mjs.
 export const SITE_NAME = 'SESG Research, BRAC University';
-export const HOME_TITLE = 'SESG Research | Sustainable Energy & Smart Grid Research Group, BRAC University';
+export const HOME_TITLE = 'SESG | Sustainable Energy & Smart Grid Research Group, BRACU';
 
 export const PAGES = {
-  '/': { title: HOME_TITLE, description: 'The Sustainable Energy and Smart Grid Research Group (SESG) at BRAC University, Dhaka, works on renewable energy integration, microgrids, energy storage, grid stability and AI for power systems.' },
+  '/': { title: HOME_TITLE, description: 'SESG at BRAC University, Dhaka, researches renewable energy integration, microgrids, energy storage, grid stability and AI for power systems.' },
   '/people': { title: 'People', description: 'Advisors, research assistants, alumni and collaborators of the Sustainable Energy and Smart Grid Research Group, Department of EEE, BRAC University.' },
-  '/research': { title: 'Research Areas', description: 'SESG research areas: smart grid technologies, microgrids, renewable energy integration, grid optimization and stability, energy storage, power system automation, and cybersecurity and AI for power infrastructure.' },
-  '/publications': { title: 'Publications', description: 'Journal articles, conference papers and book chapters by SESG, BRAC University, on power systems, renewable energy, microgrids and machine learning, with citations and BibTeX.' },
+  '/research': { title: 'Research Areas', description: 'Smart grids, microgrids, renewable integration, grid stability, energy storage, automation, and cybersecurity and AI for power systems at SESG.' },
+  '/publications': { title: 'Publications', description: 'Journal articles, conference papers and book chapters by SESG, BRAC University, on power systems, renewable energy and microgrids, with BibTeX.' },
   '/projects': { title: 'Research Projects', description: 'Ongoing and completed research projects of the Sustainable Energy and Smart Grid Research Group, BRAC University.' },
   '/achievements': { title: 'Achievements', description: 'Awards, funding and recognition received by the Sustainable Energy and Smart Grid Research Group, BRAC University.' },
   '/news': { title: 'News & Events', description: 'News, seminars, webinars, industrial visits and training programs from SESG and the BSRM School of Engineering, BRAC University.' },
@@ -16,7 +16,26 @@ export const PAGES = {
   '/notes': { title: 'Student Notes', description: 'Free course notes on power system analysis, smart grids and renewable energy from SESG, BRAC University.' },
 };
 
-export const fullTitle = (title) => (!title || title === HOME_TITLE ? HOME_TITLE : `${title} | ${SITE_NAME}`);
+/** Search results cut titles after about 60 letters, so a long title gets a shorter ending or none. */
+export const fullTitle = (title) => {
+  if (!title || title === HOME_TITLE) return HOME_TITLE;
+  const text = title.trim();
+  return [`${text} | ${SITE_NAME}`, `${text} | SESG, BRACU`, `${text} | SESG`].find((t) => t.length <= 65) || text;
+};
+
+/** Descriptions are cut after about 160 letters. This ends them at a whole word instead. */
+export const summary = (text, most = 158) => {
+  const line = String(text || '').replace(/\s+/g, ' ').trim();
+  return line.length <= most ? line : `${line.slice(0, most - 1).replace(/[\s,;:.–-]+\S*$/, '')}…`;
+};
+
+/** Where a page sits on the site: Home > News & Events > this story. */
+export const trail = (path, title, origin) => {
+  const parent = PAGES[`/${path.split('/')[1]}`];
+  if (!parent || path.split('/').length < 3) return undefined;
+  const steps = [['Home', '/'], [parent.title, `/${path.split('/')[1]}`], [title, path]];
+  return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: steps.map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, item: origin + to })) };
+};
 
 export const ORGANIZATION = { '@type': 'ResearchOrganization', name: 'Sustainable Energy and Smart Grid Research Group', alternateName: 'SESG', parentOrganization: { '@type': 'CollegeOrUniversity', name: 'BRAC University', url: 'https://www.bracu.ac.bd' } };
 

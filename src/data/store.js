@@ -3,12 +3,10 @@ import {
   setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { auth, db, REST_BASE } from '../firebase';
-import { DEFAULT_SETTINGS, GALLERY, HOME_SLIDES, RESEARCH_AREAS, STARTER_NOTES } from './defaults';
+import { DEFAULT_SETTINGS } from './defaults';
+import { BUILT_IN, nameOf } from './collections';
 import { newsQuery, projectsQuery, readNews } from './newsQuery';
 
-const COLLECTIONS = { researchAreas: 'research_areas', photoGallery: 'photo_gallery', homeSlides: 'home_slides' };
-const BUILT_IN = { notes: STARTER_NOTES, researchAreas: RESEARCH_AREAS, photoGallery: GALLERY, homeSlides: HOME_SLIDES };
-const nameOf = (type) => COLLECTIONS[type] || type;
 
 const TIMEOUT = 20000;
 const withTimeout = (promise, message) => {

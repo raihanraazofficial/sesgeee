@@ -85,7 +85,7 @@ function LatestPublications() {
   const { items } = useCollection('publications');
   if (!items.length) return null;
   return (
-    <HexBand as="section" className="pb-10"><div className="shell pt-20">
+    <HexBand as="section" className="bg-primary-100"><div className="shell py-20">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><h2 className="text-3xl font-bold sm:text-4xl">Latest Publications</h2><Link to="/publications" className="btn-more group">All publications<ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1.5" /></Link></div>
       <PublicationList items={[...items].sort(newestPublication).slice(0, 4)} />
     </div></HexBand>
@@ -117,8 +117,8 @@ export default function Home() {
         <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <Reveal>
             <h2 className="text-3xl font-bold sm:text-4xl">About Us</h2>
-            <p className="mt-6 font-heading text-xl font-medium leading-[1.5] text-primary-950 sm:text-[1.65rem]">The <span className="font-bold text-primary-600">Sustainable Energy and Smart Grid Research Group (SESG)</span> is committed to advancing research and innovation in sustainable energy systems and intelligent grid technologies.</p>
-            <p className="mt-6 border-t border-gray-200 pt-6 text-lg leading-relaxed">Through interdisciplinary collaboration, cutting-edge tools, and real-world applications, SESG aims to develop cleaner, smarter, and more efficient energy systems that contribute to a sustainable future.</p>
+            <p className="mt-6 hyphens-auto font-heading text-xl sm:text-justify font-medium leading-[1.5] text-primary-950 sm:text-[1.65rem]">The <span className="font-bold text-primary-600">Sustainable Energy and Smart Grid (SESG) Research Group</span> is committed to advancing research and innovation in sustainable energy systems and intelligent grid technologies.</p>
+            <p className="mt-6 hyphens-auto text-justify border-t border-gray-200 pt-6 text-lg leading-relaxed">Through interdisciplinary collaboration, cutting-edge tools, and real-world applications, SESG aims to develop cleaner, smarter, and more efficient energy systems that contribute to a sustainable future.</p>
             <Link to="/people" className="btn-primary group mt-8">Meet the team<ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></Link>
           </Reveal>
           <Carousel />
@@ -132,7 +132,7 @@ export default function Home() {
                   <CardItem translateZ={30}>
                     <span className="grid h-[3.6rem] w-[4.1rem] place-items-center bg-primary-950 text-sun-400" style={HEX}><Icon className="h-6 w-6" aria-hidden="true" /></span>
                     <h3 className="mt-6 text-xl font-bold">{title}</h3>
-                    <p className="mt-2.5 leading-relaxed text-gray-600">{text}</p>
+                    <p className="mt-2.5 hyphens-auto text-justify leading-relaxed text-gray-600">{text}</p>
                   </CardItem>
                 </div>
               </CardContainer>
@@ -153,7 +153,7 @@ export default function Home() {
         </div>
       </section>
 
-      <HexBand as="section" flip id="research" className="bg-gray-50 py-20">
+      <HexBand as="section" flip id="research" className="py-20">
         <div className="shell">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-3xl font-bold sm:text-4xl">Research Areas</h2>

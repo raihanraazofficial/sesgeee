@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Calendar, ExternalLink } from 'lucide-react';
+import { Calendar, CalendarDays, ExternalLink, Newspaper, Star } from 'lucide-react';
 import { HexBand } from '@/components/Hexagons';
 import { useCollection, useData } from '@/contexts/DataContext';
-import { Empty, FilterPanel, LazyFrame, LeadStory, Loaded, NewsCard, PageHeader, Pagination, Reveal } from '@/components/common';
+import { Empty, FeaturedStories, FilterPanel, LazyFrame, Loaded, NewsCard, PageHeader, Pagination, Reveal, SectionTitle } from '@/components/common';
 import { Select } from '@/components/ui/select';
 
 const TABS = [{ id: 'all', name: 'All Categories' }, { id: 'news', name: 'News' }, { id: 'events', name: 'Events' }, { id: 'upcoming_events', name: 'Upcoming Events' }];
@@ -45,35 +45,30 @@ export default function News() {
         onClear={search || tab !== 'all' ? () => { change(setSearch)(''); setTab('all'); } : null}>
         <Select label="Sort by" value={sort} onChange={change(setSort)} options={Object.entries(SORTS).map(([k, [name]]) => [k, name])} />
       </FilterPanel>
-      <HexBand><section className="shell py-14">
-        <Loaded state={state} loadingText="Loading news & events..." isEmpty={!featured.length && !rest.length} empty={(
-          <Empty icon={Calendar} title="No news or events found">
-            <p>Try adjusting your search terms or filters.</p>
-            {(search || tab !== 'all') && <button className="btn-primary" onClick={() => { setSearch(''); setTab('all'); }}>Show everything</button>}
-          </Empty>
-        )}>
-          {featured.length > 0 && page === 1 && (
-            <><h2 className="mb-6 text-2xl font-bold">Featured {HEADINGS[tab]}</h2>
-              <div className="mb-16 space-y-8">{featured.map((n, i) => <Reveal key={n.id}><LeadStory item={n} flip={i % 2 === 1} /></Reveal>)}</div></>
-          )}
-          {rest.length > 0 && (
-            <div id="results" className="scroll-mt-24">
-              <h2 className="mb-6 text-2xl font-bold">Latest {HEADINGS[tab]}</h2>
-              <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">{rest.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((n, i) => <Reveal key={n.id} delay={(i % 3) * 0.06}><NewsCard item={n} /></Reveal>)}</div>
-              <Pagination page={page} pages={Math.ceil(rest.length / PER_PAGE)} onChange={setPage} />
-            </div>
-          )}
-        </Loaded>
-        {(tab === 'all' || tab === 'upcoming_events') && calendar && (
-          <section className="mt-16">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-2xl font-bold">Upcoming Events Calendar</h2>
-              <a href={calendar} target="_blank" rel="noopener noreferrer" className="text-link">View in Google Calendar<ExternalLink className="h-4 w-4" /></a>
-            </div>
-            <LazyFrame src={calendar} title="Upcoming Events Calendar" className="h-[440px] w-full rounded-2xl border border-gray-200" />
-          </section>
+      <Loaded state={state} loadingText="Loading news & events..." isEmpty={!featured.length && !rest.length} empty={(
+        <div className="shell py-14"><Empty icon={Calendar} title="No news or events found">
+          <p>Try adjusting your search terms or filters.</p>
+          {(search || tab !== 'all') && <button className="btn-primary" onClick={() => { setSearch(''); setTab('all'); }}>Show everything</button>}
+        </Empty></div>
+      )}>
+        {featured.length > 0 && (
+          <HexBand as="section"><div className="shell pb-20 pt-16"><SectionTitle icon={Star}>Featured {HEADINGS[tab]}</SectionTitle><FeaturedStories items={featured} /></div></HexBand>
         )}
-      </section></HexBand>
+        {rest.length > 0 && (
+          <HexBand as="section" flip id="results" className="scroll-mt-20 bg-primary-100"><div className="shell py-20">
+            <SectionTitle icon={Newspaper}>Latest {HEADINGS[tab]}</SectionTitle>
+            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">{rest.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((n, i) => <Reveal key={n.id} className="h-full" delay={(i % 3) * 0.06}><NewsCard item={n} /></Reveal>)}</div>
+            <Pagination page={page} pages={Math.ceil(rest.length / PER_PAGE)} onChange={setPage} />
+          </div></HexBand>
+        )}
+      </Loaded>
+      {(tab === 'all' || tab === 'upcoming_events') && calendar && (
+        <HexBand as="section"><div className="shell py-20">
+          <SectionTitle icon={CalendarDays}>Upcoming Events Calendar</SectionTitle>
+          <LazyFrame src={calendar} title="Upcoming Events Calendar" className="h-[440px] w-full rounded-3xl border border-gray-200 bg-white" />
+          <p className="mt-5 text-right"><a href={calendar} target="_blank" rel="noopener noreferrer" className="text-link">View in Google Calendar<ExternalLink className="h-4 w-4" /></a></p>
+        </div></HexBand>
+      )}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { fullTitle, PAGES } from '@/data/seo';
+import { fullTitle, PAGES, summary, trail } from '@/data/seo';
 
 const setMeta = (key, value) => {
   const attribute = key.startsWith('og:') ? 'property' : 'name';
@@ -17,7 +17,7 @@ export default function usePageTitle(title, { description, image, data, hidden, 
   useEffect(() => {
     const page = PAGES[pathname];
     const heading = fullTitle(title || page?.title);
-    const text = (description || page?.description || PAGES['/'].description).slice(0, 300);
+    const text = summary(description || page?.description || PAGES['/'].description);
     const url = window.location.origin + pathname;
     document.title = heading;
     setMeta('description', text);
@@ -30,10 +30,10 @@ export default function usePageTitle(title, { description, image, data, hidden, 
     let canonical = document.head.querySelector('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical); }
     canonical.href = url;
-    document.getElementById('page-data')?.remove();
-    if (json) {
-      const script = Object.assign(document.createElement('script'), { type: 'application/ld+json', id: 'page-data', textContent: json });
-      document.head.append(script);
-    }
+    const path = !hidden && trail(pathname, title, window.location.origin);
+    [['page-trail', path && title ? JSON.stringify(path) : ''], ['page-data', json]].forEach(([id, value]) => {
+      document.getElementById(id)?.remove();
+      if (value) document.head.append(Object.assign(document.createElement('script'), { type: 'application/ld+json', id, textContent: value }));
+    });
   }, [title, description, image, json, hidden, type, pathname]);
 }
