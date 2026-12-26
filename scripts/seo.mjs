@@ -61,7 +61,7 @@ for (const page of pages) {
   const image = page.image && !page.image.startsWith('data:') ? new URL(page.image, origin).href : `${origin}/og.jpg`;
   const head = [
     `<meta name="description" content="${description}" />`, `<link rel="canonical" href="${attr(url)}" />`,
-    `<meta property="og:site_name" content="SESG Research" />`, `<meta property="og:title" content="${attr(title)}" />`, `<meta property="og:description" content="${description}" />`,
+    `<meta property="og:site_name" content="Sustainable Energy and Smart Grid Research Group" />`, `<meta property="og:title" content="${attr(title)}" />`, `<meta property="og:description" content="${description}" />`,
     `<meta property="og:type" content="${page.type || 'website'}" />`, `<meta property="og:url" content="${attr(url)}" />`, `<meta property="og:image" content="${attr(image)}" />`, `<meta name="twitter:card" content="summary_large_image" />`,
     page.data && `<script type="application/ld+json" id="page-data">${JSON.stringify(page.data).replace(/</g, '\\u003c')}</script>`,
   ].filter(Boolean).join('\n    ');
