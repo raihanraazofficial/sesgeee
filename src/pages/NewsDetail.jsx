@@ -6,6 +6,7 @@ import { toPlainText } from '@/components/ArticleContent';
 import ArticleLayout from '@/components/ArticleLayout';
 import { CategoryBadge, Empty, FeaturedBadge, LoadFailed, Loading } from '@/components/common';
 import { findByLink, formatDate, newsUrl } from '@/lib/utils';
+import { articleData } from '@/data/seo';
 import usePageTitle from '@/lib/usePageTitle';
 
 export default function NewsDetail() {
@@ -15,7 +16,7 @@ export default function NewsDetail() {
   // The short link is matched against the list; the full article is then fetched by its real id.
   const id = findByLink(news, slug)?.id;
   const [{ item, state }, setResult] = useState({ item: null, state: 'loading' });
-  usePageTitle(item?.title);
+  usePageTitle(item?.title || 'News', item ? { description: item.excerpt, image: item.image, type: 'article', data: articleData(item, window.location.origin + newsUrl(item), window.location.origin) } : { hidden: state === 'missing' || (!loading && !id) });
 
   const load = useCallback(() => {
     if (!id) return undefined;

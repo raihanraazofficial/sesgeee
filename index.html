@@ -5,23 +5,50 @@
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#2b3c96" />
-    <meta name="description" content="Sustainable Energy and Smart Grid Research Group (SESG Research) - Pioneering research in clean energy, renewable integration, and next-generation smart grid systems." />
-    <meta property="og:title" content="SESG Research - Sustainable Energy & Smart Grid Research" />
-    <meta property="og:description" content="Sustainable Energy and Smart Grid Research Group, Department of EEE, BRAC University." />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="/logo.jpg" />
+    <!-- seo -->
+    <meta name="description" content="Sustainable Energy and Smart Grid Research Group (SESG), BRAC University." />
+    <!-- /seo -->
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
     <script type="application/ld+json">
-      { "@context": "https://schema.org", "@type": "ResearchOrganization", "name": "Sustainable Energy and Smart Grid Research Group", "alternateName": "SESG", "email": "sesg.eee@bracu.ac.bd",
+      { "@context": "https://schema.org", "@type": "ResearchOrganization", "name": "Sustainable Energy and Smart Grid Research Group", "alternateName": "SESG", "email": "nazmul.huda@bracu.ac.bd",
         "parentOrganization": { "@type": "CollegeOrUniversity", "name": "BRAC University", "url": "https://www.bracu.ac.bd" },
         "address": { "@type": "PostalAddress", "streetAddress": "Kha 224 Bir Uttam Rafiqul Islam Ave, Merul Badda", "addressLocality": "Dhaka", "postalCode": "1212", "addressCountry": "BD" } }
     </script>
+    <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      /* First view: shown with the HTML itself, before any script. React replaces it with the same layout. */
+      @font-face { font-family: 'Archivo Variable'; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url(/fonts/archivo.woff2) format('woff2'); }
+      body { margin: 0; }
+      .shell-bar { height: 80px; border-bottom: 1px solid #e5e7eb; box-sizing: border-box; background: #fff; }
+      .shell-band { position: relative; height: 350px; background: #0b1233; }
+      #first-poster { position: absolute; top: 80px; left: 0; width: 100%; height: 740px; object-fit: cover; background: #0b1233; }
+      #root { position: relative; }
+      .home .shell-band { height: 740px; box-sizing: border-box; padding: 48px 16px 0; }
+      .shell-band p { position: relative; display: none; margin: 0; max-width: 34rem; color: #fff; font: 800 2.5rem/1.03 'Archivo Variable', system-ui, sans-serif; font-stretch: 112%; letter-spacing: -0.015em; text-wrap: balance; }
+      .home .shell-band p { display: block; } .shell-band b { font-weight: 800; color: #ffcd34; }
+      @media (min-width: 640px) { .home .shell-band { padding: 48px 24px 0; } .shell-band p { font-size: 3.75rem; } }
+      @media (min-width: 1024px) { .home .shell-band { height: max(560px, calc(100svh - 80px)); display: flex; align-items: center; padding: 0 40px 72px; } .shell-band p { max-width: 42%; font-size: 3.4rem; } }
+    </style>
     <title>SESG Research - Sustainable Energy & Smart Grid Research</title>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+    <div id="root"><div id="shell"><div class="shell-bar"></div><div class="shell-band"><p>Sustainable Energy &amp; <b>Smart Grid Research</b></p></div></div></div>
+    <script>
+      (function () {
+        var shell = document.getElementById('shell'), path = location.pathname;
+        if (path.startsWith('/admin')) { shell.remove(); return; }
+        if (path !== '/') return;
+        shell.className = 'home';
+        // Phones: the picture of the 3D scene arrives together with the title.
+        if (matchMedia('(max-width: 767px), (pointer: coarse)').matches) {
+          // It stays in place behind the page until the moving scene covers it (see Backdrop.jsx).
+          var img = new Image(); img.id = 'first-poster'; img.fetchPriority = 'high'; img.alt = ''; img.src = '/posters/grid.webp';
+          document.body.prepend(img); shell.lastElementChild.style.background = 'none';
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

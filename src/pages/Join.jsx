@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom';
 import { Briefcase, CalendarClock, ExternalLink, Mail } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
 import { Empty, Loaded, PageHeader, Reveal } from '@/components/common';
-import { areaUrl, byOrder, formatDay } from '@/lib/utils';
+import { CONTACT_EMAIL, areaUrl, byOrder, formatDay } from '@/lib/utils';
 
-const EMAIL = 'sesg.eee@bracu.ac.bd';
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function Join() {
@@ -21,7 +20,7 @@ export default function Join() {
         <Loaded state={state} loadingText="Loading openings..." isEmpty={!open.length} empty={(
           <div className="rounded-2xl bg-primary-50"><Empty icon={Briefcase} title="No positions are open right now">
             <p>You can still write to us. Say which research area interests you and attach your CV.</p>
-            <a className="btn-primary" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Joining SESG')}`}><Mail className="h-4 w-4" />Email us</a>
+            <a className="btn-primary" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Joining SESG')}`}><Mail className="h-4 w-4" />Email us</a>
           </Empty></div>
         )}>
           <div className="space-y-6">{open.map((p) => (
@@ -34,7 +33,7 @@ export default function Join() {
               </div>
               <div className="self-center">{p.apply_link
                 ? <a className="btn-sun" href={p.apply_link} target="_blank" rel="noopener noreferrer">Apply<ExternalLink className="h-4 w-4" /></a>
-                : <a className="btn-sun" href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Application: ${p.title}`)}`}><Mail className="h-4 w-4" />Apply by email</a>}</div>
+                : <a className="btn-sun" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Application: ${p.title}`)}`}><Mail className="h-4 w-4" />Apply by email</a>}</div>
             </article></Reveal>))}</div>
         </Loaded>
         <h2 className="mb-5 mt-16 text-2xl font-bold">Find your research area</h2>

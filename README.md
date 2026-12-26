@@ -29,6 +29,16 @@ To add another admin, repeat steps 1 and 2.
 Import the repository. Vercel detects Vite and `vercel.json` handles page addresses. No environment variables are needed.
 In Firebase, add the site's domain under Authentication > Settings > Authorized domains.
 
+## Search engines
+
+`npm run build` also runs `scripts/seo.mjs`. It writes `sitemap.xml`, `robots.txt` and one HTML file per page with its own title,
+description and share preview, using the content that is in the database at that moment. Redeploy after publishing a news article
+if you want its Facebook or WhatsApp preview straight away. On a custom domain, set `SITE_URL` in Vercel, for example `https://sesg.example.org`.
+
+After the first deploy, add the site in [Google Search Console](https://search.google.com/search-console) and submit `/sitemap.xml`.
+
+The public contact address is `CONTACT_EMAIL` in `src/lib/utils.js`.
+
 ## Certificates
 
 Admin > Certificates adds them one by one or from a CSV file. Visitors verify at `/verify` with a BRACU ID.

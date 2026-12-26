@@ -4,7 +4,7 @@ import { motion, useScroll, useSpring } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import ArticleActions from './ArticleActions';
 import ArticleContent, { prepare } from './ArticleContent';
-import { cn } from '@/lib/utils';
+import { resized, CONTACT_EMAIL, cn } from '@/lib/utils';
 import { Img, Reveal } from './common';
 
 function Contents({ headings }) {
@@ -26,21 +26,23 @@ function Contents({ headings }) {
 
 /** 'wide' photos span the page, 'tall' ones sit beside the title. Either way the whole picture shows, edge to edge. */
 const useShape = (src) => {
-  const [shape, setShape] = useState(null);
+  const [found, setFound] = useState({}); // { shape, url }
   useEffect(() => {
-    setShape(null);
+    setFound({});
     if (!src) return undefined;
     const img = new Image();
-    img.onload = () => setShape(img.naturalWidth / img.naturalHeight >= 1.25 ? 'wide' : 'tall');
-    img.src = src;
-    return () => { img.onload = null; };
+    const small = resized(src, window.innerWidth < 640 ? 800 : 1200);
+    img.onload = () => setFound({ shape: img.naturalWidth / img.naturalHeight >= 1.25 ? 'wide' : 'tall', url: img.src });
+    img.onerror = () => { if (small !== src && !img.dataset.original) { img.dataset.original = 'yes'; img.src = src; } };
+    img.src = small;
+    return () => { img.onload = null; img.onerror = null; };
   }, [src]);
-  return shape;
+  return found;
 };
 
 /** Reading page for news and notes. */
 export default function ArticleLayout({ item, image, imageAlt, back, badges, meta, related, relatedTitle, children }) {
-  const shape = useShape(image);
+  const { shape, url } = useShape(image);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 30 });
   const { html, headings } = useMemo(() => prepare(item.content), [item.content]);
@@ -58,12 +60,12 @@ export default function ArticleLayout({ item, image, imageAlt, back, badges, met
             <h1 className="max-w-4xl text-3xl font-bold leading-[1.14] text-white sm:text-[2.7rem] print:text-black">{item.title}</h1>
             <div className="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-primary-100 print:text-black">{meta}</div>
           </motion.div>
-          {shape === 'tall' && <motion.img src={image} alt={imageAlt || ''} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }} className="article-cover-tall h-auto w-full rounded-2xl shadow-lift" />}
+          {shape === 'tall' && <motion.img src={url} alt={imageAlt || ''} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }} className="article-cover-tall h-auto w-full rounded-2xl shadow-lift" />}
         </div>
       </header>
       {shape === 'wide' && (
         <div className="article-cover mx-auto -mt-24 max-w-6xl px-4 sm:-mt-44 sm:px-6">
-          <motion.img src={image} alt={imageAlt || ''} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }} className="h-auto w-full rounded-3xl shadow-lift" />
+          <motion.img src={url} alt={imageAlt || ''} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }} className="h-auto w-full rounded-3xl shadow-lift" />
         </div>
       )}
       <div className="article-body mx-auto grid max-w-6xl gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_260px] xl:gap-16">
@@ -72,7 +74,7 @@ export default function ArticleLayout({ item, image, imageAlt, back, badges, met
           <ArticleContent html={html} />
           {item.tags?.length > 0 && <p className="mt-10 flex flex-wrap gap-2">{item.tags.map((t) => <span key={t} className="chip bg-primary-50 px-3 py-1.5 text-primary-800">{t}</span>)}</p>}
           <div className="mt-12"><ArticleActions item={item} /></div>
-          <p className="mt-8 hidden border-t border-gray-400 pt-3 text-xs print:block">{window.location.origin}{window.location.pathname}<br />Sustainable Energy and Smart Grid Research Group, Department of EEE, BRAC University. sesg.eee@bracu.ac.bd</p>
+          <p className="mt-8 hidden border-t border-gray-400 pt-3 text-xs print:block">{window.location.origin}{window.location.pathname}<br />Sustainable Energy and Smart Grid Research Group, Department of EEE, BRAC University. {CONTACT_EMAIL}</p>
           {children}
         </div>
         {headings.length > 1 && <aside className="no-print hidden lg:block"><div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto"><Contents headings={headings} /></div></aside>}
@@ -83,7 +85,7 @@ export default function ArticleLayout({ item, image, imageAlt, back, badges, met
             <h2 className="mb-8 text-2xl font-bold">{relatedTitle}</h2>
             <div className="grid gap-7 md:grid-cols-3">{related.map((r, i) => (
               <Reveal key={r.id} delay={i * 0.08}><Link to={r.to} className="group block">
-                <div className="h-52 overflow-hidden rounded-2xl bg-primary-100"><Img src={r.image} alt="" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" /></div>
+                <div className="h-52 overflow-hidden rounded-2xl bg-primary-100"><Img size={400} src={r.image} alt="" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" /></div>
                 <p className="mt-4 text-sm text-gray-600">{r.detail}</p>
                 <h3 className="mt-1 text-lg font-bold leading-snug group-hover:text-primary-600">{r.title}</h3>
                 <span className="mt-2 inline-flex items-center gap-1 font-semibold text-primary-600">Read<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>

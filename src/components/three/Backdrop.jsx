@@ -13,26 +13,39 @@ const canRender = () => typeof WebGL2RenderingContext !== 'undefined' && !naviga
 export default function Backdrop() {
   const view = useView();
   const [last, setLast] = useState(view);
-  const [mode, setMode] = useState('waiting');
+  const [mode, setMode] = useState('waiting'); // waiting, poster, live or still
+  const [instant, setInstant] = useState(false); // the poster already showed the finished scene, so skip its entrance
   const wanted = Boolean(view);
   useEffect(() => { if (view) setLast(view); }, [view]);
   useEffect(() => {
-    if (!wanted || mode !== 'waiting') return undefined;
+    if (!wanted || !['waiting', 'poster'].includes(mode)) return undefined;
     if (!canRender()) { setMode('still'); return undefined; }
-    // Let the entrance animations of the text finish first.
     let idle;
-    const timer = setTimeout(() => {
-      if (window.requestIdleCallback) idle = window.requestIdleCallback(() => setMode('live'), { timeout: 800 }); else setMode('live');
-    }, 350);
-    return () => { clearTimeout(timer); if (idle) window.cancelIdleCallback(idle); };
+    const live = () => { idle = window.requestIdleCallback ? window.requestIdleCallback(() => setMode('live'), { timeout: 500 }) : setTimeout(() => setMode('live'), 60); };
+    const cancel = () => { if (idle && window.requestIdleCallback) window.cancelIdleCallback(idle); };
+    if (window.matchMedia('(max-width: 767px), (pointer: coarse)').matches) {
+      // Phones show a picture of the scene at once. The first touch or scroll brings it to life in the same place.
+      if (mode === 'waiting') { setInstant(true); setMode('poster'); return undefined; }
+      const events = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
+      const start = () => { stop(); live(); };
+      const stop = () => events.forEach((e) => window.removeEventListener(e, start));
+      events.forEach((e) => window.addEventListener(e, start, { passive: true }));
+      return () => { stop(); cancel(); };
+    }
+    const timer = setTimeout(live, 350); // after the text has made its entrance
+    return () => { clearTimeout(timer); cancel(); };
   }, [wanted, mode]);
 
   const shown = view || last;
+  // On phones index.html already put the home picture on screen. Reuse it; other pages bring their own.
+  const [first] = useState(() => document.getElementById('first-poster'));
+  const reuse = first?.isConnected && shown?.kind === 'grid' && wanted;
+  useEffect(() => { if (first && view && view.kind !== 'grid') first.remove(); }, [first, view]);
   if (!shown) return null;
   return (
-    <div className={`absolute inset-x-0 top-0 overflow-hidden bg-primary-950 ${shown.height} ${view ? '' : 'invisible'}`} aria-hidden="true">
-      {mode === 'still' && <img src="/scene.webp" alt="" className="absolute bottom-0 right-0 w-full object-contain opacity-80 lg:w-3/5" />}
-      {mode === 'live' && <Suspense fallback={null}><World view={shown} paused={!view} onFail={() => setMode('still')} className={`absolute inset-x-0 bottom-0 ${shown.full ? 'top-0' : 'top-20'}`} /></Suspense>}
+    <div className={`absolute inset-x-0 top-0 overflow-hidden ${reuse ? '' : 'bg-primary-950'} ${shown.height} ${view ? '' : 'invisible'}`} aria-hidden="true">
+      {mode !== 'waiting' && !reuse && (instant || mode === 'still') && <img src={`/posters/${shown.kind === 'grid' ? 'grid' : shown.model}.webp`} alt="" className={`absolute inset-x-0 bottom-0 w-full object-cover ${shown.full ? 'h-full' : 'h-[calc(100%-5rem)]'} ${mode === 'still' ? 'lg:left-auto lg:w-1/2 lg:object-contain' : ''}`} />}
+      {mode === 'live' && <Suspense fallback={null}><World view={shown} instant={instant} paused={!view} onFail={() => setMode('still')} className={`absolute inset-x-0 bottom-0 ${shown.full ? 'top-0' : 'top-20'}`} /></Suspense>}
     </div>
   );
 }

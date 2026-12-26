@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, connectAuthEmulator } from 'firebase/auth';
+import { browserLocalPersistence, browserSessionPersistence, connectAuthEmulator, initializeAuth } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
 
 const env = import.meta.env;
@@ -16,7 +16,8 @@ const config = {
 };
 
 const app = initializeApp(config);
-export const auth = getAuth(app);
+// Email sign-in only. getAuth() would also download Google's pop-up sign-in code for every visitor.
+export const auth = initializeAuth(app, { persistence: [browserSessionPersistence, browserLocalPersistence] });
 export const db = getFirestore(app);
 
 if (USE_EMULATOR) {
@@ -24,9 +25,17 @@ if (USE_EMULATOR) {
   connectFirestoreEmulator(db, '127.0.0.1', 8085);
 } else {
   // Analytics throws where cookies or IndexedDB are blocked. It must never stop the site loading.
-  import('firebase/analytics')
-    .then(async ({ getAnalytics, isSupported }) => { if (await isSupported()) getAnalytics(app); })
-    .catch(() => {});
+  // It also waits for the visitor's first action (or 25 seconds), so it never competes with the page itself.
+  let begun = false;
+  const begin = () => {
+    if (begun) return;
+    begun = true;
+    import('firebase/analytics')
+      .then(async ({ getAnalytics, isSupported }) => { if (await isSupported()) getAnalytics(app); })
+      .catch(() => {});
+  };
+  ['pointerdown', 'scroll', 'keydown'].forEach((e) => window.addEventListener(e, () => setTimeout(begin, 2000), { once: true, passive: true }));
+  setTimeout(begin, 25000);
 }
 
 export const REST_BASE = `${USE_EMULATOR ? 'http://127.0.0.1:8085' : 'https://firestore.googleapis.com'}/v1/projects/${config.projectId}/databases/(default)/documents`;

@@ -1,6 +1,9 @@
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
+/** Address shown everywhere on the site and used by the contact and application buttons. */
+export const CONTACT_EMAIL = 'nazmul.huda@bracu.ac.bd';
+
 export const cn = (...inputs) => twMerge(clsx(inputs));
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -114,4 +117,13 @@ export const shrinkImage = async (file, limit = 130_000) => {
     }
   }
   throw new Error('This photo is too detailed to store. Use an image link instead.');
+};
+
+// Vercel shrinks photos from these sites on the way to the visitor. Keep the list the same as "images" in vercel.json.
+const RESIZED_HOSTS = ['images.unsplash.com', 'images.pexels.com', 'i.postimg.cc', 'i.ibb.co.com', 'i.ibb.co', 'raw.githubusercontent.com', 'ced.bracu.ac.bd'];
+const onVercel = () => import.meta.env.PROD && !['localhost', '127.0.0.1'].includes(window.location.hostname);
+/** Address of a smaller copy (400, 800 or 1200 pixels wide), or the original address where that is not available. */
+export const resized = (src, width) => {
+  if (!width || !/^https:/.test(src || '') || !onVercel()) return src;
+  try { return RESIZED_HOSTS.includes(new URL(src).hostname) ? `/_vercel/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : src; } catch { return src; }
 };

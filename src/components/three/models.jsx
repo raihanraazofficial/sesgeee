@@ -2,6 +2,7 @@ import React, { Suspense, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const COLORS = {
   night: '#0b1233', white: '#f3f5ff', shell: '#c9d1f5', grey: '#8f9ac9', ink: '#2a3a8c', steel: '#b9c4f2',
@@ -168,7 +169,13 @@ const Pylon = ({ h = 1.7, ...rest }) => {
     [0.66, 0.82, 0.96].forEach((k, i) => { const w = [0.5, 0.42, 0.3][i]; list.push([[-w, k * h, 0], [w, k * h, 0]]); });
     return list;
   }, [h]);
-  return <group {...rest}>{parts.map(([a, b], i) => <Beam key={i} from={a} to={b} r={i < 4 ? 0.022 : 0.013} color={COLORS.steel} />)}</group>;
+  const geometry = useMemo(() => mergeGeometries(parts.map(([a, b], i) => {
+    const from = new THREE.Vector3(...a), dir = new THREE.Vector3(...b).sub(from), r = i < 4 ? 0.022 : 0.013;
+    const g = new THREE.CylinderGeometry(r, r, dir.length(), 5, 1, true);
+    const middle = from.clone().addScaledVector(dir, 0.5);
+    return g.applyMatrix4(new THREE.Matrix4().compose(middle, new THREE.Quaternion().setFromUnitVectors(UP, dir.clone().normalize()), new THREE.Vector3(1, 1, 1)));
+  })), [parts]);
+  return <mesh castShadow geometry={geometry} {...rest}><Mat color={COLORS.steel} /></mesh>;
 };
 
 /** Dot of current moving along a curve. */

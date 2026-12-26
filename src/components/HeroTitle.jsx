@@ -6,14 +6,14 @@ import { cn } from '@/lib/utils';
 
 const LINE = [['Sustainable', 'Energy', '&'], ['Smart', 'Grid', 'Research']];
 
-/** Words swing up from the floor one by one, then current runs through the yellow ones. */
+/** Words roll over one by one, then current runs through the yellow ones. */
 export const HeroTitle = ({ className }) => (
   <h1 className={className} aria-label="Sustainable Energy & Smart Grid Research" style={{ perspective: 900 }}>
     {LINE.flat().map((word, i) => {
       const powered = i >= LINE[0].length;
       return (
         <React.Fragment key={word}>
-          <span aria-hidden="true" className="word" style={{ animationDelay: `${0.05 + i * 0.09}s` }}
+          <span aria-hidden="true" className="word" style={{ animationDelay: `${0.35 + i * 0.1}s` }}
           ><span className={cn('inline-block', powered && 'powered')} style={powered ? { animationDelay: `${1.5 + (i - 3) * 0.22}s` } : undefined}>{word}</span></span>{' '}
         </React.Fragment>
       );

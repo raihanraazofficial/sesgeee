@@ -26,6 +26,13 @@ function Offset({ x, y }) {
   return null;
 }
 
+/** Phones draw 30 frames a second: smooth enough, and far easier on the battery. */
+function HalfRate() {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => { const timer = setInterval(invalidate, 33); return () => clearInterval(timer); }, [invalidate]);
+  return null;
+}
+
 /** Prepares the shaders off the main thread, then lets the first frame through. */
 function Warmup({ onReady }) {
   const { gl, scene, camera } = useThree();
@@ -49,10 +56,18 @@ function Warmup({ onReady }) {
 }
 
 /** The site's one canvas, with the shared night lighting. Nothing is drawn while it is off screen. */
-export default function World({ view, paused, onFail, className }) {
+export default function World({ view, instant, paused, onFail, className }) {
   const box = useRef(null);
   const [visible, setVisible] = useState(true);
-  const [ready, setReady] = useState(false);
+  // Starting everything at once would freeze a phone for a moment, so it happens in steps with a pause between:
+  // 1 canvas and shaders, 2 the model, 3 effects, 4 visible and moving.
+  const [step, setStep] = useState(1);
+  const ready = step >= 4;
+  useEffect(() => {
+    if (step < 2 || step > 3) return undefined;
+    const timer = setTimeout(() => setStep(step + 1), 90);
+    return () => clearTimeout(timer);
+  }, [step]);
   const still = useReducedMotion();
   const [run, setRun] = useState(0); // new key = new canvas, after the graphics card drops this one
   // Phones skip shadows and smoothing. Chosen once: switching effects on and off later would make the picture blink.
@@ -77,9 +92,9 @@ export default function World({ view, paused, onFail, className }) {
       <Guard onFail={onFail}>
         <Canvas
           key={run} flat shadows={!light} dpr={slow ? 1 : [1, light ? 1.25 : 1.5]} camera={{ fov: 34, near: 2, far: 80 }}
-          frameloop={!ready || paused || !visible ? 'never' : still ? 'demand' : 'always'}
+          frameloop={!ready || paused || !visible ? 'never' : still || light ? 'demand' : 'always'}
           gl={{ antialias: false, powerPreference: 'high-performance' }}
-          onCreated={({ gl }) => { gl.debug.checkShaderErrors = import.meta.env.DEV; gl.domElement.addEventListener('webglcontextlost', () => setTimeout(() => { if (box.current) { setReady(false); setRun((n) => n + 1); } }, 400), { once: true }); }}
+          onCreated={({ gl }) => { gl.debug.checkShaderErrors = import.meta.env.DEV; gl.domElement.addEventListener('webglcontextlost', () => setTimeout(() => { if (box.current) { setStep(1); setRun((n) => n + 1); } }, 400), { once: true }); }}
           style={{ touchAction: 'pan-y' }}
         >
           <color attach="background" args={[COLORS.night]} />
@@ -94,13 +109,14 @@ export default function World({ view, paused, onFail, className }) {
             <Lightformer intensity={2.2} position={[6, 2, 4]} rotation-y={-Math.PI / 3} scale={[3, 6, 1]} />
           </Environment>
           {settled && !slow && <PerformanceMonitor bounds={() => [30, 1000]} onDecline={() => setSlow(true)} />}
+          {light && !still && ready && !paused && visible && <HalfRate />}
           <Keeper />
-          {grid ? <GridScene areas={view.areas} onOpen={view.onOpen} /> : <ModelScene model={view.model} />}
+          {step >= 2 && (grid ? <GridScene areas={view.areas} onOpen={view.onOpen} instant={instant} /> : <ModelScene model={view.model} instant={instant} />)}
           <Offset x={grid ? 0.19 : 0.24} y={0.2} />
-          <Warmup key={run} onReady={() => setReady(true)} />
-          <EffectComposer multisampling={light ? 0 : 4}>
+          <Warmup key={run} onReady={() => setStep(2)} />
+          {step >= 3 && <EffectComposer multisampling={light ? 0 : 4}>
             <Bloom mipmapBlur intensity={0.85} luminanceThreshold={0.95} luminanceSmoothing={0.15} radius={0.7} />
-          </EffectComposer>
+          </EffectComposer>}
         </Canvas>
       </Guard>
     </div>

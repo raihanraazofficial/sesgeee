@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Briefcase, ExternalLink, GraduationCap, Handshake, Mail, UserCheck, UserRound, Users } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
+import { listData, personData } from '@/data/seo';
 import { BRAND_ICONS } from '@/data/brandIcons';
 import { CardContainer, CardItem } from '@/components/ui/3d-card';
 import { Empty, Img, Loaded, PageHeader, Reveal, Tabs } from '@/components/common';
@@ -13,8 +14,8 @@ import { cn } from '@/lib/utils';
 const CATEGORIES = [
   { id: 'advisors', name: 'Advisors', icon: UserCheck },
   { id: 'team_members', name: 'Team Members', icon: Users },
-  { id: 'collaborators', name: 'Collaborators', icon: Handshake },
   { id: 'alumni', name: 'Alumni', icon: GraduationCap },
+  { id: 'collaborators', name: 'Collaborators', icon: Handshake },
 ];
 
 const LINKS = [
@@ -52,6 +53,16 @@ const Alumni = ({ person }) => person.category === 'alumni' && (person.period ||
 
 const Photo = ({ person, className, loading }) => <Img loading={loading} src={person.image} fallback={`https://ui-avatars.com/api/?name=${encodeURIComponent(person.name || '')}&size=400&background=2b3c96&color=ffffff`} alt={person.name} className={cn('h-full w-full object-cover object-top', className)} />;
 
+/** Plain text with "## heading" and "- bullet" lines. */
+const About = ({ text }) => {
+  const blocks = [];
+  text.split('\n').map((l) => l.trim()).filter(Boolean).forEach((line) => {
+    const last = blocks[blocks.length - 1];
+    if (line.startsWith('- ')) { if (last?.items) last.items.push(line.slice(2)); else blocks.push({ items: [line.slice(2)] }); } else blocks.push(line.startsWith('## ') ? { heading: line.slice(3) } : { text: line });
+  });
+  return <div className="article mt-8 !text-base">{blocks.map((b, i) => (b.heading ? <h4 key={i}>{b.heading}</h4> : b.items ? <ul key={i}>{b.items.map((t) => <li key={t}>{t}</li>)}</ul> : <p key={i}>{b.text}</p>))}</div>;
+};
+
 /** Shown for members who have no website of their own. */
 function Profile({ person, onClose }) {
   const { items } = useCollection('publications');
@@ -68,6 +79,7 @@ function Profile({ person, onClose }) {
             <Links person={person} />
           </div>
         </div>
+        {person.about && <About text={person.about} />}
         {papers.length > 0 && <div className="mt-8"><h3 className="mb-3 text-xl font-bold">Publications with SESG</h3><PublicationList items={papers} /></div>}
       </div>
     </Modal>
@@ -83,7 +95,7 @@ const Person = ({ person, onProfile, eager }) => {
         <div className="aspect-[4/4.6] overflow-hidden rounded-t-2xl bg-primary-100"><Photo person={person} loading={eager ? 'eager' : 'lazy'} className="transition-transform duration-700 group-hover:scale-[1.05]" /></div>
         <CardItem translateZ={52} className="relative -mt-16 mr-6">
           <div className="rounded-r-xl bg-primary-950 px-6 py-5 shadow-lift">
-            <h3 className="text-xl font-bold leading-snug text-white">{person.name}</h3>
+            <h2 className="text-xl font-bold leading-snug text-white">{person.name}</h2>
             <p className="mt-1 font-semibold text-sun-400">{person.title}</p>
             <p className="mt-0.5 text-sm text-primary-200">{person.department}</p>
           </div>
@@ -115,7 +127,7 @@ export default function People() {
   return (
     <>
       {profile && <Profile person={profile} onClose={() => setProfile(null)} />}
-      <PageHeader title="People" model="people" />
+      <PageHeader title="People" model="people" seo={state.items.length ? { data: listData(state.items.map((p) => personData(p, window.location.origin))) } : undefined} />
       <section className="shell py-14">
         <div className="mb-10 flex justify-center"><Tabs label="Group" items={CATEGORIES} value={tab} onChange={setTab} /></div>
         <Loaded state={state} loadingText="Loading team members..." isEmpty={!people.length} empty={tab === 'alumni' ? (

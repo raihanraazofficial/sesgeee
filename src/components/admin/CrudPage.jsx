@@ -1,12 +1,16 @@
-import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import React, { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Edit2, Plus, Search, Trash2, Upload } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useCollection, useData } from '@/contexts/DataContext';
-import { Empty, Loaded, Loading, Tabs } from '@/components/common';
+import { CardContainer } from '@/components/ui/3d-card';
+import { Empty, Img, Loaded, Loading } from '@/components/common';
 import { cn, shrinkImage, toLocalInput } from '@/lib/utils';
 import Modal from '../Modal';
+import PageBanner from './PageBanner';
 
 const RichEditor = lazy(() => import('./RichEditor'));
+const GridRow = createContext(false); // true inside the photo-card layout
 const get = (object, path) => path.split('.').reduce((o, k) => o?.[k], object);
 const listOf = (value) => (Array.isArray(value) ? value : value ? [value] : []);
 
@@ -164,13 +168,16 @@ function Editor({ type, noun, fields, item, defaults, makeItem, items, onClose, 
  * makeItem: (values, items) => ({ id, values }) for collections that choose their own document ids.
  * loadFull: the list holds partial items, so fetch the whole document before editing.
  */
-export default function CrudPage({ type, title, noun, fields, tabs, tabField = 'category', allTab = true, searchIn, sort, render, loadFull, makeItem, actions, rowActions }) {
+export default function CrudPage({ type, title, noun, fields, tabs, tabField = 'category', allTab = true, searchIn, sort, render, loadFull, makeItem, actions, rowActions, Icon, cards }) {
   const { fetchItem, deleteItem } = useData();
   const state = useCollection(type, { includeDrafts: true });
   const [tab, setTab] = useState(allTab ? 'all' : tabs[0].id);
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null); // { item } or { item: null }
   const [busy, setBusy] = useState(null);
+  // Dashboard shortcuts open the form straight away (?add=1)
+  const [params, setParams] = useSearchParams();
+  useEffect(() => { if (params.get('add') && !state.loading) { setEditing({ item: null }); setParams({}, { replace: true }); } }, [params, setParams, state.loading]);
 
   const q = search.trim().toLowerCase();
   const items = state.items
@@ -199,38 +206,64 @@ export default function CrudPage({ type, title, noun, fields, tabs, tabField = '
     } catch (error) { toast.error(error.message || 'Could not delete'); } finally { setBusy(null); }
   };
 
+  const buttons = (item) => {
+    const name = item.name || item.title || item.recipient_name;
+    return (
+      <>
+        {rowActions?.(item)}
+        <button className="icon-btn" aria-label={`Edit ${name}`} title="Edit" disabled={busy === item.id} onClick={() => edit(item)}><Edit2 className="h-[1.1rem] w-[1.1rem]" /></button>
+        <button className="icon-btn hover:!bg-red-50 hover:!text-red-700" aria-label={`Delete ${name}`} title="Delete" disabled={busy === item.id} onClick={() => remove(item)}><Trash2 className="h-[1.1rem] w-[1.1rem]" /></button>
+      </>
+    );
+  };
+
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{title}</h1>
-        <div className="flex flex-wrap gap-2">{actions?.(state)}<button className="btn-primary" onClick={() => setEditing({ item: null })}><Plus className="h-4 w-4" />Add {noun.toLowerCase()}</button></div>
+      <PageBanner Icon={Icon} title={title} detail={state.loading ? 'Loading...' : `${state.items.length} in total`}>
+        {actions?.(state)}<button className="btn-sun" onClick={() => setEditing({ item: null })}><Plus className="h-5 w-5" />Add {noun.toLowerCase()}</button>
+      </PageBanner>
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-3xl bg-white p-4 shadow-card">
+        {tabItems && <div role="group" aria-label="Filter" className="flex flex-wrap gap-2">{tabItems.map((t) => (
+          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className="group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary-50 px-4 text-sm font-semibold text-primary-800 transition-colors hover:bg-primary-100 aria-pressed:bg-primary-600 aria-pressed:text-white">
+            {t.name}<span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-primary-700 group-aria-pressed:bg-sun-400 group-aria-pressed:text-primary-950">{t.count}</span>
+          </button>))}</div>}
+        <label className="relative min-w-[220px] flex-1"><span className="sr-only">Search</span><Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-500" /><input type="search" className="h-12 w-full rounded-xl border-2 border-gray-200 pl-12 pr-4 text-gray-900 placeholder:text-gray-500 hover:border-primary-400 focus:border-primary-600 focus:outline-none" placeholder={`Search ${title.toLowerCase()}`} value={search} onChange={(e) => setSearch(e.target.value)} /></label>
       </div>
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        {tabItems && <Tabs label="Filter" items={tabItems} value={tab} onChange={setTab} />}
-        <label className="relative min-w-[220px] flex-1"><span className="sr-only">Search</span><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" /><input type="search" className="field !pl-9" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
-      </div>
-      <Loaded state={state} isEmpty={!items.length} empty={<div className="card"><Empty title={q ? 'Nothing matches your search' : `No ${title.toLowerCase()} here yet`}><p>{q ? 'Try a different word.' : `Use "Add ${noun.toLowerCase()}" to create the first one.`}</p></Empty></div>}>
-        <ul className="card divide-y divide-gray-200">
-          {items.map((item) => (
-            <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 sm:flex-nowrap">
-              <div className="flex min-w-0 flex-1 basis-full items-center gap-4 sm:basis-auto">{render(item)}</div>
-              <div className="ml-auto flex shrink-0 gap-1">
-                {rowActions?.(item)}
-                <button className="icon-btn" aria-label={`Edit ${item.name || item.title || item.recipient_name}`} disabled={busy === item.id} onClick={() => edit(item)}><Edit2 className="h-4 w-4" /></button>
-                <button className="icon-btn hover:!bg-red-50 hover:!text-red-700" aria-label={`Delete ${item.name || item.title || item.recipient_name}`} disabled={busy === item.id} onClick={() => remove(item)}><Trash2 className="h-4 w-4" /></button>
-              </div>
+      <Loaded state={state} isEmpty={!items.length} empty={<div className="rounded-3xl bg-white shadow-card"><Empty icon={Icon} title={q ? 'Nothing matches your search' : `No ${title.toLowerCase()} here yet`}><p>{q ? 'Try a different word.' : `Use "Add ${noun.toLowerCase()}" to create the first one.`}</p></Empty></div>}>
+        {cards ? (
+          <GridRow.Provider value={true}>
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{items.map((item) => (
+              <li key={item.id}><CardContainer containerClassName="h-full" strength={6}><div className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-card transition-shadow hover:shadow-lift">{render(item)}<div className="mt-auto flex justify-end gap-1 px-4 pb-4">{buttons(item)}</div></div></CardContainer></li>
+            ))}</ul>
+          </GridRow.Provider>
+        ) : (
+          <ul className="space-y-3">{items.map((item) => (
+            <li key={item.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-white p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:flex-nowrap sm:p-5">
+              <div className="flex min-w-0 flex-1 basis-full items-center gap-5 sm:basis-auto">{render(item)}</div>
+              <div className="ml-auto flex shrink-0 gap-1">{buttons(item)}</div>
             </li>
-          ))}
-        </ul>
+          ))}</ul>
+        )}
       </Loaded>
       {editing && <Editor {...{ type, noun, fields, makeItem }} items={state.items} item={editing.item} defaults={tabs && tab !== 'all' ? { [tabField]: tab } : undefined} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); state.reload(); }} />}
     </>
   );
 }
 
-export const Row = ({ image, title, children, badges }) => (
-  <>
-    {image !== undefined && (image ? <img src={image} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg bg-primary-50 object-cover" /> : <span className="h-14 w-14 shrink-0 rounded-lg bg-primary-50" />)}
-    <div className="min-w-0"><p className="font-semibold leading-snug text-primary-950">{title}</p><p className="mt-0.5 line-clamp-2 text-sm text-gray-600">{children}</p>{badges && <p className="mt-1.5 flex flex-wrap gap-1.5">{badges}</p>}</div>
-  </>
-);
+export const Row = ({ image, title, children, badges }) => {
+  const card = useContext(GridRow);
+  if (card) {
+    return (
+      <>
+        <div className="aspect-[4/3] overflow-hidden bg-primary-50"><Img size={400} src={image} alt="" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" /></div>
+        <div className="p-5 pb-3"><p className="line-clamp-2 font-heading text-lg font-bold leading-snug text-primary-950">{title}</p><p className="mt-1 line-clamp-2 text-sm text-gray-600">{children}</p>{badges && <p className="mt-2.5 flex flex-wrap gap-1.5">{badges}</p>}</div>
+      </>
+    );
+  }
+  return (
+    <>
+      {image !== undefined && <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-primary-50"><Img size={400} src={image} alt="" className="h-full w-full object-cover object-top" /></div>}
+      <div className="min-w-0"><p className="text-[1.0625rem] font-semibold leading-snug text-primary-950">{title}</p><p className="mt-1 line-clamp-2 text-sm text-gray-600">{children}</p>{badges && <p className="mt-2 flex flex-wrap gap-1.5">{badges}</p>}</div>
+    </>
+  );
+};

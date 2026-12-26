@@ -2,9 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Award, BadgeCheck, BookOpen, Briefcase, Calendar, ExternalLink, FileText, FolderOpen, GalleryHorizontal, Images, LayoutDashboard, LogOut, Menu, Microscope, Settings, Users, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useCollection } from '@/contexts/DataContext';
 import usePageTitle from '@/lib/usePageTitle';
-import { formatDate } from '@/lib/utils';
+import Dashboard from './Dashboard';
 import AdminSettings from './AdminSettings';
 import AdminCertificates from './AdminCertificates';
 import { AdminAchievements, AdminGallery, AdminNews, AdminNotes, AdminPeople, AdminPositions, AdminProjects, AdminPublications, AdminResearchAreas, AdminSlides } from './collections';
@@ -16,38 +15,8 @@ const SECTIONS = [
   ['positions', 'Open Positions', Briefcase, 'positions'], ['slides', 'Home Slides', GalleryHorizontal, 'homeSlides'], ['gallery', 'Photo Gallery', Images, 'photoGallery'],
 ];
 
-const Stat = ({ path, name, Icon, type }) => {
-  const { items, loading, failed } = useCollection(type, { includeDrafts: true });
-  return (
-    <Link to={`/admin/${path}`} className="card flex items-center gap-4 p-5 transition-shadow hover:shadow-lift">
-      <span className="grid h-12 w-12 place-items-center rounded-xl bg-primary-600 text-sun-400"><Icon className="h-6 w-6" /></span>
-      <span><span className="block font-heading text-2xl font-bold tabular-nums text-primary-950">{loading ? '...' : failed ? 'Unavailable' : items.length}</span>{name}</span>
-    </Link>
-  );
-};
-
-function Recent() {
-  const lists = SECTIONS.map(([path, name, , type]) => ({ path, name, items: useCollection(type, { includeDrafts: true }).items })); // fixed order, so hooks stay stable
-  const recent = lists.flatMap(({ path, name, items }) => items.filter((i) => i.updated_at).map((i) => ({ path, name, id: i.id, title: i.name || i.title || i.recipient_name, at: i.updated_at })))
-    .sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 6);
-  if (!recent.length) return null;
-  return (
-    <section className="card mt-8 p-5"><h2 className="mb-2 text-xl font-bold">Recently changed</h2>
-      <ul className="divide-y divide-gray-200">{recent.map((r) => <li key={r.path + r.id}><Link to={`/admin/${r.path}`} className="flex flex-wrap justify-between gap-x-4 py-3 hover:text-primary-600"><span className="min-w-0 flex-1 truncate font-medium text-gray-900">{r.title}</span><span className="text-sm text-gray-600">{r.name}, {formatDate(r.at)}</span></Link></li>)}</ul>
-    </section>
-  );
-}
-
-const Dashboard = () => (
-  <>
-    <h1 className="mb-6 text-3xl font-bold">Admin Dashboard</h1>
-    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{SECTIONS.map(([path, name, Icon, type]) => <Stat key={path} {...{ path, name, Icon, type }} />)}</div>
-    <Recent />
-  </>
-);
-
 export default function AdminApp() {
-  usePageTitle('Admin');
+  usePageTitle('Admin', { hidden: true });
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -72,9 +41,9 @@ export default function AdminApp() {
           <button className={`${link} w-full`} onClick={logout}><LogOut className="h-5 w-5" />Logout</button>
         </div>
       </aside>
-      <main className="mx-auto max-w-6xl p-4 sm:p-8">
+      <main className="mx-auto max-w-[88rem] p-4 sm:p-8">
         <Routes>
-          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="dashboard" element={<Dashboard sections={SECTIONS} />} />
           <Route path="people" element={<AdminPeople />} />
           <Route path="publications" element={<AdminPublications />} />
           <Route path="projects" element={<AdminProjects />} />

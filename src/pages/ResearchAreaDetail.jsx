@@ -24,7 +24,7 @@ export default function ResearchAreaDetail() {
   const others = areas.filter((a) => a.id !== area.id).sort(byOrder);
   return (
     <>
-      <PageHeader title={area.title} model={MODELS[area.id] || 'hub'}><p>{area.description}</p></PageHeader>
+      <PageHeader title={area.title} seo={{ description: `${area.description || ''} Research by SESG, BRAC University.`, image: area.image }} model={MODELS[area.id] || 'hub'}><p>{area.description}</p></PageHeader>
       <div className="shell py-10">
         <Link to="/research" className="text-link py-2"><ArrowLeft className="h-4 w-4" />Back to Research Areas</Link>
         <Reveal className="mt-8 grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, ChevronDown, RotateCw, Search, X } from 'lucide-react';
 import { useScene } from './three/view';
 import { CardContainer, CardItem } from './ui/3d-card';
-import { cn, formatDate, NEWS_CATEGORIES, newsUrl } from '@/lib/utils';
+import { cn, formatDate, NEWS_CATEGORIES, newsUrl, resized } from '@/lib/utils';
 import usePageTitle from '@/lib/usePageTitle';
 
 
@@ -35,10 +35,12 @@ export const Loaded = ({ state, loadingText, empty, isEmpty, children }) => {
   return isEmpty ? empty : children;
 };
 
-export const Img = ({ src, alt, fallback = '/logo.jpg', className, ...rest }) => {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
-  return <img src={failed || !src ? fallback : src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} className={className} {...rest} />;
+/** Photo that loads a smaller copy when it can, then the original, then a stand-in. */
+export const Img = ({ src, alt, fallback = '/logo.jpg', size = 800, className, ...rest }) => {
+  const choices = [...new Set([resized(src, size), src, fallback])].filter(Boolean);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => setAttempt(0), [src]);
+  return <img src={choices[Math.min(attempt, choices.length - 1)]} alt={alt} loading="lazy" decoding="async" onError={() => setAttempt((n) => (n < choices.length - 1 ? n + 1 : n))} className={className} {...rest} />;
 };
 
 /** Rises into place the first time it is seen. Plain CSS transitions, so it stays smooth while the page is busy. */
@@ -53,8 +55,8 @@ export const Reveal = ({ children, className, delay = 0 }) => {
   return <div ref={ref} className={cn('reveal', className)} style={{ transitionDelay: `${delay}s` }}>{children}</div>;
 };
 
-export const PageHeader = ({ title, model = 'hub', children }) => {
-  usePageTitle(title);
+export const PageHeader = ({ title, model = 'hub', seo, children }) => {
+  usePageTitle(title, seo);
   useScene({ kind: 'model', model, height: 'h-[480px] lg:h-[430px]' }, [model]);
   return (
     <header className="pointer-events-none relative h-[480px] lg:h-[430px]">
@@ -149,6 +151,18 @@ export const LeadStory = ({ item, flip }) => (
     </Link>
   </CardContainer>
 );
+
+/** Google maps and calendars are heavy, so they load only when the visitor is about to reach them. */
+export const LazyFrame = ({ className, title, ...rest }) => {
+  const ref = useRef(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setNear(true); observer.disconnect(); } }, { rootMargin: '250px' });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={ref} className={cn('overflow-hidden bg-primary-50', className)}>{near && <iframe title={title} className="h-full w-full border-0" {...rest} />}</div>;
+};
 
 export const Pagination = ({ page, pages, onChange }) => {
   if (pages < 2) return null;

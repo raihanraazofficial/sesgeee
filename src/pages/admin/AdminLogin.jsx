@@ -9,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import usePageTitle from '@/lib/usePageTitle';
 
 export default function AdminLogin() {
-  usePageTitle('Admin sign in');
+  usePageTitle('Admin sign in', { hidden: true });
   const { isAuthenticated, login, resetPassword } = useAuth();
   const from = useLocation().state?.from || '/admin/dashboard';
   const [email, setEmail] = useState('');

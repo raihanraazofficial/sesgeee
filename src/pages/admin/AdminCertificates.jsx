@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, QrCode, Upload } from 'lucide-react';
+import { BadgeCheck, Download, QrCode, Upload } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useData } from '@/contexts/DataContext';
 import CrudPage, { Row } from '@/components/admin/CrudPage';
@@ -111,7 +111,7 @@ export default function AdminCertificates() {
   const [importing, setImporting] = useState(null);
   return (
     <>
-      <CrudPage type="certificates" title="Certificates" noun="Certificate" fields={FIELDS} makeItem={makeItem}
+      <CrudPage type="certificates" Icon={BadgeCheck} title="Certificates" noun="Certificate" fields={FIELDS} makeItem={makeItem}
         tabField="status" tabs={[{ id: 'valid', name: 'Valid' }, { id: 'revoked', name: 'Revoked' }]} searchIn={['student_id', 'recipient_name', 'certificate_no', 'course_title']}
         sort={(a, b) => new Date(b.issue_date || 0) - new Date(a.issue_date || 0) || (a.recipient_name || '').localeCompare(b.recipient_name || '')}
         actions={(state) => (<>

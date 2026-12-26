@@ -5,7 +5,7 @@ import { BadgeCheck, Check, IdCard, Link2, SearchX, X } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useData } from '@/contexts/DataContext';
 import { LoadFailed, Loading, PageHeader } from '@/components/common';
-import { certificateSlots, cn, formatDay, studentId } from '@/lib/utils';
+import { CONTACT_EMAIL, certificateSlots, cn, formatDay, studentId } from '@/lib/utils';
 
 const HEX = { clipPath: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)' };
 
@@ -41,7 +41,7 @@ function Certificate({ certificate: c, index }) {
         <dl className="grid gap-x-8 border-t border-gray-200 pt-3 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map(([k, v]) => <div key={k} className="py-3"><dt className="text-sm text-gray-600">{k}</dt><dd className="break-words text-lg font-semibold text-primary-950">{v}</dd></div>)}
         </dl>
-        {revoked && <p className="mt-4 rounded-xl bg-red-50 p-4 text-red-900">It should no longer be accepted. Contact nazmul.huda@bracu.ac.bd with any questions.</p>}
+        {revoked && <p className="mt-4 rounded-xl bg-red-50 p-4 text-red-900">It should no longer be accepted. Contact {CONTACT_EMAIL} with any questions.</p>}
       </div>
     </motion.article>
   );
@@ -77,7 +77,7 @@ export default function Verify() {
 
   return (
     <div className="bg-gray-50">
-      <PageHeader title="Verify a Certificate" model="verify"><p>Enter a BRACU ID to see the course certificates SESG has issued to that person.</p></PageHeader>
+      <PageHeader title="Verify a Certificate" model="verify" seo={{ hidden: Boolean(id) }}><p>Enter a BRACU ID to see the course certificates SESG has issued to that person.</p></PageHeader>
       <section className="relative z-10 mx-auto min-h-[420px] max-w-4xl px-4 pb-20 sm:px-6">
         <form onSubmit={submit} className="enter -mt-14 rounded-3xl bg-white p-5 shadow-lift sm:p-8">
           <label className="mb-3 block font-heading text-xl font-bold text-primary-950" htmlFor="certificate">BRACU ID</label>
@@ -86,7 +86,7 @@ export default function Verify() {
               <input id="certificate" className="field !rounded-xl !py-4 !pl-14 font-heading !text-xl font-semibold uppercase tracking-wide placeholder:font-sans placeholder:!text-lg placeholder:font-normal placeholder:normal-case placeholder:tracking-normal" autoComplete="off" autoCapitalize="characters" spellCheck="false" placeholder="For example 20301001" value={input} onChange={(e) => setInput(e.target.value)} /></div>
             <button className="btn-sun !rounded-xl px-9 !text-lg" disabled={!studentId(input) || state === 'loading'}><BadgeCheck className="h-6 w-6" />Verify</button>
           </div>
-          {state === 'idle' && <p className="mt-4 text-gray-600">The result comes straight from the SESG register. If something looks wrong, email <a className="text-link" href="mailto:nazmul.huda@bracu.ac.bd">nazmul.huda@bracu.ac.bd</a>.</p>}
+          {state === 'idle' && <p className="mt-4 text-gray-600">The result comes straight from the SESG register. If something looks wrong, email <a className="text-link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>}
         </form>
         <div className="mt-10" role="status">
           {state === 'loading' && <Loading text="Checking the register..." />}
@@ -99,7 +99,7 @@ export default function Verify() {
           {state === 'missing' && (
             <div className="enter flex flex-col gap-6 rounded-3xl bg-white p-7 shadow-card sm:flex-row sm:p-9">
               <span className="grid h-20 w-[5.6rem] shrink-0 place-items-center bg-sun-400 text-primary-950" style={HEX}><SearchX className="h-9 w-9" /></span>
-              <div><h2 className="text-2xl font-bold">No certificate found for this ID</h2><p className="mt-2 leading-relaxed">We have no record of <strong className="break-all">{id}</strong>. Check the ID for typing mistakes. If it is correct and you completed a course with us, email nazmul.huda@bracu.ac.bd so we can look into it.</p></div>
+              <div><h2 className="text-2xl font-bold">No certificate found for this ID</h2><p className="mt-2 leading-relaxed">We have no record of <strong className="break-all">{id}</strong>. Check the ID for typing mistakes. If it is correct and you completed a course with us, email {CONTACT_EMAIL} so we can look into it.</p></div>
             </div>
           )}
         </div>

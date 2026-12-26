@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Calendar, ExternalLink } from 'lucide-react';
 import { useCollection, useData } from '@/contexts/DataContext';
-import { Empty, FilterPanel, LeadStory, Loaded, NewsCard, PageHeader, Pagination, Reveal, Select } from '@/components/common';
+import { Empty, FilterPanel, LazyFrame, LeadStory, Loaded, NewsCard, PageHeader, Pagination, Reveal, Select } from '@/components/common';
 
 const TABS = [{ id: 'all', name: 'All Categories' }, { id: 'news', name: 'News' }, { id: 'events', name: 'Events' }, { id: 'upcoming_events', name: 'Upcoming Events' }];
 const HEADINGS = { all: 'News & Events', news: 'News', events: 'Events', upcoming_events: 'Upcoming Events' };
@@ -68,7 +68,7 @@ export default function News() {
               <h2 className="text-2xl font-bold">Upcoming Events Calendar</h2>
               <a href={calendar} target="_blank" rel="noopener noreferrer" className="text-link">View in Google Calendar<ExternalLink className="h-4 w-4" /></a>
             </div>
-            <iframe src={calendar} title="Upcoming Events Calendar" loading="lazy" className="h-[440px] w-full rounded-2xl border border-gray-200" />
+            <LazyFrame src={calendar} title="Upcoming Events Calendar" className="h-[440px] w-full rounded-2xl border border-gray-200" />
           </section>
         )}
       </section>

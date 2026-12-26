@@ -6,6 +6,7 @@ import { useCollection, useData } from '@/contexts/DataContext';
 import ArticleLayout from '@/components/ArticleLayout';
 import { Empty, LoadFailed, Loading } from '@/components/common';
 import { findByLink, formatDate, noteUrl } from '@/lib/utils';
+import { articleData } from '@/data/seo';
 import usePageTitle from '@/lib/usePageTitle';
 import { sortNotes } from './Notes';
 
@@ -48,7 +49,7 @@ export default function NoteDetail() {
   const { items, loading, failed, reload } = useCollection('notes');
   const published = items.filter((n) => n.status === 'published');
   const note = findByLink(published, noteId);
-  usePageTitle(note?.title);
+  usePageTitle(note?.title || 'Student Notes', note ? { description: note.excerpt, image: note.featured_image, type: 'article', data: articleData(note, window.location.origin + noteUrl(note), window.location.origin) } : { hidden: !loading });
 
   if (loading) return <div className="min-h-screen pt-28"><Loading text="Loading note..." /></div>;
   if (failed) return <div className="pt-28"><LoadFailed onRetry={reload} /></div>;

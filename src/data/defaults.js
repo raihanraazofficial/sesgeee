@@ -269,10 +269,17 @@ const PHOTOS = [
 // Fixed ids keep the photos in this order.
 export const GALLERY = PHOTOS.map((photo, i) => ({ ...photo, id: `photo-${String(i + 1).padStart(2, '0')}` }));
 
-const unsplash = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1000&q=80`;
+const unsplash = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=720&q=75`;
 export const HOME_SLIDES = [
   { id: 'slide-1', image: unsplash('photo-1497435334941-8c899ee9e8e9'), title: 'Solar Energy Infrastructure', description: 'Advanced photovoltaic systems' },
   { id: 'slide-2', image: unsplash('photo-1467533003447-e295ff1b0435'), title: 'Modern Wind Technology', description: 'Efficient wind energy generation' },
   { id: 'slide-3', image: unsplash('photo-1473341304170-971dccb5ac1e'), title: 'Smart Grid Infrastructure', description: 'Next-generation power systems' },
   { id: 'slide-4', image: unsplash('photo-1466611653911-95081537e5b7'), title: 'Sustainable Energy Systems', description: 'Clean energy solutions' },
 ];
+
+export const DEFAULT_SETTINGS = {
+  logo: '/logo.jpg',
+  google_calendar_url: 'https://calendar.google.com/calendar/embed?src=en.bd%23holiday%40group.v.calendar.google.com&ctz=Asia%2FDhaka',
+  project_date_display: 'dateRange',
+  project_date_format: 'monthYear',
+};

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { createContext, useContext, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useCursor } from '@react-three/drei';
 import { useReducedMotion } from 'motion/react';
@@ -25,10 +25,21 @@ const MAST = [NODES[0].position[0] - 0.28, 2.05, NODES[0].position[2] - 0.36];
 const RECEIVERS = NODES.slice(1).map(({ position: [x, , z] }) => [x, 0.75, z]);
 
 const easeOut = (t) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; // slight overshoot
-/** Seconds since the scene first drew, so the entrance never skips ahead. */
+const Instant = createContext(false);
+/**
+ * Seconds this scene has been moving. Counted frame by frame, because the shared clock
+ * restarts from zero whenever drawing pauses (scrolled away) and resumes.
+ */
 const useAge = () => {
-  const start = useRef(null);
-  return (clock) => { if (start.current === null) start.current = clock.elapsedTime; return clock.elapsedTime - start.current; };
+  const instant = useContext(Instant);
+  const age = useRef(instant ? 30 : 0);
+  const last = useRef(null);
+  return (clock) => {
+    const now = clock.elapsedTime;
+    if (last.current !== null && now > last.current) age.current += Math.min(now - last.current, 0.1);
+    last.current = now;
+    return age.current;
+  };
 };
 
 function Piece({ position, delay, onOpen, children }) {
@@ -98,10 +109,10 @@ function Rig({ children }) {
   return <group ref={group}>{children}</group>;
 }
 
-export default function GridScene({ areas, onOpen }) {
+export default function GridScene({ areas, onOpen, instant }) {
   const known = new Set(areas.map((a) => a.id));
   return (
-      <Rig>
+      <Instant.Provider value={Boolean(instant)}><Rig>
         <Piece position={[0, 0, 0]} delay={0.1} onOpen={() => onOpen('1')}>{(hover) => <Hub active={hover} label="Smart Grid" />}</Piece>
         {NODES.filter((n) => known.has(n.area)).map((node) => {
           const Model = MODELS[node.model];
@@ -113,6 +124,6 @@ export default function GridScene({ areas, onOpen }) {
         })}
         <Cables />
         <Floor />
-      </Rig>
+      </Rig></Instant.Provider>
   );
 }

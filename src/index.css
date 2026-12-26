@@ -34,8 +34,9 @@
 @media (hover: hover) { .spin-hover { transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.4, 1), background-color 0.2s, color 0.2s; } .spin-hover:hover { transform: translateY(-5px) rotateY(360deg); } }
 .enter { animation: enter 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes enter { from { opacity: 0; transform: translate3d(0, 24px, 0); } }
-.word { display: inline-block; transform-origin: bottom; animation: word 0.75s cubic-bezier(0.2, 1.25, 0.4, 1) both; }
-@keyframes word { from { opacity: 0; transform: rotateX(-90deg) translate3d(0, 40px, -100px); } }
+.word { display: inline-block; transform-style: preserve-3d; animation: word 0.9s cubic-bezier(0.35, 0, 0.2, 1) both; }
+/* The title is on screen from the first moment, so the words roll over in place instead of vanishing and coming back. */
+@keyframes word { 0% { transform: rotateX(0); } 45% { transform: rotateX(180deg) translate3d(0, 0, 40px) scale(1.06); } 100% { transform: rotateX(360deg); } }
 
 /* A bright pulse crosses the yellow words, like current through a line. */
 .powered {

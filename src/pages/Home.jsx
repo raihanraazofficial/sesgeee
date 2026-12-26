@@ -51,7 +51,7 @@ function Carousel() {
         <motion.div className="absolute inset-0" style={{ transformStyle: 'preserve-3d', z: `${-depth}cqw` }} animate={{ rotateY: angle }} transition={{ type: 'spring', stiffness: 55, damping: 15 }}>
           {slides.map((slide, i) => (
             <figure key={slide.id} aria-hidden={i !== current} className="absolute inset-0 overflow-hidden rounded-2xl bg-primary-900 [backface-visibility:hidden]" style={{ transform: `rotateY(${i * step}deg) translateZ(${depth}cqw)` }}>
-              <img src={slide.image} alt={slide.title} className="h-full w-full object-cover" />
+              <img src={slide.image} alt={slide.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
               <figcaption className="absolute inset-x-0 bottom-0 bg-primary-950/80 px-5 py-3 text-primary-100">
                 <strong className="block font-heading text-lg text-white">{slide.title}</strong>{slide.description}
               </figcaption>

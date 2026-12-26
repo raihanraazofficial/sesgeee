@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUp, BadgeCheck, Clock, Mail, MapPin, Menu, X } from 'lucide-react';
+import { LazyFrame } from './common';
 import Backdrop from './three/Backdrop';
 import SiteSearch from './SiteSearch';
 import { useData } from '@/contexts/DataContext';
+import { CONTACT_EMAIL } from '@/lib/utils';
 
 const NAV = [
   ['Home', '/'], ['People', '/people'], ['Research', '/research'], ['Publications', '/publications'],
@@ -61,7 +63,7 @@ function Navbar() {
 
 const MAP = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3650.347755080296!2d90.42482!3d23.773206!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c7715a40c603%3A0xec01cd75f33139f5!2sBRAC%20University!5e0!3m2!1sen!2sbd!4v1704089000000!5m2!1sen!2sbd';
 export const CampusMap = ({ className }) => (
-  <iframe src={MAP} title="BRAC University location" loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade" className={className} />
+  <LazyFrame src={MAP} title="BRAC University location" allowFullScreen referrerPolicy="no-referrer-when-downgrade" className={className} />
 );
 
 function Footer() {
@@ -87,7 +89,7 @@ function Footer() {
         <div>
           <h2 className="mb-3 text-base font-semibold text-white">Find Us</h2>
           <ul className="space-y-3 text-sm">
-            <li className="flex gap-3"><Mail className="h-5 w-5 shrink-0 text-sun-400" /><a className="hover:text-sun-400" href="mailto:sesg.eee@bracu.ac.bd">sesg.eee@bracu.ac.bd</a></li>
+            <li className="flex gap-3"><Mail className="h-5 w-5 shrink-0 text-sun-400" /><a className="hover:text-sun-400" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
             <li className="flex gap-3"><Clock className="h-5 w-5 shrink-0 text-sun-400" />Sunday - Thursday: 9:00 AM - 5:00 PM</li>
             <li className="flex gap-3"><MapPin className="h-5 w-5 shrink-0 text-sun-400" /><span>BRAC University<br />Kha 224 Bir Uttam Rafiqul Islam Ave,<br />Merul Badda, Dhaka-1212, Bangladesh</span></li>
           </ul>

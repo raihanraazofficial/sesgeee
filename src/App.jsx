@@ -1,10 +1,10 @@
 import React, { Component, lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { DataProvider } from './contexts/DataContext';
+import usePageTitle from './lib/usePageTitle';
 import Layout from './components/Layout';
 import { Loading } from './components/common';
 import Home from './pages/Home';
@@ -27,8 +27,7 @@ const Join = page(() => import('./pages/Join'));
 const Verify = page(() => import('./pages/Verify'));
 const Notes = page(() => import('./pages/Notes'));
 const NoteDetail = lazy(() => import('./pages/NoteDetail'));
-const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
-const AdminApp = lazy(() => import('./pages/admin/AdminApp'));
+const Admin = lazy(() => import('./pages/admin/Admin'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -62,14 +61,9 @@ class ErrorBoundary extends Component {
   }
 }
 
-function Protected({ children }) {
-  const { isAuthenticated, loading } = useAuth();
-  const location = useLocation();
-  if (loading) return <Loading text="Checking your sign-in..." />;
-  return isAuthenticated ? children : <Navigate to="/admin/login" state={{ from: location.pathname }} replace />;
-}
-
-const NotFound = () => (
+function NotFound() {
+  usePageTitle('Page not found', { hidden: true });
+  return (
   <div className="grid min-h-screen place-items-center px-4 pt-20 text-center">
     <div>
       <h1 className="text-3xl font-bold">Page not found</h1>
@@ -78,20 +72,19 @@ const NotFound = () => (
     </div>
   </div>
 );
+}
 
 export default function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
-        <AuthProvider>
           <DataProvider>
             <BrowserRouter>
               <ScrollToTop />
               <ToastContainer position="top-center" autoClose={3500} />
               <Suspense fallback={<div className="min-h-screen pt-24"><Loading /></div>}>
                 <Routes>
-                  <Route path="/admin/login" element={<AdminLogin />} />
-                  <Route path="/admin/*" element={<Protected><AdminApp /></Protected>} />
+                  <Route path="/admin/*" element={<Admin />} />
                   <Route element={<Layout />}>
                     <Route index element={<Home />} />
                     <Route path="people" element={<People />} />
@@ -117,7 +110,6 @@ export default function App() {
               </Suspense>
             </BrowserRouter>
           </DataProvider>
-        </AuthProvider>
       </MotionConfig>
     </ErrorBoundary>
   );

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Download, Search } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
 import { Empty, FilterPanel, Loaded, PageHeader, Pagination, Select } from '@/components/common';
+import { listData, publicationData } from '@/data/seo';
 import PublicationList from '@/components/PublicationList';
 import { toBibtex } from '@/lib/bibtex';
 import { download } from '@/lib/utils';
@@ -50,7 +51,7 @@ export default function Publications() {
 
   return (
     <>
-      <PageHeader title="Publications" model="publications" />
+      <PageHeader title="Publications" model="publications" seo={state.items.length ? { data: listData(state.items.map(publicationData)) } : undefined} />
       <FilterPanel tabs={TABS.map((t) => ({ ...t, count: t.id === 'all' ? state.items.length : state.items.filter((i) => i.publication_type === t.id).length }))} tab={filters.type} onTab={(v) => set('type', v)}
         search={filters.search} onSearch={(v) => set('search', v)} placeholder="Author, title, journal or keyword" onClear={filtering ? () => { setFilters(initial); setPage(1); } : null}>
         <Select label="Year" value={filters.year} onChange={(v) => set('year', v)} active={filters.year !== 'all'}><option value="all">All years</option>{years.map((y) => <option key={y}>{y}</option>)}</Select>
