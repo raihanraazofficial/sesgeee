@@ -13,7 +13,6 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload();
 });
 
-// One frame's pause lets the browser paint the first view in index.html before React takes over.
 // As a transition React draws in short steps, so a tap or scroll never has to wait for the whole page.
 const start = () => { const root = ReactDOM.createRoot(document.getElementById('root')); startTransition(() => root.render(<React.StrictMode><App /></React.StrictMode>)); };
 const styles = document.getElementById('styles'); // only in the built site, see vite.config.js
@@ -22,4 +21,16 @@ const whenStyled = () => new Promise((resolve) => {
   styles.addEventListener('load', resolve);
   styles.addEventListener('error', resolve);
 });
-whenStyled().then(() => { if (document.hidden) start(); else requestAnimationFrame(() => setTimeout(start, 0)); });
+/** Resolves when the first view of index.html has really reached the screen. On a busy phone that takes longer than one frame. */
+const whenShown = () => new Promise((resolve) => {
+  if (document.hidden) { resolve(); return; }
+  setTimeout(resolve, 700); // never longer than this
+  try {
+    new PerformanceObserver((list, observer) => {
+      if (!list.getEntriesByName('first-contentful-paint').length) return;
+      observer.disconnect();
+      requestAnimationFrame(() => setTimeout(resolve, 0));
+    }).observe({ type: 'paint', buffered: true });
+  } catch { requestAnimationFrame(() => setTimeout(resolve, 0)); }
+});
+Promise.all([whenStyled(), whenShown()]).then(start);
