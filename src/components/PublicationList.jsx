@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ExternalLink, Quote } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useCollection, useData } from '@/contexts/DataContext';
@@ -16,10 +16,14 @@ const TYPES = {
   book_chapter: { name: 'Book Chapter', prefix: 'B', style: 'bg-sun-400 text-primary-950' },
 };
 
+// The names to pick out are worked out once per list of people, not again for every paper.
+const keysFor = new WeakMap();
+const membersOf = (people) => { if (!keysFor.has(people)) keysFor.set(people, memberKeys(people)); return keysFor.get(people); };
+
 /** Author list with SESG members picked out automatically from the People page. */
 function Authors({ value }) {
   const { people } = useData();
-  const keys = useMemo(() => memberKeys(people), [people]);
+  const keys = membersOf(people);
   return <span className="font-semibold text-gray-900">{markAuthors(value, keys).map(({ piece, member }, i) => (member
     ? <span key={i} title="SESG member" className="font-bold text-[#2f55e8]">{piece}</span>
     : <React.Fragment key={i}>{piece}</React.Fragment>))}</span>;

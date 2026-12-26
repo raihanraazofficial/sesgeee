@@ -65,6 +65,7 @@ export default function Projects() {
             {search || tab !== 'all' ? <button className="btn-primary" onClick={() => { setSearch(''); setTab('all'); }}>View All Projects</button> : <Link to="/research" className="btn-primary">Explore Research Areas</Link>}
           </Empty>
         )}>
+          <h2 className="sr-only">List of projects</h2>
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((p, i) => {
               const done = p.status === 'completed';

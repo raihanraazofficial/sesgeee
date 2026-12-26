@@ -30,6 +30,7 @@ export default function Achievements() {
             {tab === 'all' ? <Link to="/publications" className="btn-primary">See our publications</Link> : <button className="btn-primary" onClick={() => setTab('all')}>View All Achievements</button>}
           </Empty>
         )}>
+          <h2 className="sr-only">List of achievements</h2>
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {items.map((a) => {
               const Icon = ICONS[a.category] || Award;

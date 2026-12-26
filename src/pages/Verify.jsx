@@ -46,7 +46,7 @@ function Certificate({ certificate: c, issuers, index }) {
     ['BRACU ID', c.student_id], ['Issued on', formatDay(c.issue_date)], ['Cohort', c.cohort],
   ].filter(([, v]) => v);
   return (
-    <motion.article initial={{ opacity: 0, rotateX: -30, y: 50 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ type: 'spring', stiffness: 90, damping: 15, delay: index * 0.12 }} style={{ transformPerspective: 1100 }} className="relative overflow-hidden rounded-3xl bg-white p-3 shadow-lift">
+    <div className="-mx-4 overflow-x-clip px-4"><motion.article initial={{ opacity: 0, rotateX: -30, y: 50 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ type: 'spring', stiffness: 90, damping: 15, delay: index * 0.12 }} style={{ transformPerspective: 1100 }} className="relative overflow-hidden rounded-3xl bg-white p-3 shadow-lift">
       <div className={cn('relative rounded-2xl border-2 p-5 sm:p-9', revoked ? 'border-red-700' : 'border-primary-600')}>
         <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-6">
           <img src="/bracu-logo.webp" width="262" height="240" alt="BRAC University" className="h-14 w-auto sm:h-20" />
@@ -79,7 +79,7 @@ function Certificate({ certificate: c, issuers, index }) {
         </div>
         {revoked && <p className="mt-4 rounded-xl bg-red-50 p-4 text-red-900">It should no longer be accepted. Contact {CONTACT_EMAIL} with any questions.</p>}
       </div>
-    </motion.article>
+    </motion.article></div>
   );
 }
 

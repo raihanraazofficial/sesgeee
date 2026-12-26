@@ -25,14 +25,16 @@ export default function Backdrop() {
     const live = () => { idle = window.requestIdleCallback ? window.requestIdleCallback(() => setMode('live'), { timeout: 500 }) : setTimeout(() => setMode('live'), 60); };
     const cancel = () => { if (idle && window.requestIdleCallback) window.cancelIdleCallback(idle); };
     if (window.matchMedia('(max-width: 767px), (pointer: coarse)').matches) {
-      // Phones show a picture of the scene at once. The engine downloads quietly once the page has settled, and the scene comes to life in the same place at the first touch or scroll.
+      // Phones show a picture of the scene at once. The engine downloads quietly once the page has settled, and the scene comes to life in the same place after the first touch or scroll, once the finger rests, so that starting it never makes the scrolling stutter. Below the header there is nothing to start.
       if (mode === 'waiting') { setInstant(true); setMode('poster'); return undefined; }
       const events = ['pointerdown', 'touchstart', 'scroll', 'keydown'];
-      const start = () => { stop(); live(); };
+      let rest;
+      const start = () => { clearTimeout(rest); rest = setTimeout(() => { if (window.scrollY < 380) { stop(); live(); } }, 450); };
       const stop = () => events.forEach((e) => window.removeEventListener(e, start));
       events.forEach((e) => window.addEventListener(e, start, { passive: true }));
-      const timer = setTimeout(() => import('./World').catch(() => {}), 2500);
-      return () => { clearTimeout(timer); stop(); cancel(); };
+      const fetchEngine = () => import('./World').catch(() => {});
+      const timer = setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(fetchEngine, { timeout: 8000 }) : fetchEngine()), 3500);
+      return () => { clearTimeout(timer); clearTimeout(rest); stop(); cancel(); };
     }
     const timer = setTimeout(live, 350); // after the text has made its entrance
     return () => { clearTimeout(timer); cancel(); };

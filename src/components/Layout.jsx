@@ -59,7 +59,7 @@ function Navbar() {
       <div className="mx-auto flex h-20 max-w-[88rem] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2 sm:gap-4">
           <a href="https://www.bracu.ac.bd" target="_blank" rel="noopener noreferrer"><img src="/bracu-logo.webp" width="262" height="240" alt="BRAC University" className="h-11 w-auto max-w-none sm:h-14" /></a>
-          <a href="https://engineering.bracu.ac.bd" target="_blank" rel="noopener noreferrer" className="border-l border-gray-200 pl-2 sm:pl-4"><img src="/bsrm-logo.png" width="228" height="66" alt="BSRM School of Engineering" className="h-[1.55rem] w-auto max-w-none sm:h-9" /></a>
+          <a href="https://engineering.bracu.ac.bd" target="_blank" rel="noopener noreferrer" className="border-l border-gray-200 pl-2 sm:pl-4"><img src="/bsrm-logo.png" width="228" height="66" alt="BSRM School of Engineering" className="h-[1.55rem] w-auto max-w-none max-[359px]:h-[1.15rem] sm:h-9" /></a>
           <Link to="/" aria-label="SESG home" className="flex items-center gap-1.5 border-l border-gray-200 pl-2 sm:gap-2 sm:pl-4">
             <img src={settings.logo} alt="" className="h-11 w-11 max-w-none object-contain sm:h-14 sm:w-14" />
             <span className="font-heading text-[15px] font-bold tracking-tight text-primary-950 max-[379px]:hidden sm:hidden">SESG</span>

@@ -66,6 +66,7 @@ export default function Publications() {
             {filtering ? <button className="btn-primary" onClick={() => { setFilters(initial); setPage(1); }}>Clear All Filters</button> : <Link to="/contact" className="btn-primary">Contact for Publications</Link>}
           </Empty>
         )}>
+          <h2 className="sr-only">List of publications</h2>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-gray-600" aria-live="polite">Showing {(page - 1) * PER_PAGE + 1}-{Math.min(page * PER_PAGE, results.length)} of {results.length} publications</p>
             <button className="btn-secondary" onClick={() => download('sesg-publications.bib', results.map(toBibtex).join('\n\n'), 'application/x-bibtex;charset=utf-8')}><Download className="h-4 w-4" />Export BibTeX</button></div>
           <PublicationList items={shown} numbers={numbers} />
