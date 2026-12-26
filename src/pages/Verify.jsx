@@ -51,7 +51,7 @@ function Certificate({ certificate: c, issuers, index }) {
         <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-6">
           <img src="/bracu-logo.png" alt="BRAC University" className="h-14 w-auto sm:h-20" />
           <img src="/bsrm-logo.png" alt="BSRM School of Engineering" className="h-8 w-auto sm:h-11" />
-          <div className="flex items-center gap-3"><img src="/logo.jpg" alt="SESG" className="h-11 w-11 rounded-lg object-cover sm:h-14 sm:w-14" /><p className="hidden font-heading text-sm font-semibold leading-snug text-primary-950 sm:block">Sustainable Energy &amp;<br />Smart Grid Research Group</p></div>
+          <div className="flex items-center gap-3"><img src="/sesg-mark.svg" alt="SESG" className="h-14 w-14 sm:h-20 sm:w-20" /><p className="hidden font-heading text-sm font-semibold leading-snug text-primary-950 sm:block">Sustainable Energy &amp;<br />Smart Grid Research Group</p></div>
         </div>
         <div className="flex flex-col-reverse gap-6 py-7 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">

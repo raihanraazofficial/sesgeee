@@ -61,7 +61,7 @@ function Navbar() {
           <a href="https://www.bracu.ac.bd" target="_blank" rel="noopener noreferrer"><img src="/bracu-logo.png" alt="BRAC University" className="h-11 w-auto max-w-none sm:h-14" /></a>
           <a href="https://engineering.bracu.ac.bd" target="_blank" rel="noopener noreferrer" className="border-l border-gray-200 pl-2 sm:pl-4"><img src="/bsrm-logo.png" alt="BSRM School of Engineering" className="h-[1.55rem] w-auto max-w-none sm:h-9" /></a>
           <Link to="/" aria-label="SESG home" className="flex items-center gap-1.5 border-l border-gray-200 pl-2 sm:gap-2 sm:pl-4">
-            <img src={settings.logo} alt="" className="h-9 w-9 rounded-lg object-cover sm:h-11 sm:w-11" />
+            <img src={settings.logo} alt="" className="h-11 w-11 max-w-none object-contain sm:h-14 sm:w-14" />
             <span className="font-heading text-[15px] font-bold tracking-tight text-primary-950 max-[379px]:hidden sm:hidden">SESG</span>
             <span className="hidden whitespace-nowrap font-heading text-[11px] font-semibold leading-tight text-primary-950 sm:block 2xl:text-xs">Sustainable Energy &amp;<br />Smart Grid Research Group</span>
           </Link>
@@ -95,8 +95,8 @@ function Footer() {
   return (
     <footer className="relative isolate overflow-hidden border-t-4 border-sun-400 bg-primary-950 text-primary-100"><Hexagons behind />
       <div className="shell grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1.3fr_1.3fr]">
-        <div>
-          <img src={settings.logo} alt="" className="h-20 w-20 rounded-xl object-cover" />
+        <div className="w-fit self-start text-center">
+          <img src={settings.logo_on_dark} alt="" className="mx-auto h-28 w-28 object-contain" />
           <p className="mt-4 font-heading font-semibold leading-snug text-white">Sustainable Energy &amp;<br />Smart Grid Research Group</p>
         </div>
         <div>

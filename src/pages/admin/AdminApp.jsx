@@ -29,7 +29,7 @@ export default function AdminApp() {
         <button className="grid h-11 w-11 place-items-center" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </header>
       <aside className={`${open ? 'flex' : 'hidden'} fixed inset-x-0 bottom-0 top-16 z-40 flex-col overflow-y-auto bg-primary-800 p-4 lg:inset-x-auto lg:left-0 lg:top-0 lg:flex lg:w-64`}>
-        <div className="mb-6 hidden items-center gap-3 px-2 text-white lg:flex"><img src="/logo.jpg" alt="" className="h-10 w-10 rounded-lg object-cover" /><span className="font-heading font-bold">SESG Admin</span></div>
+        <div className="mb-6 hidden items-center gap-3 px-2 text-white lg:flex"><img src="/sesg-mark-transparent.svg" alt="" className="h-10 w-10" /><span className="font-heading font-bold">SESG Admin</span></div>
         <nav aria-label="Admin" className="space-y-1">
           <NavLink to="/admin/dashboard" className={link}><LayoutDashboard className="h-5 w-5" />Dashboard</NavLink>
           {SECTIONS.map(([path, name, Icon]) => <NavLink key={path} to={`/admin/${path}`} className={link}><Icon className="h-5 w-5" />{name}</NavLink>)}

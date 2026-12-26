@@ -41,7 +41,7 @@ export default function AdminLogin() {
       <div className="pointer-events-none relative z-10 mx-auto flex min-h-screen max-w-7xl items-start px-4 py-10 sm:items-center sm:px-8 lg:px-16">
       <CardContainer strength={5} containerClassName="pointer-events-auto mx-auto w-full max-w-md lg:mx-0">
       <div className="enter w-full rounded-3xl bg-white p-6 shadow-lift sm:p-9">
-        <img src="/logo.jpg" alt="" className="mb-5 h-16 w-16 rounded-xl object-cover" />
+        <img src="/sesg-mark.svg" alt="" className="mb-5 h-16 w-16" />
         <h1 className="text-3xl font-bold">Admin Portal</h1>
         <p className="mb-7 mt-1 text-gray-600">Sustainable Energy &amp; Smart Grid Research</p>
         {changing ? (

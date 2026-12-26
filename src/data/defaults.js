@@ -278,7 +278,8 @@ export const HOME_SLIDES = [
 ];
 
 export const DEFAULT_SETTINGS = {
-  logo: '/logo.jpg',
+  logo: '/sesg-mark.svg',
+  logo_on_dark: '/sesg-mark-transparent.svg',
   google_calendar_url: 'https://calendar.google.com/calendar/embed?src=en.bd%23holiday%40group.v.calendar.google.com&ctz=Asia%2FDhaka',
   project_date_display: 'dateRange',
   project_date_format: 'monthYear',
