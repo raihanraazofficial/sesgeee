@@ -41,19 +41,11 @@ async function readSettings() {
   return { ...DEFAULT_SETTINGS, ...(snapshot.docs[0] ? fromDoc(snapshot.docs[0]) : {}) };
 }
 
-// The database holds only a 121 x 128 px copy of this photo. A sharp one ships with the site and is used
-// until someone sets another photo in the admin panel. Saving the person there stores the new address.
-const SHARPER = { 'rahat-bin-razzak': '/people/rahat-bin-razzak.webp' };
-const sharpen = (p) => (SHARPER[p.id] && p.image?.startsWith('data:') && p.image.length < 12_000 ? { ...p, image: SHARPER[p.id] } : p);
-
 async function list(type, includeDrafts) {
   const ref = collection(db, nameOf(type));
   const draftsHidden = type === 'notes' && !includeDrafts;
   const snapshot = await reading(getDocs(draftsHidden ? query(ref, where('status', '==', 'published')) : ref));
-  if (!snapshot.empty || !BUILT_IN[type]) {
-    const items = snapshot.docs.map(fromDoc);
-    return type === 'people' ? items.map(sharpen) : items;
-  }
+  if (!snapshot.empty || !BUILT_IN[type]) return snapshot.docs.map(fromDoc);
   return (await readSettings())[`${type}_seeded`] ? [] : BUILT_IN[type];
 }
 
