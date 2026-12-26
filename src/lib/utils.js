@@ -51,12 +51,15 @@ export const studentId = (value) => (value || '').toUpperCase().replace(/[^A-Z0-
 export const MAX_CERTIFICATES = 12;
 export const certificateSlots = (id) => Array.from({ length: MAX_CERTIFICATES }, (_, i) => `${id}-${i + 1}`);
 
+/** The same course name and cohort belong together, whatever the capitals and spaces. */
+export const courseKey = ({ course_title, cohort }) => [course_title, cohort].map((v) => (v || '').trim().toLowerCase().replace(/\s+/g, ' ')).join(' | ');
+
 /** Picks the next free slot, or says why this certificate cannot be added. */
-export const newCertificateId = ({ student_id, course_title }, items) => {
+export const newCertificateId = ({ student_id, course_title, cohort }, items) => {
   const id = studentId(student_id);
   if (id.length < 5 || id.length > 20) throw new Error(`"${student_id}" is not a usable ID`);
   const own = items.filter((c) => c.student_id === id);
-  if (own.some((c) => c.course_title.trim().toLowerCase() === course_title.trim().toLowerCase())) throw new Error(`${id} already has a certificate for "${course_title}"`);
+  if (own.some((c) => courseKey(c) === courseKey({ course_title, cohort }))) throw new Error(`${id} already has a certificate for "${course_title}"`);
   const taken = new Set(own.map((c) => c.id));
   const slot = certificateSlots(id).find((s) => !taken.has(s));
   if (!slot) throw new Error(`${id} already has ${MAX_CERTIFICATES} certificates`);

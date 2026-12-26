@@ -41,9 +41,13 @@ The public contact address is `CONTACT_EMAIL` in `src/lib/utils.js`.
 
 ## Certificates
 
-Admin > Certificates adds them one by one or many at once from an Excel (.xlsx) or CSV file. The template is `public/certificate-template.xlsx`. Visitors verify at `/verify` with a BRACU ID.
+Admin > Certificates adds them one by one or many at once from an Excel (.xlsx) or CSV file. The template is `public/certificate-template.xlsx`. They are listed by course name and cohort, both taken from the file or form. Visitors verify at `/verify` with a BRACU ID.
 Documents are named `{BRACU ID}-1`, `-2` and so on, so the public page can open one person's certificates
 while the full list stays private. Anyone who enters a valid ID sees that person's name and courses.
+
+## Visitor counts
+
+Google Analytics (`src/lib/analytics.js`) counts public pages only. BRACU IDs are removed from the address before it is sent.
 
 ## Content
 

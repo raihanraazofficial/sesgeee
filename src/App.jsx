@@ -5,6 +5,7 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { DataProvider } from './contexts/DataContext';
 import usePageTitle from './lib/usePageTitle';
+import usePageViews from './lib/analytics';
 import Layout from './components/Layout';
 import { Loading } from './components/common';
 import Home from './pages/Home';
@@ -38,6 +39,7 @@ function ScrollToTop() {
     const timer = setTimeout(next, 3000);
     return () => { clearTimeout(timer); queue.length = 0; };
   }, []);
+  usePageViews();
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
   return null;
 }

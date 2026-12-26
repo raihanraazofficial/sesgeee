@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CalendarDays, CalendarRange, DatabaseBackup, Download, ExternalLink, Settings, UserRound } from 'lucide-react';
+import { BadgeCheck, CalendarDays, CalendarRange, DatabaseBackup, Download, ExternalLink, Settings, UserRound } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
@@ -16,9 +16,11 @@ export default function AdminSettings() {
   const { user } = useAuth();
   const [calendar, setCalendar] = useState('');
   const [display, setDisplay] = useState({});
+  const [issuers, setIssuers] = useState('');
   const [busy, setBusy] = useState('');
   useEffect(() => {
     setCalendar(settings.google_calendar_url || '');
+    setIssuers(settings.certificate_issuers.join('\n'));
     setDisplay({ project_date_display: settings.project_date_display, project_date_format: settings.project_date_format });
   }, [settings]);
 
@@ -31,9 +33,11 @@ export default function AdminSettings() {
   const calendarUrl = (calendar.match(/src="([^"]+)"/)?.[1] || calendar).replace(/&amp;/g, '&').trim();
   const calendarOk = /^https:\/\/calendar\.google\.com\/calendar\/(u\/\d+\/)?embed\?/.test(calendarUrl);
 
+  const issuerLines = issuers.split('\n').map((l) => l.trim()).filter(Boolean);
+
   return (
     <div className="space-y-7">
-      <PageBanner Icon={Settings} title="Settings" detail="Calendar, project dates, backup and your account" />
+      <PageBanner Icon={Settings} title="Settings" detail="Calendar, project dates, certificates, backup and your account" />
       <div className="grid items-start gap-6 xl:grid-cols-2">
       <Section title="Events calendar" Icon={CalendarDays}>
         <form className="space-y-4" onSubmit={run('calendar', () => saveSettings({ google_calendar_url: calendarUrl }), 'Calendar saved')}>
@@ -51,6 +55,13 @@ export default function AdminSettings() {
           </div>
           <p className="text-sm">Example: <strong>{projectDate(SAMPLE, display)}</strong></p>
           <button className="btn-primary" disabled={busy === 'dates'}>Save project dates</button>
+        </form>
+      </Section>
+      <Section title="Certificates" Icon={BadgeCheck}>
+        <form className="space-y-4" onSubmit={run('issuers', () => saveSettings({ certificate_issuers: issuerLines }), 'Issuers saved')}>
+          <label className="block"><span className="label">Issued by</span><textarea rows={4} className="field" value={issuers} onChange={(e) => setIssuers(e.target.value)} />
+            <span className="mt-1.5 block text-sm text-gray-600">One person per line: name, a semicolon, then designation. Used for certificates added from now on. Older ones keep the names they were issued with.</span></label>
+          <button className="btn-primary" disabled={!issuerLines.length || busy === 'issuers'}>Save issuers</button>
         </form>
       </Section>
       <Section title="Backup" Icon={DatabaseBackup}>

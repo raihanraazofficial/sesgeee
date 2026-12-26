@@ -166,9 +166,10 @@ function Editor({ type, noun, fields, item, defaults, makeItem, items, onClose, 
 /**
  * List, search, add, edit and delete for one collection.
  * makeItem: (values, items) => ({ id, values }) for collections that choose their own document ids.
+ * within: shows only part of the collection. overview: replaces the list until someone searches or filters.
  * loadFull: the list holds partial items, so fetch the whole document before editing.
  */
-export default function CrudPage({ type, title, noun, fields, tabs, tabField = 'category', allTab = true, searchIn, sort, render, loadFull, makeItem, actions, rowActions, Icon, cards }) {
+export default function CrudPage({ type, title, noun, fields, tabs, tabField = 'category', allTab = true, searchIn, sort, render, loadFull, makeItem, actions, rowActions, Icon, cards, within, overview, startWith, back, searchLabel }) {
   const { fetchItem, deleteItem } = useData();
   const state = useCollection(type, { includeDrafts: true });
   const [tab, setTab] = useState(allTab ? 'all' : tabs[0].id);
@@ -180,11 +181,12 @@ export default function CrudPage({ type, title, noun, fields, tabs, tabField = '
   useEffect(() => { if (params.get('add') && !state.loading) { setEditing({ item: null }); setParams({}, { replace: true }); } }, [params, setParams, state.loading]);
 
   const q = search.trim().toLowerCase();
-  const items = state.items
+  const all = within ? state.items.filter(within) : state.items;
+  const items = all
     .filter((i) => !tabs || tab === 'all' || i[tabField] === tab)
     .filter((i) => !q || searchIn.some((k) => listOf(i[k]).join(' ').toLowerCase().includes(q)))
     .sort(sort);
-  const tabItems = tabs && [...(allTab ? [{ id: 'all', name: 'All' }] : []), ...tabs].map((t) => ({ ...t, count: t.id === 'all' ? state.items.length : state.items.filter((i) => i[tabField] === t.id).length }));
+  const tabItems = tabs && [...(allTab ? [{ id: 'all', name: 'All' }] : []), ...tabs].map((t) => ({ ...t, count: t.id === 'all' ? all.length : all.filter((i) => i[tabField] === t.id).length }));
 
   const edit = async (item) => {
     if (!loadFull) { setEditing({ item }); return; }
@@ -219,7 +221,8 @@ export default function CrudPage({ type, title, noun, fields, tabs, tabField = '
 
   return (
     <>
-      <PageBanner Icon={Icon} title={title} detail={state.loading ? 'Loading...' : `${state.items.length} in total`}>
+      {back}
+      <PageBanner Icon={Icon} title={title} detail={state.loading ? 'Loading...' : `${all.length} in total`}>
         {actions?.(state)}<button className="btn-sun" onClick={() => setEditing({ item: null })}><Plus className="h-5 w-5" />Add {noun.toLowerCase()}</button>
       </PageBanner>
       <div className="mb-6 flex flex-wrap items-center gap-3 rounded-3xl bg-white p-4 shadow-card">
@@ -227,10 +230,10 @@ export default function CrudPage({ type, title, noun, fields, tabs, tabField = '
           <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className="group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary-50 px-4 text-sm font-semibold text-primary-800 transition-colors hover:bg-primary-100 aria-pressed:bg-primary-600 aria-pressed:text-white">
             {t.name}<span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold tabular-nums text-primary-700 group-aria-pressed:bg-sun-400 group-aria-pressed:text-primary-950">{t.count}</span>
           </button>))}</div>}
-        <label className="relative min-w-[220px] flex-1"><span className="sr-only">Search</span><Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-500" /><input type="search" className="h-12 w-full rounded-xl border-2 border-gray-200 pl-12 pr-4 text-gray-900 placeholder:text-gray-500 hover:border-primary-400 focus:border-primary-600 focus:outline-none" placeholder={`Search ${title.toLowerCase()}`} value={search} onChange={(e) => setSearch(e.target.value)} /></label>
+        <label className="relative min-w-[220px] flex-1"><span className="sr-only">Search</span><Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-500" /><input type="search" className="h-12 w-full rounded-xl border-2 border-gray-200 pl-12 pr-4 text-gray-900 placeholder:text-gray-500 hover:border-primary-400 focus:border-primary-600 focus:outline-none" placeholder={searchLabel || `Search ${title.toLowerCase()}`} value={search} onChange={(e) => setSearch(e.target.value)} /></label>
       </div>
-      <Loaded state={state} isEmpty={!items.length} empty={<div className="rounded-3xl bg-white shadow-card"><Empty icon={Icon} title={q ? 'Nothing matches your search' : `No ${title.toLowerCase()} here yet`}><p>{q ? 'Try a different word.' : `Use "Add ${noun.toLowerCase()}" to create the first one.`}</p></Empty></div>}>
-        {cards ? (
+      <Loaded state={state} isEmpty={!items.length} empty={<div className="rounded-3xl bg-white shadow-card"><Empty icon={Icon} title={q ? 'Nothing matches your search' : within ? `No ${noun.toLowerCase()} here yet` : `No ${title.toLowerCase()} here yet`}><p>{q ? 'Try a different word.' : `Use "Add ${noun.toLowerCase()}" to create the first one.`}</p></Empty></div>}>
+        {overview && !q && tab === 'all' ? overview(items) : cards ? (
           <GridRow.Provider value={true}>
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">{items.map((item) => (
               <li key={item.id}><CardContainer containerClassName="h-full" strength={6}><div className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-card transition-shadow hover:shadow-lift">{render(item)}<div className="mt-auto flex justify-end gap-1 px-4 pb-4">{buttons(item)}</div></div></CardContainer></li>
@@ -245,7 +248,7 @@ export default function CrudPage({ type, title, noun, fields, tabs, tabField = '
           ))}</ul>
         )}
       </Loaded>
-      {editing && <Editor {...{ type, noun, fields, makeItem }} items={state.items} item={editing.item} defaults={tabs && tab !== 'all' ? { [tabField]: tab } : undefined} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); state.reload(); }} />}
+      {editing && <Editor {...{ type, noun, fields, makeItem }} items={state.items} item={editing.item} defaults={{ ...startWith, ...(tabs && tab !== 'all' && { [tabField]: tab }) }} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); state.reload(); }} />}
     </>
   );
 }

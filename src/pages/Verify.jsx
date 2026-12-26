@@ -16,19 +16,35 @@ const Seal = ({ revoked }) => (
   </motion.div>
 );
 
-function Certificate({ certificate: c, index }) {
+/** Opens this same result when scanned from a screenshot or a printed copy. */
+function ResultCode({ id }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    let current = true;
+    import('qrcode').then(({ default: qr }) => qr.toDataURL(`${window.location.origin}/verify/${id}`, { width: 360, margin: 0, color: { dark: '#0b1233' } })).then((url) => current && setSrc(url)).catch(() => {});
+    return () => { current = false; };
+  }, [id]);
+  return (
+    <figure className="flex shrink-0 items-center gap-4 rounded-2xl bg-primary-50 p-4 sm:flex-col sm:gap-2">
+      <span className="grid h-28 w-28 place-items-center bg-white p-2">{src && <img src={src} alt={`QR code that opens the result for ${id}`} className="h-full w-full" />}</span>
+      <figcaption className="text-sm font-semibold text-primary-900">Scan to verify</figcaption>
+    </figure>
+  );
+}
+
+function Certificate({ certificate: c, issuers, index }) {
   const revoked = c.status === 'revoked';
   const rows = [
-    ['BRACU ID', c.student_id], ['Issued on', formatDay(c.issue_date)], ['Course dates', [c.start_date, c.end_date].filter(Boolean).map((d) => formatDay(d)).join(' to ')],
-    ['Instructor', c.instructor], ['Result', c.grade], ['Certificate number', c.certificate_no],
+    ['BRACU ID', c.student_id], ['Issued on', formatDay(c.issue_date)], ['Cohort', c.cohort], ['Course dates', [c.start_date, c.end_date].filter(Boolean).map((d) => formatDay(d)).join(' to ')],
+    [/ and /.test(c.instructor) ? 'Instructors' : 'Instructor', c.instructor], ['Result', c.grade],
   ].filter(([, v]) => v);
   return (
     <motion.article initial={{ opacity: 0, rotateX: -30, y: 50 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ type: 'spring', stiffness: 90, damping: 15, delay: index * 0.12 }} style={{ transformPerspective: 1100 }} className="relative overflow-hidden rounded-3xl bg-white p-3 shadow-lift">
       <div className={cn('relative rounded-2xl border-2 p-5 sm:p-9', revoked ? 'border-red-700' : 'border-primary-600')}>
-        <div className="flex items-center justify-between gap-4 border-b border-gray-200 pb-6">
+        <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-6">
           <img src="/bracu-logo.png" alt="BRAC University" className="h-14 w-auto sm:h-20" />
-          <p className="hidden text-center font-heading text-sm font-semibold leading-snug text-primary-950 sm:block">Sustainable Energy &amp;<br />Smart Grid Research Group</p>
           <img src="/bsrm-logo.png" alt="BSRM School of Engineering" className="h-8 w-auto sm:h-11" />
+          <div className="flex items-center gap-3"><img src="/logo.jpg" alt="SESG" className="h-11 w-11 rounded-lg object-cover sm:h-14 sm:w-14" /><p className="hidden font-heading text-sm font-semibold leading-snug text-primary-950 sm:block">Sustainable Energy &amp;<br />Smart Grid Research Group</p></div>
         </div>
         <div className="flex flex-col-reverse gap-6 py-7 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
@@ -41,6 +57,16 @@ function Certificate({ certificate: c, index }) {
         <dl className="grid gap-x-8 border-t border-gray-200 pt-3 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map(([k, v]) => <div key={k} className="py-3"><dt className="text-sm text-gray-600">{k}</dt><dd className="break-words text-lg font-semibold text-primary-950">{v}</dd></div>)}
         </dl>
+        <div className="mt-3 flex flex-col gap-6 border-t border-gray-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-sm font-normal text-gray-600">Issued by</h3>
+            <ul className="mt-2 space-y-4">{(c.issued_by?.length ? c.issued_by : issuers).map((line) => {
+              const [name, ...role] = line.split(';');
+              return <li key={line}><p className="text-lg font-semibold leading-snug text-primary-950">{name.trim()}</p><p className="text-gray-600">{role.join(';').trim()}</p></li>;
+            })}</ul>
+          </div>
+          <ResultCode id={c.student_id} />
+        </div>
         {revoked && <p className="mt-4 rounded-xl bg-red-50 p-4 text-red-900">It should no longer be accepted. Contact {CONTACT_EMAIL} with any questions.</p>}
       </div>
     </motion.article>
@@ -50,7 +76,7 @@ function Certificate({ certificate: c, index }) {
 export default function Verify() {
   const { number = '' } = useParams();
   const navigate = useNavigate();
-  const { fetchItem } = useData();
+  const { fetchItem, settings } = useData();
   const id = studentId(number);
   const [input, setInput] = useState(number);
   const [{ state, certificates }, setResult] = useState({ state: 'idle' });
@@ -93,7 +119,7 @@ export default function Verify() {
           {state === 'found' && (
             <>
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p className="text-lg font-semibold text-primary-950">{certificates.length === 1 ? '1 certificate' : `${certificates.length} certificates`} for {id}</p><button className="btn-secondary" onClick={copy}><Link2 className="h-4 w-4" />Copy result link</button></div>
-              <div className="space-y-8">{certificates.map((c, i) => <Certificate key={c.id} certificate={c} index={i} />)}</div>
+              <div className="space-y-8">{certificates.map((c, i) => <Certificate key={c.id} certificate={c} issuers={settings.certificate_issuers} index={i} />)}</div>
             </>
           )}
           {state === 'missing' && (

@@ -1,27 +1,30 @@
 import React, { useState } from 'react';
-import { BadgeCheck, Download, FileSpreadsheet, QrCode, Upload } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { ArrowLeft, BadgeCheck, ChevronRight, Download, FileSpreadsheet, QrCode, Upload } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useData } from '@/contexts/DataContext';
 import CrudPage, { Row } from '@/components/admin/CrudPage';
 import Modal from '@/components/Modal';
-import { download, formatDay, newCertificateId, parseCsv, studentId } from '@/lib/utils';
+import { courseKey, download, formatDay, newCertificateId, parseCsv, studentId } from '@/lib/utils';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const FIELDS = [
   { name: 'student_id', label: 'BRACU ID', required: true, fixed: true, placeholder: '20301001', hint: 'People type this to verify. It cannot be changed after saving.' },
   { name: 'recipient_name', label: 'Name on the certificate', required: true }, { name: 'course_title', label: 'Course', required: true, wide: true },
+  { name: 'cohort', label: 'Cohort', placeholder: 'Spring 2026' },
   { name: 'start_date', label: 'Course started', type: 'date' }, { name: 'end_date', label: 'Course ended', type: 'date' },
-  { name: 'issue_date', label: 'Issued on', type: 'date', required: true, initial: today }, { name: 'instructor', label: 'Instructor' }, { name: 'grade', label: 'Result or grade' }, { name: 'certificate_no', label: 'Printed certificate number', hint: 'Only if the certificate has one.' },
+  { name: 'issue_date', label: 'Issued on', type: 'date', required: true, initial: today }, { name: 'instructor', label: 'Instructors', placeholder: 'First name and second name', hint: 'Put "and" between two instructors.' }, { name: 'grade', label: 'Result or grade' },
   { name: 'status', label: 'Status', type: 'select', initial: 'valid', options: [['valid', 'Valid'], ['revoked', 'Revoked']], hint: 'Everything on this form is shown to anyone who enters this BRACU ID.' },
 ];
-const COLUMNS = ['student_id', 'recipient_name', 'course_title', 'start_date', 'end_date', 'issue_date', 'instructor', 'grade', 'certificate_no'];
-const HEADINGS = ['BRACU ID', 'Full name', 'Course name', 'Start date', 'End date', 'Issue date', 'Instructor', 'Result or grade', 'Certificate number'];
-const plain = (heading) => String(heading ?? '').toLowerCase().replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '');
-// The template's headings and the ones used by Export CSV both work
+const COLUMNS = ['student_id', 'recipient_name', 'course_title', 'cohort', 'start_date', 'end_date', 'issue_date', 'instructor', 'grade'];
+const HEADINGS = ['BRACU ID', 'Full name', 'Course name', 'Cohort', 'Start date', 'End date', 'Issue date', 'Instructor 1', 'Result or grade'];
+const plain = (heading) => String(heading ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+// The template's headings and the ones used by Export CSV both work. A second instructor is read separately.
 const COLUMN_OF = Object.fromEntries(COLUMNS.flatMap((name, i) => [[name, name], [plain(HEADINGS[i]), name]]));
 const headingOf = (column) => HEADINGS[COLUMNS.indexOf(column)];
 
-const makeItem = (values, items) => ({ id: newCertificateId(values, items), values: { ...values, student_id: studentId(values.student_id) } });
+// The issuers are saved with each certificate, so changing them in Settings never rewrites older ones.
+const makeItem = (values, items, issuers) => ({ id: newCertificateId(values, items), values: { ...values, student_id: studentId(values.student_id), issued_by: issuers } });
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 /** Reads 2026-03-01, 1 Mar 2026 and 1-Mar-26. Refuses 01/03/2026, which could be January or March. */
@@ -46,8 +49,9 @@ const readFile = async (file) => {
   return rows.map((row) => row.map((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v ?? '').trim())));
 };
 
-const readRows = ([head = [], ...rows], existing) => {
+const readRows = ([head = [], ...rows], existing, issuers) => {
   const names = head.map((h) => COLUMN_OF[plain(h)]);
+  const second = head.findIndex((h) => plain(h) === 'instructor_2');
   const lacking = ['student_id', 'recipient_name', 'course_title', 'issue_date'].filter((c) => !names.includes(c));
   if (lacking.length) return { items: [], problems: [`The first row must name the columns. Missing: ${lacking.map(headingOf).join(', ')}`] };
   const problems = [], items = [];
@@ -57,29 +61,64 @@ const readRows = ([head = [], ...rows], existing) => {
     const errors = [];
     if (!cell('recipient_name')) errors.push('no name');
     if (!cell('course_title')) errors.push('no course');
-    const values = { student_id: cell('student_id'), certificate_no: cell('certificate_no'), recipient_name: cell('recipient_name'), course_title: cell('course_title'), instructor: cell('instructor'), grade: cell('grade'), status: 'valid' };
+    const values = { student_id: cell('student_id'), recipient_name: cell('recipient_name'), course_title: cell('course_title'), cohort: cell('cohort'), instructor: [cell('instructor'), row[second]].filter(Boolean).join(' and '), grade: cell('grade'), status: 'valid' };
     ['start_date', 'end_date', 'issue_date'].forEach((c) => {
       values[c] = cell(c) ? isoDay(cell(c)) : null;
       if ((cell(c) || c === 'issue_date') && !values[c]) errors.push(`${headingOf(c)} must look like 1 Mar 2026`);
     });
     if (values.start_date && values.end_date && values.end_date < values.start_date) errors.push('End date is before Start date');
     let made;
-    try { made = makeItem(values, [...existing, ...items.map((x) => ({ ...x.values, id: x.id }))]); } catch (error) { errors.push(error.message); }
+    try { made = makeItem(values, [...existing, ...items.map((x) => ({ ...x.values, id: x.id }))], issuers); } catch (error) { errors.push(error.message); }
     if (errors.length) problems.push(`Row ${i + 2}: ${errors.join('; ')}`); else items.push(made);
   });
   if (!items.length && !problems.length) problems.push('There are no filled rows under the headings.');
   return { items, problems };
 };
 
+const nameOf = (c) => [c.course_title, c.cohort].filter(Boolean).join(', ');
+/** Certificates grouped by course and cohort, newest first. */
+const coursesIn = (certificates) => {
+  const groups = new Map();
+  certificates.forEach((c) => {
+    const key = courseKey(c);
+    if (!groups.has(key)) groups.set(key, { key, name: nameOf(c), items: [] });
+    groups.get(key).items.push(c);
+  });
+  const latest = (g) => Math.max(...g.items.map((c) => new Date(c.issue_date || 0)));
+  return [...groups.values()].sort((a, b) => latest(b) - latest(a) || a.name.localeCompare(b.name));
+};
+
+function Courses({ items, onOpen }) {
+  return (
+    <ul className="grid gap-4 lg:grid-cols-2">{coursesIn(items).map(({ key, items: list }) => {
+      const [c] = list;
+      const days = [...new Set(list.map((x) => formatDay(x.issue_date)))];
+      return (
+        <li key={key}>
+          <button type="button" onClick={() => onOpen(key)} className="group flex h-full w-full items-center gap-5 rounded-3xl bg-white p-5 text-left shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:p-6">
+            <span className="min-w-0 flex-1">
+              <span className="block font-heading text-lg font-bold leading-snug text-primary-950">{c.course_title}</span>
+              {c.cohort && <span className="mt-1 block font-semibold text-primary-600">{c.cohort}</span>}
+              <span className="mt-1.5 block text-sm text-gray-600">{list.length} {list.length === 1 ? 'certificate' : 'certificates'}, {days.length === 1 ? `issued ${days[0]}` : `${days.length} issue dates`}</span>
+              {c.instructor && <span className="mt-0.5 block text-sm text-gray-600">{c.instructor}</span>}
+            </span>
+            <ChevronRight className="h-6 w-6 shrink-0 text-primary-500 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+          </button>
+        </li>
+      );
+    })}</ul>
+  );
+}
+
 function Import({ existing, onClose, onDone }) {
-  const { createMany } = useData();
+  const { createMany, settings } = useData();
   const [result, setResult] = useState(null);
   const [saving, setSaving] = useState(false);
   const choose = async (e) => {
     const file = e.target.files[0];
     setResult(null);
     if (!file) return;
-    try { setResult(readRows(await readFile(file), existing)); } catch (error) { setResult({ items: [], problems: [error.message] }); }
+    try { setResult(readRows(await readFile(file), existing, settings.certificate_issuers)); } catch (error) { setResult({ items: [], problems: [error.message] }); }
   };
   const save = async () => {
     setSaving(true);
@@ -92,13 +131,18 @@ function Import({ existing, onClose, onDone }) {
   return (
     <Modal title="Import certificates" small onClose={onClose}>
       <div className="space-y-5 p-5">
-        <p>Download the Excel file, fill in one row per certificate with the course name and its dates, then choose it below. Someone who took two courses gets two rows.</p>
+        <p>Download the Excel file, fill in one row per certificate, then choose it below. Certificates are filed under the course name and cohort in the file, so one file can hold several courses.</p>
         <div className="flex flex-wrap items-center gap-3">
           <a className="btn-secondary" href="/certificate-template.xlsx" download="SESG-certificates.xlsx"><FileSpreadsheet className="h-4 w-4" />Download Excel template</a>
-          <button className="text-link text-sm" onClick={() => download('SESG-certificates.csv', `\uFEFF${HEADINGS.join(',')}\n`, 'text/csv;charset=utf-8')}>or an empty CSV</button>
+          <button className="text-link text-sm" onClick={() => download('SESG-certificates.csv', `\uFEFF${HEADINGS.filter((h) => !/^(Start|End) date/.test(h)).flatMap((h) => (h === 'Instructor 1' ? [h, 'Instructor 2'] : h)).join(',')}\n`, 'text/csv;charset=utf-8')}>or an empty CSV</button>
         </div>
         <label className="block"><span className="label">Filled Excel or CSV file</span><input type="file" accept=".xlsx,.csv" className="field" onChange={choose} /></label>
-        {result && result.problems.length === 0 && <p className="rounded-lg bg-primary-50 p-3 text-primary-900">{result.items.length} {result.items.length === 1 ? 'certificate is' : 'certificates are'} ready to add.</p>}
+        {result && result.problems.length === 0 && (
+          <div className="rounded-lg bg-primary-50 p-3 text-primary-900">
+            <p>{result.items.length} {result.items.length === 1 ? 'certificate is' : 'certificates are'} ready to add:</p>
+            <ul className="mt-1 max-h-40 list-disc overflow-y-auto pl-5 text-sm">{coursesIn(result.items.map((i) => i.values)).map((c) => <li key={c.key}>{c.name}: {c.items.length}</li>)}</ul>
+          </div>
+        )}
         {result?.problems.length > 0 && <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800"><p className="font-semibold">Fix these and choose the file again. Nothing has been added.</p><ul className="mt-1 max-h-40 list-disc overflow-y-auto pl-5">{result.problems.map((p) => <li key={p}>{p}</li>)}</ul></div>}
         <div className="flex justify-end gap-2"><button className="btn-secondary" onClick={onClose}>Cancel</button><button className="btn-primary" disabled={saving || !result?.items.length || result.problems.length > 0} onClick={save}>{saving ? 'Adding...' : 'Add certificates'}</button></div>
       </div>
@@ -136,18 +180,27 @@ const exportCsv = (items) => {
 };
 
 export default function AdminCertificates() {
+  const { certificates, settings } = useData();
+  const [params, setParams] = useSearchParams();
   const [qr, setQr] = useState(null);
   const [importing, setImporting] = useState(null);
+  const course = params.get('course');
+  const inside = (c) => courseKey(c) === course;
+  const first = course ? certificates.find(inside) : null;
+  // A new certificate inside a course starts with that course's details
+  const startWith = first && { course_title: first.course_title, cohort: first.cohort || '', instructor: first.instructor || '', ...Object.fromEntries(['start_date', 'end_date', 'issue_date'].map((k) => [k, (first[k] || '').slice(0, 10)])) };
   return (
     <>
-      <CrudPage type="certificates" Icon={BadgeCheck} title="Certificates" noun="Certificate" fields={FIELDS} makeItem={makeItem}
-        tabField="status" tabs={[{ id: 'valid', name: 'Valid' }, { id: 'revoked', name: 'Revoked' }]} searchIn={['student_id', 'recipient_name', 'certificate_no', 'course_title']}
+      <CrudPage key={course || 'all'} type="certificates" Icon={BadgeCheck} title={first ? nameOf(first) : 'Certificates'} searchLabel={course ? 'Search by name or BRACU ID in this course' : 'Search by name, BRACU ID, course or cohort'} noun="Certificate" fields={FIELDS} makeItem={(values, items) => makeItem(values, items, settings.certificate_issuers)}
+        within={course ? inside : undefined} startWith={startWith} overview={course ? undefined : (items) => <Courses items={items} onOpen={(key) => setParams({ course: key })} />}
+        back={course && <button type="button" className="btn-secondary mb-4" onClick={() => setParams({})}><ArrowLeft className="h-4 w-4" />All courses</button>}
+        tabField="status" tabs={[{ id: 'valid', name: 'Valid' }, { id: 'revoked', name: 'Revoked' }]} searchIn={['student_id', 'recipient_name', 'course_title', 'cohort', 'instructor']}
         sort={(a, b) => new Date(b.issue_date || 0) - new Date(a.issue_date || 0) || (a.recipient_name || '').localeCompare(b.recipient_name || '')}
         actions={(state) => (<>
           <button className="btn-secondary" onClick={() => setImporting(state)}><Upload className="h-4 w-4" />Import Excel or CSV</button>
-          <button className="btn-secondary" disabled={!state.items.length} onClick={() => exportCsv(state.items)}><Download className="h-4 w-4" />Export CSV</button>
+          <button className="btn-secondary" disabled={!state.items.length} onClick={() => exportCsv(course ? state.items.filter(inside) : state.items)}><Download className="h-4 w-4" />Export CSV</button>
         </>)}
-        render={(c) => <Row title={c.recipient_name} badges={c.status === 'revoked' && <span className="chip bg-red-100 text-red-800">Revoked</span>}>{c.course_title}, issued {formatDay(c.issue_date)}, BRACU ID {c.student_id}</Row>}
+        render={(c) => <Row title={c.recipient_name} badges={c.status === 'revoked' && <span className="chip bg-red-100 text-red-800">Revoked</span>}>BRACU ID {c.student_id}, issued {formatDay(c.issue_date)}{!course && `, ${nameOf(c)}`}</Row>}
         rowActions={(c) => <button className="icon-btn" aria-label={`QR code for ${c.recipient_name}`} onClick={() => setQr(c)}><QrCode className="h-4 w-4" /></button>} />
       {qr && <Qr certificate={qr} onClose={() => setQr(null)} />}
       {importing && <Import existing={importing.items} onClose={() => setImporting(null)} onDone={() => { importing.reload(); setImporting(null); }} />}
