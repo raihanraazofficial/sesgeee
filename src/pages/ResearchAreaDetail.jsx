@@ -1,4 +1,5 @@
 import React from 'react';
+import Hexagons from '@/components/Hexagons';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useCollection, useData } from '@/contexts/DataContext';
@@ -36,7 +37,7 @@ export default function ResearchAreaDetail() {
         </Reveal>
       </div>
       {area.research_objectives?.length > 0 && (
-        <section className="mt-10 bg-primary-950 py-16 text-white"><div className="shell grid gap-8 lg:grid-cols-[1fr_2fr]">
+        <section className="relative isolate mt-10 overflow-hidden bg-primary-950 py-16 text-white"><Hexagons behind /><div className="shell grid gap-8 lg:grid-cols-[1fr_2fr]">
           <h2 className="text-3xl font-bold text-white">Research objectives</h2>
           <ul className="grid gap-x-10 sm:grid-cols-2">{area.research_objectives.map((t) => <li key={t} className="border-t border-white/20 py-5 text-lg font-medium leading-snug">{t}</li>)}</ul>
         </div></section>

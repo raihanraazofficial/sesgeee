@@ -65,3 +65,7 @@ VITE_USE_EMULATOR=1 npm run dev    # use the site and admin panel without touchi
 ```
 
 3D card effect adapted from Manu Arora (21st.dev). Photos from Unsplash and Pexels. Brand icons from Simple Icons.
+
+## Google Search Console
+
+`public/google11d274744ee4f344.html` proves ownership of the address. Do not delete it.

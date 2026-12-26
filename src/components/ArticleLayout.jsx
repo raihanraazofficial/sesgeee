@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import Hexagons from '@/components/Hexagons';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -52,7 +53,7 @@ export default function ArticleLayout({ item, image, imageAlt, back, badges, met
         <img src="/bracu-logo.png" alt="" className="h-16" /><p className="text-center font-heading text-sm font-bold leading-snug text-primary-950">Sustainable Energy and Smart Grid Research Group<br /><span className="font-medium">BSRM School of Engineering, BRAC University</span></p><img src="/bsrm-logo.png" alt="" className="h-9" />
       </div>
       <motion.div aria-hidden="true" className="no-print fixed inset-x-0 top-20 z-40 h-1 origin-left bg-sun-400" style={{ scaleX: progress }} />
-      <header className="bg-primary-950 text-white print:bg-white">
+      <header className="relative isolate overflow-hidden bg-primary-950 text-white print:bg-white"><Hexagons behind />
         <div className={cn('mx-auto max-w-6xl px-4 pt-8 sm:px-6', shape === 'wide' ? 'pb-32 sm:pb-56' : 'pb-14', shape === 'tall' && 'grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-center')}>
           <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}>
             <Link to={back.to} className="no-print inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-primary-200 hover:text-sun-400"><ArrowLeft className="h-4 w-4" />{back.label}</Link>

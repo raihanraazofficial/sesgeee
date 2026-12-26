@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Hexagons from '@/components/Hexagons';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, ArrowUp, Award, BadgeCheck, CalendarDays, Clock, FileText, FolderOpen, House, Mail, MapPin, Microscope, Users } from 'lucide-react';
@@ -92,7 +93,7 @@ function Footer() {
   const { settings } = useData();
   const link = 'inline-block py-1 text-primary-100 hover:text-sun-400';
   return (
-    <footer className="border-t-4 border-sun-400 bg-primary-950 text-primary-100">
+    <footer className="relative isolate overflow-hidden border-t-4 border-sun-400 bg-primary-950 text-primary-100"><Hexagons behind />
       <div className="shell grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1.3fr_1.3fr]">
         <div>
           <img src={settings.logo} alt="" className="h-20 w-20 rounded-xl object-cover" />

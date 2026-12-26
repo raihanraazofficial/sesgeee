@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
 import { useScene } from '@/components/three/view';
+import Hexagons from '@/components/Hexagons';
 import HomeNews from '@/components/HomeNews';
 import { HeroButton, HeroTitle } from '@/components/HeroTitle';
 import PublicationList, { newestPublication } from '@/components/PublicationList';
@@ -124,7 +125,8 @@ export default function Home() {
         <Carousel />
       </section>
 
-      <section className="bg-primary-950 py-20">
+      <section className="relative isolate overflow-hidden bg-primary-950 py-20">
+        <Hexagons behind />
         <div className="shell grid gap-10 lg:grid-cols-[1fr_2fr]">
           <h2 className="text-3xl font-bold text-white sm:text-4xl">Objectives</h2>
           <ul className="grid gap-x-10 sm:grid-cols-2">

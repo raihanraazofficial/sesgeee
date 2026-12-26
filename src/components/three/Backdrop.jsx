@@ -1,22 +1,11 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import Hexagons from '../Hexagons';
 import { useView } from './view';
 
 const World = lazy(() => import('./World'));
 
 // Only asks whether the browser knows WebGL 2. Opening a test context here would freeze the page for a moment.
 const canRender = () => typeof WebGL2RenderingContext !== 'undefined' && !navigator.connection?.saveData && !(navigator.deviceMemory <= 1);
-
-// Large hexagons on the left, the same shapes as the admin banners
-const HEX = { clipPath: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)' };
-const SHAPES = [
-  '-left-32 -top-10 w-72 bg-primary-600/40 sm:w-[26rem] lg:-left-40',
-  'left-[7.5rem] top-[9.5rem] w-44 bg-primary-600/25 sm:left-[13.5rem] sm:top-[11rem] sm:w-60 lg:left-[12.5rem]',
-  '-bottom-20 -left-12 w-36 bg-sun-400/15 sm:-bottom-24 sm:w-52',
-];
-const Hexagons = () => SHAPES.map((c, i) => (
-  <motion.span key={c} className={`absolute aspect-[1.14] ${c}`} style={HEX} initial={{ opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, delay: i * 0.12, ease: 'easeOut' }} />
-));
 
 /**
  * The dark band behind page headers. The 3D engine loads after the page itself is ready, so text

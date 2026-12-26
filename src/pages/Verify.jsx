@@ -55,9 +55,9 @@ function Certificate({ certificate: c, issuers, index }) {
         </div>
         <div className="flex flex-col-reverse gap-6 py-7 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className={cn('text-lg font-semibold', revoked ? 'text-red-700' : 'text-primary-600')}>{revoked ? 'This certificate has been revoked' : 'This certificate is valid'}</h2>
+            <h2 className={cn('text-lg font-semibold', revoked ? 'text-red-700' : 'text-primary-600')}>{revoked ? 'This certificate has been revoked' : 'This is to certify that'}</h2>
             <p className="mt-2 break-words font-heading text-3xl font-bold leading-tight text-primary-950 sm:text-[2.6rem]">{c.recipient_name}</p>
-            <p className="mt-3 text-lg">{revoked ? 'was issued a certificate for' : 'completed'} <strong className="font-semibold text-primary-950">{c.course_title}</strong></p>
+            <p className="mt-3 text-lg">{revoked ? 'was issued a certificate for' : 'has successfully completed'} <strong className="font-semibold text-primary-950">{c.course_title}</strong></p>
           </div>
           <Seal revoked={revoked} />
         </div>
