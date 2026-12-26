@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, GraduationCap, Pause, Play, ShieldCheck, Zap } from 'lucide-react';
 import { useCollection } from '@/contexts/DataContext';
 import { useScene } from '@/components/three/view';
 import Hexagons, { HexBand } from '@/components/Hexagons';
@@ -14,6 +14,12 @@ import { areaUrl, byOrder, findArea } from '@/lib/utils';
 import { Img, Reveal } from '@/components/common';
 import usePageTitle from '@/lib/usePageTitle';
 
+const HEX = { clipPath: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)' };
+const ABOUT = [
+  [Zap, 'What we work on', 'Our work spans across renewable energy integration, energy storage solutions, power system optimization, and AI-driven approaches for smart energy management.'],
+  [ShieldCheck, 'What we explore', 'We also explore grid resilience, energy policy, and sustainable infrastructure to address the pressing challenges of energy transition and climate change.'],
+  [GraduationCap, 'Who we empower', 'By fostering innovation, capacity building, and knowledge sharing, we strive to empower the next generation of researchers, engineers, and policymakers to shape the future of global energy systems.'],
+];
 
 /** Photos arranged around a turning drum. */
 function Carousel() {
@@ -79,7 +85,7 @@ function LatestPublications() {
   const { items } = useCollection('publications');
   if (!items.length) return null;
   return (
-    <HexBand as="section" flip className="pb-10"><div className="shell pt-20">
+    <HexBand as="section" className="pb-10"><div className="shell pt-20">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><h2 className="text-3xl font-bold sm:text-4xl">Latest Publications</h2><Link to="/publications" className="btn-more group">All publications<ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1.5" /></Link></div>
       <PublicationList items={[...items].sort(newestPublication).slice(0, 4)} />
     </div></HexBand>
@@ -107,13 +113,32 @@ export default function Home() {
         </div>
       </section>
 
-      <HexBand as="section" flip id="about"><div className="shell grid items-center gap-12 py-20 lg:grid-cols-2">
-        <Reveal className="space-y-5 text-lg leading-relaxed">
-          <h2 className="text-3xl font-bold sm:text-4xl">About Us</h2>
-          <p>The Sustainable Energy and Smart Grid Research Group (SESG) is committed to advancing research and innovation in sustainable energy systems and intelligent grid technologies. Our work spans across renewable energy integration, energy storage solutions, power system optimization, and AI-driven approaches for smart energy management. We also explore grid resilience, energy policy, and sustainable infrastructure to address the pressing challenges of energy transition and climate change.</p>
-          <p>Through interdisciplinary collaboration, cutting-edge tools, and real-world applications, SESG aims to develop cleaner, smarter, and more efficient energy systems that contribute to a sustainable future. By fostering innovation, capacity building, and knowledge sharing, we strive to empower the next generation of researchers, engineers, and policymakers to shape the future of global energy systems.</p>
-        </Reveal>
-        <Carousel />
+      <HexBand as="section" id="about"><div className="shell py-20 lg:py-24">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+          <Reveal>
+            <h2 className="text-3xl font-bold sm:text-4xl">About Us</h2>
+            <p className="mt-6 font-heading text-xl font-medium leading-[1.5] text-primary-950 sm:text-[1.65rem]">The <span className="font-bold text-primary-600">Sustainable Energy and Smart Grid Research Group (SESG)</span> is committed to advancing research and innovation in sustainable energy systems and intelligent grid technologies.</p>
+            <p className="mt-6 border-t border-gray-200 pt-6 text-lg leading-relaxed">Through interdisciplinary collaboration, cutting-edge tools, and real-world applications, SESG aims to develop cleaner, smarter, and more efficient energy systems that contribute to a sustainable future.</p>
+            <Link to="/people" className="btn-primary group mt-8">Meet the team<ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></Link>
+          </Reveal>
+          <Carousel />
+        </div>
+        <ul className="mt-16 grid gap-6 lg:grid-cols-3">
+          {ABOUT.map(([Icon, title, text], i) => (
+            <li key={title}><Reveal className="h-full" delay={i * 0.09}>
+              <CardContainer containerClassName="h-full" strength={7}>
+                <div className="group relative isolate h-full overflow-hidden rounded-3xl bg-white p-7 shadow-card transition-shadow duration-300 hover:shadow-lift sm:p-8">
+                  <span aria-hidden="true" className="absolute -right-14 -top-14 -z-10 aspect-[1.14] w-44 bg-primary-50 transition-transform duration-700 group-hover:scale-[1.35]" style={HEX} />
+                  <CardItem translateZ={30}>
+                    <span className="grid h-[3.6rem] w-[4.1rem] place-items-center bg-primary-950 text-sun-400" style={HEX}><Icon className="h-6 w-6" aria-hidden="true" /></span>
+                    <h3 className="mt-6 text-xl font-bold">{title}</h3>
+                    <p className="mt-2.5 leading-relaxed text-gray-600">{text}</p>
+                  </CardItem>
+                </div>
+              </CardContainer>
+            </Reveal></li>
+          ))}
+        </ul>
       </div></HexBand>
 
       <section className="relative isolate overflow-hidden bg-primary-950 py-20">
@@ -128,7 +153,7 @@ export default function Home() {
         </div>
       </section>
 
-      <HexBand as="section" id="research" className="bg-gray-50 py-20">
+      <HexBand as="section" flip id="research" className="bg-gray-50 py-20">
         <div className="shell">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-3xl font-bold sm:text-4xl">Research Areas</h2>
