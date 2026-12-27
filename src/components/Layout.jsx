@@ -14,7 +14,6 @@ const NAV = [
   ['Projects', '/projects', FolderOpen], ['Achievements', '/achievements', Award], ['News & Events', '/news', CalendarDays], ['Contact', '/contact', Mail],
 ];
 const HEX = { clipPath: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)' };
-
 /** Full-screen menu for phones and tablets. */
 const PhoneMenu = ({ active }) => (
   <motion.div id="phone-menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="fixed inset-x-0 bottom-0 top-20 overflow-y-auto bg-primary-950 text-white xl:hidden">
@@ -56,25 +55,23 @@ function Navbar() {
 
   return (
     <nav aria-label="Main" className="fixed inset-x-0 top-0 z-50 border-b border-gray-200 bg-white">
-      <div className="mx-auto flex h-20 max-w-[88rem] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-          <a href="https://www.bracu.ac.bd" target="_blank" rel="noopener noreferrer"><img src="/bracu-logo.webp" width="183" height="168" alt="BRAC University" className="h-11 w-auto max-w-none sm:h-14" /></a>
-          <a href="https://engineering.bracu.ac.bd" target="_blank" rel="noopener noreferrer" className="border-l border-gray-200 pl-2 sm:pl-4"><img src="/bsrm-logo.png" width="228" height="66" alt="BSRM School of Engineering" className="h-[1.55rem] w-auto max-w-none max-[359px]:h-[1.15rem] sm:h-9" /></a>
-          <Link to="/" aria-label="SESG home" className="flex items-center gap-1.5 border-l border-gray-200 pl-2 sm:gap-2 sm:pl-4">
-            <img src={settings.logo} alt="" className="h-11 w-11 max-w-none object-contain sm:h-14 sm:w-14" />
+      <div className="mx-auto flex h-20 max-w-[100rem] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-4 xl:shrink-0 xl:max-[1519px]:gap-3">
+          <a href="https://www.bracu.ac.bd" target="_blank" rel="noopener noreferrer"><img src="/bracu-logo.webp" width="183" height="168" alt="BRAC University" className="h-11 w-auto max-w-none sm:h-14 xl:max-[1519px]:h-12" /></a>
+          <a href="https://engineering.bracu.ac.bd" target="_blank" rel="noopener noreferrer" className="border-l border-gray-200 pl-2 sm:pl-4 xl:max-[1519px]:pl-3"><img src="/bsrm-logo.png" width="228" height="66" alt="BSRM School of Engineering" className="h-[1.55rem] w-auto max-w-none max-[359px]:h-[1.15rem] sm:h-9 xl:max-[1519px]:h-8" /></a>
+          <Link to="/" aria-label="SESG home" className="flex items-center gap-1.5 border-l border-gray-200 pl-2 sm:gap-2 sm:pl-4 xl:max-[1519px]:pl-3">
+            <img src={settings.logo} alt="" className="h-11 w-11 max-w-none object-contain sm:h-14 sm:w-14 xl:max-[1519px]:h-12 xl:max-[1519px]:w-12" />
             <span className="font-heading text-[15px] font-bold tracking-tight text-primary-950 max-[379px]:hidden sm:hidden">SESG</span>
             <span className="hidden whitespace-nowrap font-heading text-[11px] font-semibold leading-tight text-primary-950 sm:block 2xl:text-xs">Sustainable Energy &amp;<br />Smart Grid Research Group</span>
           </Link>
         </div>
-        <div className="hidden items-center gap-0.5 xl:flex">
+        <div className="nav-rail relative isolate hidden items-center self-stretch pl-8 text-white xl:flex min-[1520px]:pl-12">
+          <span aria-hidden="true" className="nav-edge -left-[7px] bg-sun-400" /><span aria-hidden="true" className="nav-edge left-0 bg-primary-950" />
           {NAV.map(([name, path]) => (
-            <Link key={path} to={path} aria-current={active(path) ? 'page' : undefined} className="relative whitespace-nowrap px-1.5 py-3 text-[13px] min-[1400px]:px-2 min-[1400px]:text-sm font-semibold text-gray-700 hover:text-primary-600 aria-[current=page]:text-primary-600">
-              {name}
-              {active(path) && <motion.span layoutId="nav-line" className="absolute inset-x-1.5 bottom-1.5 h-[3px] rounded-full bg-sun-400" />}
-            </Link>
+            <Link key={path} to={path} aria-current={active(path) ? 'page' : undefined} className="nav-link relative whitespace-nowrap px-[7px] py-3 text-[13px] font-semibold text-primary-100 transition-colors duration-200 hover:text-white aria-[current=page]:text-sun-400 min-[1520px]:px-2.5 min-[1520px]:text-sm">{name}</Link>
           ))}
-          <SiteSearch />
-          <NavLink to="/verify" className="btn-primary ml-2 !px-3.5"><BadgeCheck className="h-4 w-4" /><span>Verify<span className="hidden min-[1400px]:inline"> certificate</span></span></NavLink>
+          <span className="nav-search ml-1"><SiteSearch /></span>
+          <NavLink to="/verify" className="group ml-1.5 inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-lg bg-primary-600 px-3.5 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors duration-300 hover:bg-sun-400 hover:text-primary-950 aria-[current=page]:bg-sun-400 aria-[current=page]:text-primary-950"><BadgeCheck className="h-4 w-4 transition-transform duration-500 group-hover:rotate-[360deg]" /><span className="text-left xl:max-[1365px]:text-xs xl:max-[1365px]:leading-tight">Verify<br className="hidden xl:max-[1365px]:block" /> certificate</span></NavLink>
         </div>
         <div className="flex shrink-0 items-center gap-1.5 xl:hidden"><SiteSearch />
           <button className="menu-button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="phone-menu" onClick={() => setOpen(!open)}><span /><span /><span /></button></div>

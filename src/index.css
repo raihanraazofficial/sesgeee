@@ -64,6 +64,15 @@
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+/* The dark half of the menu bar. It runs to the edge of the window and begins with half a hexagon, like the event posters. */
+.nav-edge { position: absolute; top: 0; bottom: 0; z-index: -2; right: calc(-1 * max(1.5rem, (100vw - 100rem) / 2 + 1.5rem)); clip-path: polygon(23px 0, 100% 0, 100% 100%, 23px 100%, 0 50%); }
+/* The line below a link opens from its middle. */
+.nav-link::after { content: ''; position: absolute; left: 7px; right: 7px; bottom: 5px; height: 3px; border-radius: 9px; background: #ffcd34; transform: scaleX(0); transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.nav-link:hover::after, .nav-link[aria-current=page]::after { transform: scaleX(1); }
+@media (min-width: 1520px) { .nav-link::after { left: 10px; right: 10px; } }
+.nav-search button { color: #fff; }
+.nav-search button:hover { color: #ffcd34; background: rgb(255 255 255 / 0.1); }
+
 /* The moving photos of an article */
 .photo-row { scrollbar-width: none; overscroll-behavior-x: contain; }
 .photo-row::-webkit-scrollbar { display: none; }
