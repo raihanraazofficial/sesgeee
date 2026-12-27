@@ -15,6 +15,13 @@ import { Img, Reveal } from '@/components/common';
 import usePageTitle from '@/lib/usePageTitle';
 
 const HEX = { clipPath: 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)' };
+// One objective after another: its line is drawn, then the hexagon and the words arrive. `i` is its place in the list.
+const NEXT = 0.32, SMOOTH = [0.2, 0.7, 0.2, 1];
+const OBJECTIVE = {
+  line: { before: { scaleX: 0 }, shown: (i) => ({ scaleX: 1, transition: { duration: 0.6, ease: SMOOTH, delay: i * NEXT } }) },
+  mark: { before: { opacity: 0, scale: 0, rotate: -120 }, shown: (i) => ({ opacity: 1, scale: 1, rotate: 0, transition: { type: 'spring', stiffness: 260, damping: 15, delay: i * NEXT + 0.12 } }) },
+  text: { before: { opacity: 0, x: 34 }, shown: (i) => ({ opacity: 1, x: 0, transition: { duration: 0.5, ease: SMOOTH, delay: i * NEXT + 0.16 } }) },
+};
 const ABOUT = [
   [Zap, 'What we work on', 'Our work spans across renewable energy integration, energy storage solutions, power system optimization, and AI-driven approaches for smart energy management.'],
   [ShieldCheck, 'What we explore', 'We also explore grid resilience, energy policy, and sustainable infrastructure to address the pressing challenges of energy transition and climate change.'],
@@ -145,11 +152,15 @@ export default function Home() {
         <Hexagons behind />
         <div className="shell grid gap-10 lg:grid-cols-[1fr_2fr]">
           <h2 className="text-3xl font-bold text-white sm:text-4xl">Objectives</h2>
-          <ul className="grid gap-x-10 sm:grid-cols-2">
-            {OBJECTIVES.map((text) => (
-              <li key={text} className="border-t border-white/25 py-5 text-lg font-medium leading-snug text-white">{text}</li>
+          <motion.ul className="grid gap-x-10 sm:grid-cols-2" initial="before" whileInView="shown" viewport={{ once: true, amount: 0.25 }}>
+            {OBJECTIVES.map((text, i) => (
+              <motion.li key={text} className="relative flex items-start gap-4 py-5 text-lg font-medium leading-snug text-white">
+                <motion.span aria-hidden="true" custom={i} variants={OBJECTIVE.line} className="absolute inset-x-0 top-0 h-px origin-left bg-white/25" />
+                <motion.span aria-hidden="true" custom={i} variants={OBJECTIVE.mark} className="mt-[0.3em] h-3.5 w-4 shrink-0 bg-sun-400" style={HEX} />
+                <motion.span custom={i} variants={OBJECTIVE.text}>{text}</motion.span>
+              </motion.li>
             ))}
-          </ul>
+          </motion.ul>
         </div>
       </section>
 
